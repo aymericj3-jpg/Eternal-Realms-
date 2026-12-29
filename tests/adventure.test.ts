@@ -59,8 +59,8 @@ it('compare des expéditions complètes avec et sans soutien', () => {
       const g = compose(s, 'Dégâts');
       if (mode) g[2] = recruit('archer', 'Dégâts', g[2].level, 2);
       enter(s, 0, 0, 'Dégâts', g, 100);
-      for (let i = 0; i < 1800 && !s.travel.run?.result; i++)
-        s = step(s, { x: 0, y: 0 }, 0.1).state;
+      for (let i = 0; i < 7200 && !s.travel.run?.result; i++)
+        s = step(s, { x: 0, y: 0 }, 0.025).state;
       if (s.travel.run?.result.startsWith('Victoire')) scores[mode]++;
     }
   console.log(scores);
@@ -71,7 +71,7 @@ it('conserve le groupe et le chrono puis bloque la seconde quotidienne', () => {
   let s = initial('mage');
   const now = 86400100;
   expect(enter(s, 2, 1, 'Dégâts', compose(s, 'Dégâts'), now)).toBe(true);
-  s = step(s, { x: 1, y: 0 }, 0.1).state;
+  s = step(s, { x: 1, y: 0 }, 0.025).state;
   expect(migrate(JSON.parse(JSON.stringify(s)))).toEqual(s);
   travel(s, 5);
   expect(enter(s, 2, 1, 'Dégâts', compose(s, 'Dégâts'), now)).toBe(false);
@@ -91,7 +91,7 @@ it('un piège fatal termine la partie, sans réapparition', () => {
     time: 0.01,
     power: 0.3,
   });
-  const next = step(s, { x: 0, y: 0 }, 0.1).state;
+  const next = step(s, { x: 0, y: 0 }, 0.025).state;
   expect(next.travel.run?.result).toContain('Défaite');
   expect(next.hero.hp).toBe(0);
 });
@@ -104,7 +104,7 @@ it('priorité à la cible du joueur sur ordre, soins et purge', () => {
   s.monsters[1].x = s.hero.x + 5;
   s.monsters[1].y = s.hero.y;
   expect(chooseTarget(s.travel.run!.party[1], s)).toBe(s.monsters[1]);
-  const after = step(s, { x: 0, y: 0 }, 0.1).state;
+  const after = step(s, { x: 0, y: 0 }, 0.025).state;
   expect(after.hero.hp).toBeGreaterThan(20);
   expect(after.hero.effects).toHaveLength(0);
 });

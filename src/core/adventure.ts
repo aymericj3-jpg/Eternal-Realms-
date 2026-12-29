@@ -430,7 +430,7 @@ export function tickAdventure(
     }
     if ((r.pressure -= dt) <= 0) {
       r.pressure = 4;
-      for (const a of members) if (a.hp > 0) injure(a, 0.17);
+      for (const a of members) if (a.hp > 0) injure(a, cfg.sealDamage);
     }
     if ((t.trapTime -= dt) <= 0) {
       t.trapTime = 3;

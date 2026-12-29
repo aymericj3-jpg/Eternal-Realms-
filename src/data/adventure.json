@@ -1,4 +1,5 @@
 {
+  "sealDamage": 0.2,
   "zones": [
     {
       "name": "Prairie",

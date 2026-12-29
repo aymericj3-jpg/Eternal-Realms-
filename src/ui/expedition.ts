@@ -177,7 +177,9 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
     );
     select('Mon rôle', roles, role, (i) => (role = i));
     line(
-      'Les sceaux infligent 17 % de PV toutes les 4 s. Évite les cercles rouges. Si tu choisis Soutien, prends un héros soigneur.',
+      'Les sceaux infligent ' +
+        Math.round(cfg.sealDamage * 100) +
+        ' % de PV toutes les 4 s. Évite les cercles rouges. Si tu choisis Soutien, prends un héros soigneur.',
     );
     const daily = kind === 2 && t.daily === t.day;
     if (!party.length) {

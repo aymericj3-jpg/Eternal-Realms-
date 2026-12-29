@@ -485,6 +485,7 @@ class Arena extends Phaser.Scene {
       .fillStyle(hero ? 0x9be394 : 0xe98b76)
       .fillRoundedRect(x - 18, y - 25, 36 * Math.max(0, hp / max), 5, 2);
   }
+  accumulator = 0;
   update(_time: number, delta: number) {
     if (!running || !state) return;
     const dx =
@@ -498,13 +499,20 @@ class Arena extends Phaser.Scene {
         'Compétence indisponible : approche la cible, attends la recharge ou récupère ta ressource.';
       lastFeedback = Date.now();
     }
-    const result = step(
-      state,
-      { x: dx || joy.x, y: dy || joy.y, skill: pending },
-      Math.min(0.05, delta / 1000),
-    );
-    state = result.state;
-    pending = undefined;
+    // Pas fixe indépendant du rafraîchissement de l’écran.
+    this.accumulator += Math.min(100, delta);
+    const events: Event[] = [];
+    while (this.accumulator >= 25) {
+      const next: ReturnType<typeof step> = step(
+        state,
+        { x: dx || joy.x, y: dy || joy.y, skill: pending },
+        0.025,
+      );
+      state = next.state;
+      events.push(...next.events);
+      pending = undefined;
+      this.accumulator -= 25;
+    }
     const h = state.hero,
       c = character(h.characterId),
       st = heroStats(state),
@@ -721,7 +729,7 @@ class Arena extends Phaser.Scene {
         g.fillStyle(col, 0.9).fillCircle(h.x - 23, h.y + 9, 6);
       this.bar(h.x, h.y, h.hp, st.hp, true);
     }
-    for (const e of result.events) this.emit(e);
+    for (const e of events) this.emit(e);
     this.elapsed += delta;
     this.hudElapsed += delta;
     if (this.elapsed > 5000) {
