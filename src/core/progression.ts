@@ -118,13 +118,22 @@ export function addXp(s: GameState, amount: number) {
   }
   if (p.level >= config.maxLevel) p.xp = 0;
   s.hero.level = p.level;
-  if (levels && s.hero.hp > 0) s.hero.hp = heroStats(s).hp;
+  if (levels && s.hero.hp > 0 && !s.travel.run) s.hero.hp = heroStats(s).hp;
   return levels;
 }
-export function reward(s: GameState, elite: boolean, level: number) {
+export function reward(
+  s: GameState,
+  elite: boolean,
+  level: number,
+  rate = 1,
+  slot?: Slot,
+  quality?: Rarity,
+  bonus = 0,
+) {
   const p = activeProfile(s);
   const xp = Math.round(
-    (config.killXp + config.killXpPerLevel * (level - 1)) *
+    rate *
+      (config.killXp + config.killXpPerLevel * (level - 1)) *
       (elite ? config.eliteXpMultiplier : 1),
   );
   const gold = Math.round(
@@ -136,9 +145,12 @@ export function reward(s: GameState, elite: boolean, level: number) {
   s.progress.materials += elite ? 2 : 1;
   const item = generateLoot(
     character(s.hero.characterId),
-    p.level,
+    Math.min(60, p.level + bonus),
     'i' + s.progress.nextId++,
     () => random(s),
+    quality,
+    undefined,
+    slot,
   );
   const full = s.progress.inventory.length >= equipmentData.loot.capacity;
   if (full) {

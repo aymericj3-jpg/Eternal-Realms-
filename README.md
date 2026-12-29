@@ -1,4 +1,4 @@
-# Eternal Realms — 0.3.0
+# Eternal Realms — 0.4.0
 
 Action RPG 2D original jouable sans serveur en français.
 [Ouvrir le jeu sur GitHub Pages](https://aymericj3-jpg.github.io/Eternal-Realms-/).
@@ -40,4 +40,12 @@ npm run build
 Données d'équilibrage dans `src/data/` (characters, monsters, balance, progression, equipment, talents). Logique pure dans `src/core/`, sauvegarde dans `src/storage/`, interface d'inventaire séparée dans `src/ui/`.
 Les tests vérifient les restrictions de chaque héros, les prérequis, les sets, les ultimes, les migrations, les niveaux, les actions d'inventaire, 30 000 tirages d'objets, 30 000 affixes, et les 1 080 simulations de combat du prototype.
 
-**Limites actuelles :** les ennemis du terrain d'entraînement suivent le niveau du héros à leur réapparition. Les zones, donjons, compagnons et économie en ville relèvent des étapes suivantes. L'échange local se fait via la réserve commune, aucun échange entre joueurs. Les modèles et effets restent provisoires ; l'équilibrage des hauts niveaux et la performance Android devront être évalués avec davantage de contenu. Le jeu reste uniquement solo.
+**Limites actuelles :** les salles sont des arènes ouvertes et les compétences des compagnons sont simplifiées. L’échange local se fait via la réserve commune, aucun échange entre joueurs. Les modèles et effets restent provisoires ; l'équilibrage des hauts niveaux et la performance Android devront être évalués avec davantage de contenu. Le jeu reste uniquement solo.
+
+## Expéditions en version 0.4.0
+
+Dans **Monde**, choisis une zone ou rejoins Port-Aube pour recruter tes compagnons préférés. **Auto** pilote les déplacements et compétences, le joystick reprend la priorité. Les cercles rouges annoncent les pièges et frappes de boss. La mini-carte indique héros blanc, alliés verts et ennemis rouges.
+
+Pour un premier essai, active Auto avec un Guerrier, sélectionne Histoire, Normal et Dégâts. Recherche les trois IA puis confirme le groupe. **Groupe** permet de donner des ordres et de régler l’IA. Les sceaux infligent 17 % de PV toutes les quatre secondes de combat. Se déclarer soutien remplace le soigneur IA, privilégier un Prêtre ou un Paladin. La mort du joueur termine la tentative. Le coffre est attribué automatiquement. Dans la tour, choisir entre continuer et sortir à chaque étage.
+
+La réserve commune contient cinq entrées, récupère une entrée toutes les quatre heures et autorise huit départs par journée UTC dont un quotidien. Horloge locale, aucun serveur. Les paramètres du monde, salles, profils, récompenses et phases sont dans src/data/adventure.json. Le format v3 est étendu à la lecture par un champ travel. Les parties antérieures conservent leur rencontre jusqu’au premier voyage.

@@ -1,0 +1,145 @@
+{
+  "zones": [
+    {
+      "name": "Prairie",
+      "level": 1,
+      "xp": 1,
+      "loot": ["weapon", "feet", "hands"],
+      "monsters": ["slime", "wolf", "slime", "bandit", "wolf"],
+      "colors": ["#396849", "#426f4b", "#9ebd61"]
+    },
+    {
+      "name": "Forêt",
+      "level": 12,
+      "xp": 1.12,
+      "loot": ["chest", "ring"],
+      "monsters": ["wolf", "wisp", "bandit", "wolf", "slime"],
+      "colors": ["#16463f", "#205347", "#76aa72"]
+    },
+    {
+      "name": "Désert",
+      "level": 24,
+      "xp": 1.22,
+      "loot": ["head", "weapon"],
+      "monsters": ["bandit", "skeleton", "golem", "bandit", "skeleton"],
+      "colors": ["#a76a40", "#b97e4a", "#f8cf82"]
+    },
+    {
+      "name": "Montagne glacée",
+      "level": 36,
+      "xp": 1.35,
+      "loot": ["legs", "amulet"],
+      "monsters": ["golem", "wolf", "wisp", "skeleton", "wolf"],
+      "colors": ["#48708d", "#567e99", "#b5f0ff"]
+    },
+    {
+      "name": "Donjon final",
+      "level": 48,
+      "xp": 1.5,
+      "loot": ["weapon", "ring", "amulet"],
+      "monsters": ["skeleton", "wisp", "golem", "skeleton", "golem"],
+      "colors": ["#33293f", "#403248", "#c396fb"]
+    },
+    {
+      "name": "Ville • Port-Aube",
+      "level": 0,
+      "xp": 0,
+      "loot": [],
+      "monsters": [],
+      "colors": ["#555253", "#615b56", "#ffc477"]
+    }
+  ],
+  "events": ["Élite", "Coffre caché", "Invasion", "Boss mondial"],
+  "eventDelay": 45,
+  "countdown": 10,
+  "dungeons": [
+    { "name": "Histoire · Le pont des veilleurs", "rooms": [0, 1, 3, 4] },
+    { "name": "Procédural · Les galeries", "rooms": [0, 2, 1, 3, 4] },
+    { "name": "Quotidien · La faille", "rooms": [1, 2, 3, 4] },
+    { "name": "Infini · La tour", "rooms": [0, 3, 4] }
+  ],
+  "rooms": [
+    { "name": "Le seuil", "wave": ["slime", "wolf"], "traps": [[345, 170]] },
+    {
+      "name": "Le guet",
+      "wave": ["bandit", "skeleton"],
+      "traps": [
+        [250, 120],
+        [400, 230]
+      ]
+    },
+    {
+      "name": "Les braises",
+      "wave": ["wisp", "slime", "wolf"],
+      "traps": [
+        [300, 200],
+        [390, 130]
+      ]
+    },
+    { "name": "Sentinelle", "wave": ["golem"], "traps": [[370, 170]] },
+    { "name": "Le trône", "wave": ["golem"], "traps": [] }
+  ],
+  "bosses": [
+    { "name": "Le Guetteur", "hp": 2, "attack": 1.15 },
+    { "name": "Varkel", "hp": 8, "attack": 1.3 },
+    { "name": "L’Ancien", "hp": 2.8, "attack": 1.1 }
+  ],
+  "phases": [
+    { "below": 1, "radius": 48, "interval": 4 },
+    { "below": 0.65, "radius": 61, "interval": 3 },
+    { "below": 0.3, "radius": 75, "interval": 2.4 }
+  ],
+  "difficulties": [
+    { "name": "Normal", "power": 1, "bonus": 0, "reward": 1 },
+    { "name": "Difficile", "power": 1.35, "bonus": 2, "reward": 1.6 },
+    { "name": "Cauchemar", "power": 1.8, "bonus": 4, "reward": 2.4 }
+  ],
+  "rewards": [
+    { "grade": "S", "seconds": 55, "gold": 140, "rarity": "epique" },
+    { "grade": "A", "seconds": 85, "gold": 100, "rarity": "rare" },
+    { "grade": "B", "seconds": 120, "gold": 75, "rarity": "inhabituel" },
+    { "grade": "C", "seconds": 999999, "gold": 50, "rarity": "commun" }
+  ],
+  "capacity": 5,
+  "rechargeHours": 4,
+  "dailyLimit": 8,
+  "ai": [
+    { "name": "Débutante", "speed": 75, "heal": 0.15, "dodge": 0.35 },
+    { "name": "Normale", "speed": 120, "heal": 0.26, "dodge": 0.85 },
+    { "name": "Experte", "speed": 155, "heal": 0.32, "dodge": 1.1 }
+  ],
+  "profiles": {
+    "Tank": ["chevalier", "guerrier"],
+    "Soutien": ["pretre", "paladin"],
+    "Dégâts": [
+      "archer",
+      "mage",
+      "berserker",
+      "chasseur",
+      "arbaletrier",
+      "pyromancien",
+      "cryomancien",
+      "invocateur",
+      "assassin",
+      "moine",
+      "necromancien"
+    ]
+  },
+  "names": [
+    "Aël",
+    "Brune",
+    "Iris",
+    "Sol",
+    "Mira",
+    "Rook",
+    "Val",
+    "Enor",
+    "Kian",
+    "Nara",
+    "Otto",
+    "Lou",
+    "Zélie",
+    "Bao",
+    "Tess"
+  ]
+}

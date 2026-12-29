@@ -1,3 +1,5 @@
+import { cfg, travel, commands } from './core/adventure';
+import { expedition } from './ui/expedition';
 import Phaser from 'phaser';
 import './style.css';
 import {
@@ -168,8 +170,14 @@ el('resume').onclick = () => {
   if (state) start(character(state.hero.characterId));
 };
 function start(c: Character) {
-  if (!state) state = initial(c.id, Date.now());
-  else if (state.hero.characterId !== c.id)
+  if (state?.travel.run && c.id !== state.hero.characterId) {
+    alert('Reprends ton donjon et quitte-le avant de changer de héros.');
+    return;
+  }
+  if (!state) {
+    state = initial(c.id, Date.now());
+    travel(state, 0);
+  } else if (state.hero.characterId !== c.id)
     state = switchCharacter(state, c.id);
   save(state);
   pending = undefined;
@@ -206,6 +214,30 @@ function start(c: Character) {
   else game.scale.refresh();
   updateHud(state);
 }
+function openWorld() {
+  if (!state) return;
+  running = false;
+  pending = undefined;
+  resetInput();
+  el('play').hidden = true;
+  el('expedition').hidden = false;
+  expedition(el('expedition'), state, () => {
+    el('expedition').hidden = true;
+    el('play').hidden = false;
+    running = true;
+    game?.scale.refresh();
+    save(state!);
+    updateHud(state!);
+  });
+}
+el('atlas').onclick = openWorld;
+el('auto').onclick = () => {
+  if (state) {
+    state.travel.auto = !state.travel.auto;
+    updateHud(state);
+    save(state);
+  }
+};
 el('choose').onclick = () => {
   if (state) {
     save(state);
@@ -310,6 +342,33 @@ function updateHud(s: GameState) {
     c = character(h.characterId),
     st = heroStats(s);
   const p = activeProfile(s);
+  const t = s.travel,
+    r = t.run;
+  el('choose').toggleAttribute('disabled', !!r);
+  el('atlas').textContent = r ? 'Groupe' : 'Monde';
+  el('auto').textContent = t.auto ? 'Auto ✓' : 'Auto';
+  el('auto').setAttribute('aria-pressed', String(t.auto));
+  const boss = s.monsters.find((m) => m.boss !== undefined && m.hp > 0);
+  el('location').textContent =
+    (r
+      ? 'Étage ' +
+        r.floor +
+        ' · ' +
+        cfg.rooms[r.rooms[r.index]].name +
+        ' · ' +
+        Math.floor(r.elapsed) +
+        ' s · ' +
+        commands[r.command]
+      : cfg.zones[t.zone].name +
+        (t.event ? ' · ' + t.event + ' ' + Math.ceil(t.delay) + ' s' : '')) +
+    (boss
+      ? ' · ' +
+        cfg.bosses[boss.boss!].name +
+        ' P' +
+        cfg.phases.filter((p) => boss.hp / monsterStats(boss).hp <= p.below)
+          .length
+      : '');
+
   el('hero-name').textContent = c.name + ' · Niv. ' + p.level;
   meter(
     'xp',
@@ -354,31 +413,9 @@ class Arena extends Phaser.Scene {
   fxCursor = 0;
   elapsed = 0;
   hudElapsed = 0;
+  surface = -1;
   create() {
     this.floor = this.add.graphics();
-    const g = this.floor;
-    // Décor original en tuiles dessinées une seule fois.
-    for (let i = 0; i < 20; i++)
-      for (let j = 0; j < 12; j++) {
-        g.fillStyle((i + j) % 2 ? 0x3c6547 : 0x426b4a).fillRect(
-          i * 32,
-          j * 32,
-          32,
-          32,
-        );
-        const n = (i * 17 + j * 31) % 13;
-        if (n < 4) {
-          g.lineStyle(1, 0x6d8d52, 0.5)
-            .beginPath()
-            .moveTo(i * 32 + 10, j * 32 + 10)
-            .lineTo(i * 32 + 6, j * 32 + 4)
-            .moveTo(i * 32 + 10, j * 32 + 10)
-            .lineTo(i * 32 + 13, j * 32 + 2)
-            .strokePath();
-        }
-      }
-    g.fillStyle(0x788365, 0.24).fillEllipse(320, 180, 255, 140);
-    g.lineStyle(1, 0xa9b499, 0.25).strokeEllipse(320, 180, 255, 140);
     this.g = this.add.graphics();
     for (let i = 0; i < 48; i++)
       this.float.push(
@@ -473,6 +510,90 @@ class Arena extends Phaser.Scene {
       st = heroStats(state),
       g = this.g;
     g.clear();
+    const t = state.travel,
+      r = t.run;
+    if (r?.result) {
+      openWorld();
+      return;
+    }
+    const zone = r ? 4 : t.zone;
+    if (zone !== this.surface) {
+      this.surface = zone;
+      const [base, tile, accent] = cfg.zones[zone].colors.map((c) =>
+          parseInt(c.slice(1), 16),
+        ),
+        f = this.floor.clear();
+      f.fillStyle(base).fillRect(0, 0, 640, 360);
+      for (let i = 0; i < 20; i++)
+        for (let j = 0; j < 12; j++) {
+          const x = i * 32,
+            y = j * 32,
+            k = (i * 17 + j * 31) % 13;
+          if (k < 6)
+            f.fillStyle(tile, 0.6).fillRoundedRect(x + 1, y + 1, 30, 30, 3);
+          if (k < 3)
+            f.lineStyle(2, accent, 0.4)
+              .lineBetween(x + 7, y + 16, x + 4, y + 11)
+              .lineBetween(x + 7, y + 16, x + 11, y + 9);
+          if (zone === 1 && k < 4)
+            f.fillStyle(0x102e2a, 0.7).fillTriangle(
+              x,
+              y + 24,
+              x + 15,
+              y - 14,
+              x + 30,
+              y + 24,
+            );
+          if (zone === 5 && j === 1 && i % 4 === 1)
+            f.fillStyle(0x392d29)
+              .fillRect(x, y, 66, 48)
+              .fillStyle(0xab5740)
+              .fillTriangle(x - 6, y + 4, x + 33, y - 24, x + 72, y + 4)
+              .fillStyle(accent)
+              .fillRect(x + 22, y + 17, 18, 31);
+        }
+      f.lineStyle(2, accent, 0.35)
+        .strokeCircle(320, 180, 69)
+        .strokeCircle(320, 180, 75);
+      if (zone === 5) f.fillStyle(0x74f4d0, 0.4).fillCircle(320, 180, 55);
+    }
+    g.fillStyle(
+      0x0b102b,
+      0.26 * (1 - Math.cos(state.time / 45)) * 0.5,
+    ).fillRect(0, 0, 640, 360);
+    for (const w of t.warnings)
+      g.fillStyle(0xff3030, 0.22)
+        .fillCircle(w.x, w.y, w.radius)
+        .lineStyle(3, 0xff7668)
+        .strokeCircle(w.x, w.y, w.radius)
+        .strokeCircle(w.x, w.y, w.radius * Math.min(1, w.time / 1.45));
+    if (t.chest)
+      g.fillStyle(0x66371c)
+        .fillRect(t.chest.x - 12, t.chest.y - 8, 24, 16)
+        .lineStyle(3, 0xffcf54)
+        .strokeRect(t.chest.x - 12, t.chest.y - 8, 24, 16);
+    for (const a of r?.party ?? [])
+      if (a.hp > 0) {
+        const color =
+          a.role === 'Tank'
+            ? 0x79cfff
+            : a.role === 'Soutien'
+              ? 0x76eea2
+              : 0xffb779;
+        g.fillStyle(color)
+          .fillRoundedRect(a.x - 8, a.y - 7, 16, 20, 4)
+          .fillStyle(0xffd0a6)
+          .fillCircle(a.x, a.y - 10, 7);
+        g.lineStyle(2, color).strokeCircle(a.x, a.y, 17);
+        this.bar(a.x, a.y, a.hp, a.max, true);
+      }
+    g.fillStyle(0x091721, 0.75).fillRoundedRect(533, 292, 104, 64, 5);
+    for (const a of [...state.monsters, ...(r?.party ?? []), h])
+      if (a.hp > 0)
+        g.fillStyle(
+          a === h ? 0xffffff : 'mode' in a ? 0xff7762 : 0x84f5b2,
+        ).fillCircle(536 + a.x * 0.15, 295 + a.y * 0.16, a === h ? 3 : 2);
+
     for (const m of state.monsters) {
       if (m.hp <= 0) continue;
       const md = monsterStats(m),
@@ -498,6 +619,8 @@ class Arena extends Phaser.Scene {
           0.9,
         ).strokeCircle(m.x, m.y, 17);
       }
+      if (m.boss !== undefined)
+        g.lineStyle(3, 0xffb746).strokeCircle(m.x, m.y, 21);
       this.bar(m.x, m.y, m.hp, md.hp);
     }
     if (h.trap) {

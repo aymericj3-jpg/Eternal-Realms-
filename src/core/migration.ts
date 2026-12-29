@@ -1,3 +1,4 @@
+import { newTravel } from './adventure';
 import { characters } from './characters';
 import type { GameState } from './GameStateProvider';
 import { newProgression } from './progressionModel';
@@ -29,7 +30,10 @@ export function migrate(raw: unknown): GameState | null {
       !raw.progress.heroes?.[raw.hero.characterId]
     )
       return null;
-    return structuredClone(raw);
+    return {
+      ...structuredClone(raw),
+      travel: structuredClone(raw.travel ?? newTravel()),
+    };
   }
   const old = structuredClone(raw);
   const progress = newProgression(old.hero.characterId),
@@ -39,6 +43,7 @@ export function migrate(raw: unknown): GameState | null {
   p.talentPoints = (p.level - 1) * progressionConfig.talentPointsPerLevel;
   const s: GameState = {
     ...old,
+    travel: newTravel(),
     version: 3,
     progress,
     monsters: old.monsters.map((m) => ({ ...m, level: p.level })),

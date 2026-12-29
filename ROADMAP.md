@@ -10,7 +10,7 @@ Déplacement tactile/clavier, combat automatique, carte, vie, mort, sauvegarde e
 
 Guerrier, Chevalier, Berserker, Paladin, Archer, Chasseur, Arbalétrier, Mage, Pyromancien, Cryomancien, Invocateur, Prêtre, Assassin, Moine, Nécromancien. Rôles, stats, ressources, 4 actives, passive, ultime, restrictions d'armes/armures, sélection, six ennemis et test de simulation solo.
 
-## Étape 3 — progression et équipement spécifique (version 0.3.0, à tester)
+## Étape 3 — progression et équipement spécifique (version 0.3.0)
 
 Niveaux 1–60, XP, points de stats, arbre à trois branches par personnage. Cinq raretés, huit emplacements, affixes, sets, inventaire en grille, tri, comparaison, vente et améliorations/enchantement/fusion.
 
@@ -19,7 +19,7 @@ Niveaux 1–60, XP, points de stats, arbre à trois branches par personnage. Cin
 - Au moins un set et une arme légendaire uniques par personnage, bonus de compétence et apparence d'équipement.
 - Meilleur équipement automatique et comparaison.
 
-## Étape 4 — zones libres, donjons, compagnons IA (prompt 4 bis)
+## Étape 4 — zones libres, donjons, compagnons IA (0.4.0, à tester)
 
 Prairie, Forêt, Désert, Montagne glacée, Donjon final ; ville et téléportation, minimap, jour/nuit.
 

@@ -1,0 +1,567 @@
+import cfg from '../data/adventure.json';
+import { character, characters, derived } from './characters';
+import type { GameState, Actor, Monster } from './GameStateProvider';
+import { random, generateLoot, itemBonuses } from './equipment';
+import { heroStats, reward } from './progression';
+import type { Rarity } from './progressionModel';
+import enemies from '../data/monsters.json';
+import progression from '../data/progression.json';
+export { cfg };
+export type Role = keyof typeof cfg.profiles;
+export const roles: Role[] = ['Tank', 'Dégâts', 'Dégâts', 'Soutien'];
+export const commands = [
+  'Suivre',
+  'Attaquer ma cible',
+  'Défendre',
+  'Utiliser l’ultime',
+  'Autonome',
+];
+export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+type Point = { x: number; y: number };
+type Warning = Point & { radius: number; time: number; power: number };
+type Bond = { xp: number; affinity: number };
+export function recruit(id: string, role: Role, level: number, i: number) {
+  const c = character(id),
+    st = derived(c, level);
+  const gear = (['weapon', 'chest'] as const).map((slot) =>
+    generateLoot(c, level, id + slot, () => 0.45, 'inhabituel', true, slot),
+  );
+  const bonus = gear.flatMap(itemBonuses).reduce((sum, a) => sum + a.value, 0);
+  const max = Math.round(st.hp + bonus + (role === 'Tank' ? 60 : 0));
+  return {
+    id,
+    name: cfg.names[characters.indexOf(c)],
+    role,
+    level,
+    gear,
+    max,
+    hp: max,
+    attack: st.attack + bonus * 0.35,
+    defense: st.defense + bonus * 0.15,
+    x: 115,
+    y: 100 + 75 * i,
+    cooldown: 0,
+    effects: [] as Actor['effects'],
+    shield: 0,
+    skill: 0,
+    charge: 0,
+    order: false,
+    guard: 0,
+    action: 'Suivre',
+  };
+}
+export type Ally = ReturnType<typeof recruit>;
+export interface GroupProvider {
+  find(s: GameState, role: Role): Promise<Ally[]>;
+}
+export function compose(s: GameState, role: Role) {
+  const missing = roles.slice();
+  missing.splice(missing.indexOf(role), 1);
+  const used = new Set<string>();
+  return missing.map((r, i) => {
+    const list = cfg.profiles[r],
+      fav = s.travel.favorites.find((id) => list.includes(id) && !used.has(id));
+    const id =
+      fav ??
+      list.filter((x) => !used.has(x))[
+        (s.seed + i) % list.filter((x) => !used.has(x)).length
+      ];
+    used.add(id);
+    return recruit(
+      id,
+      r,
+      Math.min(
+        60,
+        Math.max(
+          1,
+          s.hero.level +
+            ((s.seed + i) % 5) -
+            2 +
+            Math.min(2, Math.floor((s.travel.bonds[id]?.xp ?? 0) / 300)),
+          s.hero.level - 2,
+        ),
+        s.hero.level + 2,
+      ),
+      i,
+    );
+  });
+}
+type Run = {
+  kind: number;
+  difficulty: number;
+  role: Role;
+  rooms: number[];
+  index: number;
+  floor: number;
+  elapsed: number;
+  level: number;
+  party: Ally[];
+  command: number;
+  result: string;
+  next: number;
+  pressure: number;
+};
+export function newTravel() {
+  return {
+    zone: 0,
+    auto: false,
+    ai: 1,
+    tickets: cfg.capacity,
+    stamp: 0,
+    day: -1,
+    spent: 0,
+    daily: -1,
+    bonds: {} as Record<string, Bond>,
+    favorites: [] as string[],
+    run: null as Run | null,
+    warnings: [] as Warning[],
+    event: '',
+    delay: cfg.eventDelay,
+    chest: null as Point | null,
+    trapTime: 0,
+    finalBoss: false,
+  };
+}
+export type Travel = ReturnType<typeof newTravel>;
+export function refill(t: Travel, now: number) {
+  const day = Math.floor(now / 86400000),
+    period = cfg.rechargeHours * 3600000;
+  if (t.day < day) {
+    t.day = day;
+    t.spent = 0;
+  }
+  if (!t.stamp || t.tickets === cfg.capacity) t.stamp = now;
+  const n = Math.max(0, Math.floor((now - t.stamp) / period));
+  t.tickets = Math.min(cfg.capacity, t.tickets + n);
+  t.stamp += n * period;
+}
+export function xpRate(zone: number, level: number) {
+  const z = cfg.zones[zone],
+    gap = level - z.level;
+  return z.xp * (gap > 13 ? 0.35 : gap >= -3 && gap <= 6 ? 1.25 : 1);
+}
+export function stats(m: Monster) {
+  const base = enemies.find((e) => e.id === m.type) ?? enemies[0],
+    n = m.level - 1,
+    b = cfg.bosses[m.boss ?? -1];
+  return {
+    ...base,
+    hp: Math.round(
+      base.hp *
+        (1 + n * progression.monsterHealthPerLevel) *
+        (b?.hp ?? 1) *
+        (m.scale ?? 1),
+    ),
+    attack:
+      base.attack *
+      (1 + n * progression.monsterAttackPerLevel) *
+      (b?.attack ?? 1) *
+      (m.scale ?? 1),
+    defense: base.defense * (1 + n * progression.monsterDefensePerLevel),
+  };
+}
+function spawn(
+  s: GameState,
+  type: string,
+  x: number,
+  y: number,
+  boss?: number,
+  temporary = false,
+) {
+  const r = s.travel.run;
+  const m: Monster = {
+    id: s.monsters.length,
+    type,
+    x,
+    y,
+    spawnX: x,
+    spawnY: y,
+    level: r?.level ?? cfg.zones[s.travel.zone].level,
+    hp: 0,
+    cooldown: 0,
+    effects: [],
+    mode: 'errance',
+    timer: 0,
+    heading: x,
+    taunt: 0,
+    fled: false,
+    boss,
+    temporary,
+    scale: r
+      ? cfg.difficulties[r.difficulty].power * (1 + 0.12 * (r.floor - 1))
+      : 1,
+    blast: 2,
+  };
+  m.hp = stats(m).hp;
+  s.monsters.push(m);
+}
+export function travel(s: GameState, zone: number) {
+  const t = s.travel;
+  Object.assign(t, {
+    zone,
+    run: null,
+    warnings: [],
+    delay: cfg.eventDelay,
+    event: '',
+    chest: null,
+  });
+  Object.assign(s.hero, {
+    x: 320,
+    y: 180,
+    effects: [],
+    trap: null,
+    respawn: 0,
+    hp: heroStats(s).hp,
+  });
+  s.monsters = [];
+  cfg.zones[zone].monsters.forEach((type, i) =>
+    spawn(s, type, [90, 520, 120, 500, 310][i], [85, 87, 269, 270, 43][i]),
+  );
+}
+export function room(s: GameState) {
+  const t = s.travel,
+    r = t.run!,
+    id = r.rooms[r.index];
+  s.monsters = [];
+  t.warnings = [];
+  t.trapTime = 1;
+  Object.assign(s.hero, { x: 110, y: 180, trap: null });
+  r.party.forEach((a, i) => Object.assign(a, { x: 120, y: 105 + i * 75 }));
+  cfg.rooms[id].wave.forEach((type, i) =>
+    spawn(
+      s,
+      type,
+      435 + i * 54,
+      180 + (i === 0 ? 0 : i === 1 ? -82 : 80),
+      id >= 3 ? id - 3 : undefined,
+    ),
+  );
+}
+export function enter(
+  s: GameState,
+  kind: number,
+  difficulty: number,
+  role: Role,
+  party: Ally[],
+  now: number,
+) {
+  const t = s.travel;
+  refill(t, now);
+  if (
+    t.run ||
+    !t.tickets ||
+    t.spent >= cfg.dailyLimit ||
+    (kind === 2 && t.daily === t.day) ||
+    party.length !== 3
+  )
+    return false;
+  if (kind === 2) t.daily = t.day;
+  t.tickets--;
+  t.spent++;
+  t.chest = null;
+  t.event = '';
+  const rooms = cfg.dungeons[kind].rooms.map((id) =>
+    id >= 3
+      ? id
+      : kind === 1
+        ? Math.floor(random(s) * 3)
+        : kind === 2
+          ? (t.day + id) % 3
+          : id,
+  );
+  t.run = {
+    kind,
+    difficulty,
+    role,
+    rooms,
+    index: 0,
+    floor: 1,
+    elapsed: 0,
+    level: s.hero.level,
+    party,
+    command: 4,
+    result: '',
+    next: 0,
+    pressure: 4,
+  };
+  s.hero.hp = heroStats(s).hp;
+  s.hero.effects = [];
+  room(s);
+  return true;
+}
+export function advance(s: GameState) {
+  const r = s.travel.run!;
+  if (r.kind !== 3 || !r.result.startsWith('Victoire')) return;
+  r.floor++;
+  r.index = 0;
+  r.elapsed = 0;
+  r.result = '';
+  r.pressure = 4;
+  s.hero.hp = heroStats(s).hp;
+  r.party.forEach((a) => (a.hp = a.max));
+  room(s);
+}
+export function finish(s: GameState) {
+  const t = s.travel,
+    r = t.run!;
+  if (r.result) return;
+  const grade =
+      cfg.rewards.find((g) => r.elapsed <= g.seconds) ?? cfg.rewards[3],
+    d = cfg.difficulties[r.difficulty];
+  const gold = Math.round(grade.gold * d.reward * r.floor);
+  s.progress = structuredClone(s.progress);
+  const drop = reward(
+    s,
+    true,
+    r.level,
+    d.reward,
+    undefined,
+    grade.rarity as Rarity,
+    d.bonus + r.floor - 1,
+  );
+  s.progress.gold += gold;
+  for (const a of r.party) {
+    const b = (t.bonds[a.id] ??= { xp: 0, affinity: 0 });
+    b.affinity++;
+    b.xp += drop.xp;
+  }
+  r.result =
+    'Victoire · ' +
+    grade.grade +
+    ' · ' +
+    Math.ceil(r.elapsed) +
+    ' s · Coffre : ' +
+    (gold + drop.gold) +
+    ' or, ' +
+    drop.xp +
+    ' XP · ' +
+    s.progress.lastLoot;
+}
+export function chooseTarget(a: Ally, s: GameState) {
+  const r = s.travel.run!,
+    support = r.party.find((p) => p.role === 'Soutien' && p.hp > 0) ?? s.hero;
+  const score = (m: Monster) =>
+    r.command !== 4
+      ? dist(m, s.hero)
+      : a.role === 'Tank'
+        ? dist(m, support)
+        : a.role === 'Dégâts'
+          ? (m.hp / stats(m).hp) * 100 - stats(m).range
+          : dist(m, a);
+  return s.monsters
+    .filter((m) => m.hp > 0)
+    .sort((x, y) => score(x) - score(y))[0];
+}
+export function avoid(a: Point, w: Warning) {
+  let x = a.x - w.x,
+    y = a.y - w.y;
+  if (!x && !y) x = a.x > 320 ? -1 : 1;
+  if ((a.x < 90 && x < 0) || (a.x > 550 && x > 0)) x = -x;
+  if ((a.y < 110 && y < 0) || (a.y > 250 && y > 0)) y = -y;
+  return { x, y };
+}
+export function tickAdventure(
+  s: GameState,
+  dt: number,
+  move: (a: Actor, x: number, y: number, n: number) => void,
+  hurt: (m: Monster, n: number) => void,
+  show: (a: Actor, text: string) => void,
+) {
+  const t = s.travel,
+    r = t.run,
+    h = s.hero,
+    ai = cfg.ai[t.ai],
+    party = r?.party ?? [],
+    members = [h, ...party];
+  const max = (a: (typeof members)[number]) =>
+    'max' in a ? a.max : heroStats(s).hp;
+  const injure = (a: (typeof members)[number], fraction: number) => {
+    const hit = Math.round(max(a) * fraction),
+      blocked = Math.min(a.shield, hit);
+    a.shield -= blocked;
+    a.hp = Math.max(0, a.hp - hit + blocked);
+  };
+  if (!r && t.zone !== 5) {
+    t.delay -= dt;
+    if (t.delay <= 0) {
+      if (t.event === 'Boss mondial') {
+        spawn(s, 'golem', 320, 65, 2, true);
+        t.event = '';
+        t.delay = cfg.eventDelay;
+      } else if (t.event) {
+        t.event = '';
+        t.delay = cfg.eventDelay;
+      } else {
+        t.event = cfg.events[Math.floor(random(s) * 4)];
+        t.delay = cfg.countdown;
+        if (t.event === 'Élite') spawn(s, 'golem', 90, 175, undefined, true);
+        if (t.event === 'Invasion')
+          for (let i = 0; i < 4; i++)
+            spawn(s, 'wolf', 90 + i * 145, 60, undefined, true);
+        if (t.event === 'Coffre caché')
+          t.chest = { x: 60 + random(s) * 520, y: 55 + random(s) * 250 };
+      }
+    }
+    if (t.chest && dist(h, t.chest) < 31) {
+      s.progress = structuredClone(s.progress);
+      reward(s, true, h.level, 1, undefined, 'rare');
+      t.chest = null;
+      show(h, 'Coffre ouvert');
+    }
+    s.monsters = s.monsters.filter((m) => !m.temporary || m.hp > 0);
+  }
+  if (r) {
+    if (h.hp <= 0) {
+      r.result = 'Défaite · ' + Math.ceil(r.elapsed) + ' s';
+      return;
+    }
+    r.elapsed += dt;
+    if (!s.monsters.some((m) => m.hp > 0)) {
+      if (r.index === r.rooms.length - 1) {
+        finish(s);
+        return;
+      }
+      if ((r.next += dt) >= 1) {
+        r.next = 0;
+        r.index++;
+        room(s);
+      }
+      return;
+    }
+    if ((r.pressure -= dt) <= 0) {
+      r.pressure = 4;
+      for (const a of members) if (a.hp > 0) injure(a, 0.17);
+    }
+    if ((t.trapTime -= dt) <= 0) {
+      t.trapTime = 3;
+      for (const [x, y] of cfg.rooms[r.rooms[r.index]].traps)
+        t.warnings.push({ x, y, radius: 36, time: 1.35, power: 0.18 });
+    }
+  }
+  for (const m of s.monsters)
+    if (m.boss !== undefined && m.hp > 0) {
+      const phase = cfg.phases
+        .filter((p) => m.hp / stats(m).hp <= p.below)
+        .pop()!;
+      if ((m.blast = (m.blast ?? 2) - dt) <= 0) {
+        m.blast = phase.interval;
+        t.warnings.push({
+          x: h.x,
+          y: h.y,
+          radius: phase.radius,
+          time: 1.45,
+          power: 0.34,
+        });
+      }
+    }
+  for (const w of t.warnings)
+    if ((w.time -= dt) <= 0)
+      for (const a of members)
+        if (a.hp > 0 && dist(a, w) < w.radius) injure(a, w.power);
+  t.warnings = t.warnings.filter((w) => w.time > 0);
+  if (!r) return;
+  for (const a of party) {
+    if (a.hp <= 0) continue;
+    a.cooldown -= dt;
+    a.skill -= dt;
+    a.guard -= dt;
+    const w = t.warnings.find(
+      (w) => w.time < ai.dodge && dist(a, w) < w.radius + 8,
+    );
+    if (w) {
+      const v = avoid(a, w);
+      move(a, v.x, v.y, ai.speed * 1.5 * dt);
+      a.action = 'Esquive';
+      continue;
+    }
+    const c = character(a.id),
+      target = chooseTarget(a, s);
+    if (!target) continue;
+    const weak = members
+      .filter((b) => b.hp > 0)
+      .sort((b, d) => b.hp / max(b) - d.hp / max(d))[0];
+    if (!weak || h.hp <= 0) continue;
+    const ultimate = a.charge >= 100 && (a.order || r.command !== 0);
+    if (ultimate) {
+      a.charge = 0;
+      a.order = false;
+      show(a, c.ultimate.name);
+      if (a.role === 'Soutien')
+        for (const b of members) {
+          if (b.hp > 0)
+            b.hp = Math.min(
+              max(b),
+              b.hp + Math.round(max(b) * c.ultimate.power),
+            );
+        }
+      else if (a.role === 'Tank') a.shield = Math.round(a.max * 0.6);
+      else hurt(target, a.attack * c.ultimate.power);
+      continue;
+    }
+    if (
+      a.role === 'Soutien' &&
+      a.skill <= 0 &&
+      (weak.hp < max(weak) * 0.92 || h.effects.length)
+    ) {
+      const spell = c.skills[1];
+      a.action = spell.name;
+      a.skill = spell.cooldown * 0.32;
+      weak.hp = Math.min(max(weak), weak.hp + Math.round(max(weak) * ai.heal));
+      for (const b of members)
+        if (b.hp > 0 && b !== weak)
+          b.hp = Math.min(max(b), b.hp + Math.round(max(b) * ai.heal * 0.45));
+      weak.shield = Math.round(max(weak) * 0.1);
+      h.effects = [];
+      a.charge += 20;
+      show(weak, '+' + spell.name);
+      continue;
+    }
+    const follow =
+      r.command === 0 || (r.command === 2 && dist(target, h) > 120);
+    const goal = follow ? h : target,
+      d = dist(a, goal),
+      reach = follow ? 42 : c.range;
+    const dir =
+      d > reach ? 1 : !follow && reach > 95 && d < reach * 0.55 ? -1 : 0;
+    a.action = follow ? 'Suivre' : 'Attaque';
+    if (dir) move(a, (goal.x - a.x) * dir, (goal.y - a.y) * dir, ai.speed * dt);
+    if (a.role === 'Tank' && dist(a, target) < 115 && !follow && a.skill <= 0) {
+      a.guard = 4;
+      a.skill = 6;
+      a.shield = Math.round(a.max * 0.14);
+      a.action = 'Provocation';
+      show(a, a.action);
+    }
+    if (dist(a, target) <= c.range + 5 && a.cooldown <= 0) {
+      const spell =
+        a.role === 'Dégâts' && a.skill <= 0
+          ? c.skills.find((k) =>
+              [
+                'hit',
+                'area',
+                'burn',
+                'poison',
+                'stun',
+                'freeze',
+                'dash',
+                'drain',
+              ].includes(k.effect),
+            )
+          : null;
+      a.cooldown = c.attackInterval;
+      a.charge += 12;
+      if (spell) {
+        a.skill = spell.cooldown;
+        show(a, spell.name);
+      }
+      hurt(
+        target,
+        Math.max(
+          1,
+          a.attack * (spell?.power ?? c.attackInterval) -
+            stats(target).defense * 0.5,
+        ),
+      );
+    }
+  }
+}

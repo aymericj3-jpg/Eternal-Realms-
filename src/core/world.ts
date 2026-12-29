@@ -1,3 +1,13 @@
+import {
+  cfg,
+  newTravel,
+  travel,
+  tickAdventure,
+  stats,
+  xpRate,
+  avoid,
+} from './adventure';
+import type { Slot } from './progressionModel';
 import { damage } from './combat';
 import { character, derived, type Character, type Skill } from './characters';
 import type {
@@ -14,7 +24,6 @@ import {
   reward,
   skillBonus,
   prepareHero,
-  progressionConfig,
   grantStarter,
 } from './progression';
 
@@ -27,16 +36,7 @@ export const distance = (
 ) => Math.hypot(a.x - b.x, a.y - b.y);
 export const monsterData = (id: string) =>
   data.find((m) => m.id === id) ?? data[0];
-export function monsterStats(m: Monster) {
-  const base = monsterData(m.type),
-    n = Math.max(0, m.level - 1);
-  return {
-    ...base,
-    hp: Math.round(base.hp * (1 + n * progressionConfig.monsterHealthPerLevel)),
-    attack: base.attack * (1 + n * progressionConfig.monsterAttackPerLevel),
-    defense: base.defense * (1 + n * progressionConfig.monsterDefensePerLevel),
-  };
-}
+export const monsterStats = stats;
 export type Event = {
   kind:
     | 'damage'
@@ -71,6 +71,7 @@ export const initial = (
   ];
   const state: GameState = {
     version: 3,
+    travel: newTravel(),
     progress: newProgression(c.id),
     hero: {
       characterId: c.id,
@@ -128,14 +129,12 @@ export function switchCharacter(old: GameState, id: string): GameState {
   if (old.hero.characterId === id) return old;
   const s = initial(id, old.seed);
   s.progress = structuredClone(old.progress);
+  s.travel = structuredClone(old.travel);
   s.kills = old.kills;
   s.deaths = old.deaths;
   s.time = old.time;
   prepareHero(s, id);
-  for (const m of s.monsters) {
-    m.level = s.hero.level;
-    m.hp = monsterStats(m).hp;
-  }
+  travel(s, s.travel.zone);
   return s;
 }
 function rng(s: GameState) {
@@ -204,7 +203,25 @@ function hurtMonster(
     m.effects = [];
     s.kills++;
     s.progress = structuredClone(s.progress);
-    const result = reward(s, monsterData(m.type).kind === 'elite', m.level);
+    const t = s.travel,
+      r = t.run,
+      slots = cfg.zones[t.zone].loot;
+    if (!r && t.zone === 4 && m.boss === 2) t.finalBoss = true;
+    const result = reward(
+      s,
+      monsterData(m.type).kind === 'elite',
+      m.level,
+      r ? cfg.difficulties[r.difficulty].reward : xpRate(t.zone, s.hero.level),
+      !r && rng(s) < 0.5
+        ? (slots[Math.floor(rng(s) * slots.length)] as Slot)
+        : undefined,
+      undefined,
+      r ? cfg.difficulties[r.difficulty].bonus : 0,
+    );
+    for (const a of r?.party ?? []) {
+      const b = (t.bonds[a.id] ??= { xp: 0, affinity: 0 });
+      b.xp += Math.ceil(result.xp * 0.3);
+    }
     event(events, 'death', m, 'Vaincu');
     event(events, 'loot', m, '+' + result.xp + ' XP · +' + result.gold + ' or');
     if (result.levels)
@@ -308,6 +325,10 @@ function cast(
   event(events, 'skill', h, skill.name, Math.min(200, skill.range || 60));
   switch (skill.effect) {
     case 'heal':
+      if (s.travel.run?.role === 'Soutien')
+        for (const a of s.travel.run.party)
+          if (a.hp > 0)
+            a.hp = Math.min(a.max, a.hp + Math.round(a.max * skill.power));
       heal(s, st.hp * skill.power * (c.id === 'pretre' ? 1.2 : 1), events);
       break;
     case 'shield':
@@ -431,6 +452,7 @@ export function step(
   // Copie uniquement la simulation; le butin déclenche une copie isolée de la réserve.
   const s: GameState = {
       ...old,
+      travel: structuredClone(old.travel),
       hero: structuredClone(old.hero),
       monsters: structuredClone(old.monsters),
     },
@@ -439,12 +461,45 @@ export function step(
     st = heroStats(s),
     events: Event[] = [];
   dt = clamp(dt, 0, 0.1);
+  const t = s.travel,
+    r = t.run;
+  if (r?.result) return { state: old, events };
   s.time += dt;
+  if (h.hp > 0 || r)
+    tickAdventure(
+      s,
+      dt,
+      move,
+      (m, n) => hurtMonster(s, m, n, events),
+      (a, msg) => event(events, 'skill', a, msg),
+    );
+  if (r?.result) return { state: s, events };
+  if (h.hp <= 0 && old.hero.hp > 0) {
+    s.deaths++;
+    h.respawn = balance.heroRespawnSeconds;
+    if (r) r.result = 'Défaite · ' + Math.ceil(r.elapsed) + ' s';
+    return { state: s, events };
+  }
+  if (t.auto && h.hp > 0 && !input.x && !input.y) {
+    const w = t.warnings.find((w) => distance(h, w) < w.radius + 5),
+      target = t.chest ?? nearest(s);
+    const v = w
+      ? avoid(h, w)
+      : target && distance(h, target) > (t.chest ? 20 : c.range * 0.85)
+        ? { x: target.x - h.x, y: target.y - h.y }
+        : { x: 0, y: 0 };
+    input = {
+      ...v,
+      skill: input.skill ?? [4, 0, 1, 2, 3].find((i) => canUse(s, i)),
+    };
+  }
+
   for (const m of s.monsters) {
     if (m.hp <= 0) {
+      if (r || m.temporary) continue;
       m.timer -= dt;
       if (m.timer <= 0) {
-        m.level = s.hero.level;
+        m.level = t.zone === 5 ? 1 : cfg.zones[t.zone].level;
         m.hp = monsterStats(m).hp;
         m.x = m.spawnX;
         m.y = m.spawnY;
@@ -517,10 +572,16 @@ export function step(
   }
   for (const m of s.monsters) {
     if (m.hp <= 0 || h.hp <= 0) continue;
+    const allies = r?.party.filter((a) => a.hp > 0) ?? [];
+    const victim =
+      m.taunt > 0
+        ? h
+        : (allies.find((a) => a.guard > 0) ??
+          [h, ...allies].sort((a, b) => distance(m, a) - distance(m, b))[0]);
     const md = monsterStats(m),
-      d = distance(m, h),
-      dx = (h.x - m.x) / (d || 1),
-      dy = (h.y - m.y) / (d || 1);
+      d = distance(m, victim),
+      dx = (victim.x - m.x) / (d || 1),
+      dy = (victim.y - m.y) / (d || 1);
     m.cooldown -= dt;
     m.taunt = Math.max(0, m.taunt - dt);
     m.timer -= dt;
@@ -540,7 +601,7 @@ export function step(
       move(m, -dx, -dy, speed * dt);
       continue;
     }
-    if ((d > balance.monsterAggro || h.stealth > 0) && m.taunt <= 0) {
+    if (!r && (d > balance.monsterAggro || h.stealth > 0) && m.taunt <= 0) {
       m.mode = 'errance';
       if (m.timer <= 0) {
         m.heading = rng(s) * Math.PI * 2;
@@ -559,6 +620,14 @@ export function step(
       if (md.kind === 'ranged' && d < md.range * 0.55)
         move(m, -dx, -dy, speed * 0.75 * dt);
       if (m.cooldown <= 0) {
+        if ('defense' in victim) {
+          const n = damage(md.attack, victim.defense),
+            absorb = Math.min(victim.shield, n);
+          victim.shield -= absorb;
+          victim.hp = Math.max(0, victim.hp - n + absorb);
+          m.cooldown = md.interval;
+          continue;
+        }
         hitHero(s, md.attack, events);
         m.cooldown = md.interval;
         if (h.hp > 0 && rng(s) < 0.18) {
@@ -572,6 +641,7 @@ export function step(
   }
   if (h.hp <= 0) {
     s.deaths++;
+    if (r) r.result = 'Défaite · ' + Math.ceil(r.elapsed) + ' s';
     h.respawn = balance.heroRespawnSeconds;
     event(events, 'death', h, 'Réapparition…');
   }

@@ -1001,3 +1001,62 @@ button:disabled {
     max-height: 48dvh;
   }
 }
+#expedition {
+  max-width: 920px;
+  padding: 18px;
+  background: #172329;
+}
+#expedition h1 {
+  margin: 0 0 12px;
+  font-size: 26px;
+}
+#expedition h2 {
+  color: #edce8f;
+  margin: 24px 0 10px;
+}
+#expedition p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+#expedition button,
+#expedition label {
+  margin: 4px;
+  display: inline-block;
+  font-size: 14px;
+}
+#expedition select {
+  font: inherit;
+  color: #fff;
+  display: block;
+  padding: 9px;
+  background: #23363d;
+  border: 1px solid #53656a;
+  border-radius: 6px;
+  max-width: 88vw;
+}
+#auto[aria-pressed='true'] {
+  color: #a6f6b6;
+  border-color: #76cf86;
+}
+.zone-label {
+  max-width: 58%;
+}
+.loot-notice {
+  max-width: 40%;
+}
+@media (max-width: 780px) {
+  .hud {
+    flex-wrap: wrap;
+  }
+  .top-actions {
+    margin: auto;
+    flex-wrap: wrap;
+  }
+  .top-actions button {
+    padding: 4px;
+    font-size: 11px;
+  }
+  .meters {
+    max-width: none;
+  }
+}

@@ -50,9 +50,14 @@ export interface Monster extends Actor {
   heading: number;
   taunt: number;
   fled: boolean;
+  boss?: number;
+  temporary?: boolean;
+  scale?: number;
+  blast?: number;
 }
 export interface GameState {
   version: 3;
+  travel: import('./adventure').Travel;
   progress: Progression;
   hero: Hero;
   monsters: Monster[];
