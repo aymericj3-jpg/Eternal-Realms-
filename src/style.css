@@ -1,0 +1,498 @@
+:root {
+  color-scheme: dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    sans-serif;
+  background: #11181c;
+  color: #f1eee5;
+  --line: #35434a;
+  --panel: #1b252b;
+  --gold: #e5c27e;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  overscroll-behavior: none;
+}
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: #26353b;
+  border: 1px solid #53656a;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+button:hover {
+  border-color: var(--gold);
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+[hidden] {
+  display: none !important;
+}
+.selection {
+  max-width: 1180px;
+  margin: auto;
+  padding: 20px;
+}
+.selection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.selection h1 {
+  font-size: clamp(23px, 3vw, 34px);
+  margin: 4px 0;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  margin: 0;
+  font-weight: 700;
+}
+.selection-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+.character-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  min-width: 0;
+  padding: 9px;
+  min-height: 70px;
+  background: #1a252b;
+}
+.character-card.active {
+  background: #2b3c42;
+  border: 2px solid var(--gold);
+  padding: 8px;
+}
+.character-card strong {
+  display: block;
+  font-size: clamp(12px, 1.3vw, 16px);
+}
+.character-card small {
+  display: block;
+  color: #a6b5b9;
+  font-size: 11px;
+}
+.portrait {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 15%, #142029);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  color: var(--accent);
+}
+.detail {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  min-width: 0;
+}
+.detail-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.detail-head .portrait {
+  width: 70px;
+  height: 70px;
+  font-size: 42px;
+}
+.detail h2 {
+  margin: 0;
+  font-size: 25px;
+}
+.detail p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #c5d0d0;
+}
+.details-sub {
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 650;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin: 12px 0;
+}
+.stat {
+  background: #243139;
+  padding: 6px 3px;
+  text-align: center;
+  border-radius: 5px;
+  font-size: 10px;
+  color: #b9c9cc;
+}
+.stat b {
+  display: block;
+  color: #fff;
+  font-size: 19px;
+}
+.skill-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 10px 0;
+}
+.skill-preview div {
+  background: #263239;
+  border: 1px solid #3b4b50;
+  padding: 7px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.skill-preview small {
+  display: block;
+  color: #aebec4;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.primary {
+  background: #d9bd80;
+  color: #181e1c;
+  font-weight: 750;
+  border: none;
+  width: 100%;
+  margin-top: 10px;
+  min-height: 48px;
+}
+.play {
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  max-width: 1180px;
+  margin: auto;
+  overflow: hidden;
+}
+.hud {
+  background: #1b252b;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #48514b;
+}
+.identity {
+  min-width: 100px;
+}
+.identity strong,
+.identity small {
+  display: block;
+}
+.identity small {
+  font-size: 11px;
+  color: #a6b5b9;
+}
+.meters {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  max-width: 380px;
+}
+.meter {
+  height: 14px;
+  background: #10171a;
+  overflow: hidden;
+  border-radius: 4px;
+  position: relative;
+  border: 1px solid #455453;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  transition: width 0.12s;
+}
+.meter b {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 10px;
+  line-height: 12px;
+  text-shadow: 0 1px 2px #111;
+}
+.hp span {
+  background: #a94c4c;
+}
+.resource span {
+  background: #397cbe;
+}
+.rage span {
+  background: #c8873b;
+}
+.top-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+}
+.top-actions button {
+  font-size: 12px;
+  min-height: 35px;
+  padding: 5px 8px;
+}
+#arena {
+  min-height: 0;
+  flex: 1;
+  position: relative;
+  background: #172b23;
+  overflow: hidden;
+}
+#game {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+#joystick {
+  position: absolute;
+  left: 15px;
+  bottom: 15px;
+  width: 94px;
+  height: 94px;
+  border: 2px solid #ccd9cb80;
+  border-radius: 50%;
+  background: #101f2270;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  z-index: 2;
+}
+#stick {
+  width: 36px;
+  height: 36px;
+  background: #d1e0cfaa;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 2px 6px #0005;
+}
+.zone-label {
+  position: absolute;
+  top: 7px;
+  left: 10px;
+  font-size: 11px;
+  color: #c6d6c1;
+  background: #182a1fba;
+  border-radius: 4px;
+  padding: 4px 6px;
+  pointer-events: none;
+}
+.controls {
+  background: #1b252b;
+  padding: 6px 10px 4px;
+  flex-shrink: 0;
+  border-top: 1px solid #45514b;
+}
+#skillbar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.skill-button {
+  position: relative;
+  text-align: center;
+  min-height: 54px;
+  padding: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  overflow: hidden;
+}
+.skill-button b {
+  display: block;
+  font-size: 12px;
+}
+.skill-button span {
+  display: block;
+  color: #bbc8cb;
+  font-size: 10px;
+  margin-top: 3px;
+}
+.skill-button.ultimate {
+  border-color: #d6ad64;
+}
+.hint {
+  font-size: 10px;
+  color: #a0b1b8;
+  text-align: center;
+  margin: 3px;
+}
+#skill-feedback {
+  min-height: 14px;
+  text-align: center;
+  font-size: 11px;
+  color: #dfc994;
+  margin-top: 2px;
+}
+@media (max-width: 680px) {
+  .selection {
+    padding: 12px;
+  }
+  .selection-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .character-card {
+    min-height: 52px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .character-card.active {
+    padding: 4px;
+  }
+  .portrait {
+    width: 30px;
+    height: 30px;
+    font-size: 19px;
+  }
+  .character-card small {
+    font-size: 9px;
+  }
+  .detail {
+    padding: 12px;
+  }
+  .hud {
+    padding: 6px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .identity {
+    min-width: 85px;
+  }
+  .identity strong {
+    font-size: 13px;
+  }
+  .top-actions button {
+    font-size: 10px;
+    min-height: 32px;
+  }
+  .top-actions {
+    gap: 3px;
+  }
+  .skill-button b {
+    font-size: 10px;
+  }
+  .skill-button {
+    min-height: 50px;
+  }
+  .hint {
+    display: none;
+  }
+  #joystick {
+    width: 84px;
+    height: 84px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .selection {
+    padding: 8px;
+  }
+  .selection-header {
+    margin-bottom: 5px;
+  }
+  .selection h1 {
+    font-size: 22px;
+  }
+  .roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .character-card {
+    min-height: 42px;
+    padding: 4px;
+    gap: 5px;
+  }
+  .character-card.active {
+    padding: 3px;
+  }
+  .portrait {
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+  }
+  .detail {
+    padding: 8px;
+  }
+  .detail-head .portrait {
+    width: 40px;
+    height: 40px;
+    font-size: 25px;
+  }
+  .detail h2 {
+    font-size: 20px;
+  }
+  .detail p {
+    font-size: 12px;
+    margin: 4px 0;
+  }
+  .stats {
+    margin: 4px 0;
+  }
+  .skill-preview {
+    margin: 4px 0;
+  }
+  .hud {
+    padding: 3px 8px;
+  }
+  .meter {
+    height: 12px;
+  }
+  .controls {
+    padding: 3px 6px;
+  }
+  .skill-button {
+    min-height: 40px;
+    padding: 2px;
+  }
+  #skill-feedback,
+  .hint {
+    display: none;
+  }
+  #joystick {
+    width: 74px;
+    height: 74px;
+    bottom: 8px;
+    left: 10px;
+  }
+}

@@ -1,33 +1,514 @@
 import Phaser from 'phaser';
-import {initial,step} from './core/world';
-import type {GameState} from './core/GameStateProvider';
-class World extends Phaser.Scene {
- state:GameState=initial(); keys!:Phaser.Types.Input.Keyboard.CursorKeys; wasd!:Record<string,Phaser.Input.Keyboard.Key>; g!:Phaser.GameObjects.Graphics; joy: {id:number;x:number;y:number;dx:number;dy:number}|null=null; elapsed=0;
- create(){
-  this.keys=this.input.keyboard!.createCursorKeys();
-  this.wasd=this.input.keyboard!.addKeys('W,A,S,D,Z,Q') as Record<string,Phaser.Input.Keyboard.Key>;
-  try{const raw=localStorage.getItem('eternal-v1');if(raw){const s=JSON.parse(raw) as GameState;if(s.version===1&&s.hero&&s.monster)this.state=s;}}catch{/* Sauvegarde indisponible. */}
-  this.g=this.add.graphics();
-  this.add.text(12,8,'ETERNAL REALMS · Prototype',{fontSize:'15px',color:'#fff'});
-  this.add.text(12,330,'Flèches / ZQSD / joystick',{fontSize:'12px',color:'#fff'});
-  this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(p.x<320)this.joy={id:p.id,x:p.x,y:p.y,dx:0,dy:0};});
-  this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(this.joy?.id===p.id){this.joy.dx=p.x-this.joy.x;this.joy.dy=p.y-this.joy.y;}});
-  const release=(p:Phaser.Input.Pointer)=>{if(this.joy?.id===p.id)this.joy=null;};
-  this.input.on('pointerup',release);this.input.on('pointerupoutside',release);
-  this.add.text(490,8,'Export JSON',{fontSize:'13px',backgroundColor:'#284d38',padding:{x:8,y:5}}).setInteractive().on('pointerdown',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(this.state)],{type:'application/json'}));a.download='eternal-realms.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
- }
- update(_time:number,delta:number){
-  const dt=Math.min(delta/1000,.05),k=this.keys,w=this.wasd;
-  let x=Number(k.right.isDown||w.D.isDown)-Number(k.left.isDown||w.A.isDown||w.Q.isDown),y=Number(k.down.isDown||w.S.isDown)-Number(k.up.isDown||w.W.isDown||w.Z.isDown);
-  if(this.joy){x=this.joy.dx/35;y=this.joy.dy/35;}
-  const prev=this.state;this.state=step(prev,x,y,dt);const {hero:h,monster:m}=this.state;
-  for(const [a,b] of [[prev.hero,h],[prev.monster,m]])if(a.hp>b.hp){const t=this.add.text(b.x,b.y-25,String(a.hp-b.hp),{color:'#ffdf70',fontSize:'16px'});this.tweens.add({targets:t,y:b.y-55,alpha:0,duration:650,onComplete:()=>t.destroy()});}
-  const g=this.g;g.clear();
-  for(let i=0;i<20;i++)for(let j=0;j<12;j++)g.fillStyle((i+j)%2?0x345d36:0x3b673b).fillRect(i*32,j*32,32,32);
-  g.fillStyle(0x69c9ff).fillCircle(h.x,h.y,12);if(m.hp>0)g.fillStyle(0xd06b66).fillCircle(m.x,m.y,13);
-  for(const [a,max] of [[h,100],[m,45]] as const){if(a.hp<=0)continue;g.fillStyle(0x252525).fillRect(a.x-18,a.y-23,36,5);g.fillStyle(0x78e86c).fillRect(a.x-18,a.y-23,36*Math.max(0,a.hp/max),5);}
-  const j=this.joy;const cx=j?.x??55,cy=j?.y??280;g.lineStyle(2,0xffffff,.5).strokeCircle(cx,cy,35);g.fillStyle(0xffffff,.4).fillCircle(cx+(j?Phaser.Math.Clamp(j.dx,-25,25):0),cy+(j?Phaser.Math.Clamp(j.dy,-25,25):0),13);
-  this.elapsed+=delta;if(this.elapsed>=30000){this.elapsed=0;try{localStorage.setItem('eternal-v1',JSON.stringify(this.state));}catch{/* Stockage indisponible. */}}
- }
+import './style.css';
+import {
+  characters,
+  character,
+  derived,
+  type Character,
+  type Skill,
+} from './core/characters';
+import {
+  initial,
+  step,
+  monsterData,
+  WIDTH,
+  HEIGHT,
+  canUse,
+  type Event,
+} from './core/world';
+import type { GameState } from './core/GameStateProvider';
+import { load, save, exportSave } from './storage/save';
+
+const el = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
+const icons: Record<string, string> = {
+  guerrier: '⚔',
+  chevalier: '🛡',
+  berserker: '🪓',
+  paladin: '✦',
+  archer: '➶',
+  chasseur: '⌖',
+  arbaletrier: '➹',
+  mage: '✧',
+  pyromancien: '♨',
+  cryomancien: '❄',
+  invocateur: '☉',
+  pretre: '✚',
+  assassin: '†',
+  moine: '✊',
+  necromancien: '☠',
+};
+const effectNames: Record<string, string> = {
+  hit: 'Dégâts',
+  area: 'Zone',
+  heal: 'Soin',
+  shield: 'Bouclier',
+  dash: 'Charge',
+  stun: 'Étourdissement',
+  taunt: 'Provocation',
+  buff: 'Bonus',
+  drain: 'Drain',
+  freeze: 'Gel',
+  retreat: 'Repli',
+  poison: 'Poison',
+  summon: 'Invocation',
+  stealth: 'Furtivité',
+  burn: 'Brûlure',
+  trap: 'Piège',
+};
+let state: GameState | null = load(),
+  selected = character(state?.hero.characterId ?? 'guerrier'),
+  running = false,
+  game: Phaser.Game | undefined,
+  pending: number | undefined,
+  joy = { x: 0, y: 0 };
+const keys = new Set<string>();
+let lastFeedback = 0;
+function portrait(c: Character) {
+  return (
+    '<span class="portrait" style="--accent:' +
+    c.color +
+    '">' +
+    icons[c.id] +
+    '</span>'
+  );
 }
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:640,height:360,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:World,backgroundColor:'#345d36'});
+function detailSkill(s: Skill) {
+  return (
+    '<div><strong>' +
+    s.name +
+    '</strong><small>' +
+    effectNames[s.effect] +
+    ' · ' +
+    s.cooldown +
+    ' s · ' +
+    s.cost +
+    (s.duration ? ' · ' + s.duration + ' s d’effet' : '') +
+    '</small></div>'
+  );
+}
+function choose(c: Character) {
+  selected = c;
+  for (const button of Array.from(
+    el('roster').querySelectorAll<HTMLButtonElement>('button'),
+  )) {
+    const active = button.dataset.id === c.id;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  const st = derived(c);
+  el('detail').innerHTML =
+    '<div class="detail-head">' +
+    portrait(c) +
+    '<div><div class="details-sub">' +
+    c.role +
+    ' · ' +
+    c.difficulty +
+    '</div><h2>' +
+    c.name +
+    '</h2><small>' +
+    c.allowedWeapons.join(', ') +
+    ' · armure ' +
+    c.allowedArmor.join(', ') +
+    '</small></div></div>' +
+    '<p>' +
+    c.style +
+    '<br><b>Faiblesse :</b> ' +
+    c.weakness +
+    '</p><div class="stats">' +
+    Object.entries(st.stats)
+      .map(([k, v]) => '<div class="stat"><b>' + v + '</b>' + k + '</div>')
+      .join('') +
+    '</div>' +
+    '<p>PV ' +
+    st.hp +
+    ' · Attaque ' +
+    st.attack.toFixed(1) +
+    ' · Portée ' +
+    c.range +
+    ' · ' +
+    c.resource +
+    '</p><div class="skill-preview">' +
+    c.skills.map(detailSkill).join('') +
+    detailSkill(c.ultimate) +
+    '<div><strong>' +
+    c.passive.name +
+    '</strong><small>Passive · ' +
+    c.passive.description +
+    '</small></div></div><button class="primary" id="start">Jouer : ' +
+    c.name +
+    '</button>';
+  el('start').onclick = () => start(c);
+}
+for (const c of characters) {
+  const b = document.createElement('button');
+  b.className = 'character-card';
+  b.dataset.id = c.id;
+  b.innerHTML =
+    portrait(c) +
+    '<span><strong>' +
+    c.name +
+    '</strong><small>' +
+    c.role +
+    '</small></span>';
+  b.onclick = () => choose(c);
+  el('roster').append(b);
+}
+choose(selected);
+el('resume').hidden = !state;
+el('resume').onclick = () => {
+  if (state) start(character(state.hero.characterId));
+};
+function start(c: Character) {
+  if (
+    state &&
+    state.hero.characterId !== c.id &&
+    !window.confirm('Changer de personnage et commencer une nouvelle partie ?')
+  )
+    return;
+  if (!state || state.hero.characterId !== c.id)
+    state = initial(c.id, Date.now());
+  save(state);
+  pending = undefined;
+  keys.clear();
+  joy = { x: 0, y: 0 };
+  el('selection').hidden = true;
+  el('play').hidden = false;
+  running = true;
+  el('hero-name').textContent = c.name;
+  el('skillbar').replaceChildren();
+  [...c.skills, c.ultimate].forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'skill-button' + (i === 4 ? ' ultimate' : '');
+    b.id = 'skill-' + i;
+    b.title = s.name + ' · ' + effectNames[s.effect];
+    b.innerHTML = '<b>' + s.name + '</b><span></span>';
+    b.onclick = () => {
+      pending = i;
+    };
+    el('skillbar').append(b);
+  });
+  if (!game)
+    game = new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: 'game',
+      width: WIDTH,
+      height: HEIGHT,
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      scene: Arena,
+      backgroundColor: '#31543b',
+      render: { antialias: true },
+    });
+  else game.scale.refresh();
+  updateHud(state);
+}
+el('choose').onclick = () => {
+  if (state) {
+    save(state);
+    choose(character(state.hero.characterId));
+  }
+  running = false;
+  keys.clear();
+  pending = undefined;
+  el('play').hidden = true;
+  el('selection').hidden = false;
+  el('resume').hidden = !state;
+};
+el('export').onclick = () => {
+  if (state) exportSave(state);
+};
+window.addEventListener('keydown', (e) => {
+  if (!running) return;
+  const k = e.key.toLowerCase();
+  if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k))
+    e.preventDefault();
+  keys.add(k);
+  if (/^[1-5]$/.test(k) && !e.repeat) pending = Number(k) - 1;
+});
+window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+function resetInput() {
+  pointer = null;
+  keys.clear();
+  joy = { x: 0, y: 0 };
+  el('stick').style.transform = '';
+  if (state) save(state);
+}
+window.addEventListener('blur', resetInput);
+window.addEventListener('pagehide', resetInput);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) resetInput();
+});
+const joystick = el('joystick');
+let pointer: number | null = null;
+function moveStick(e: PointerEvent) {
+  if (pointer !== e.pointerId) return;
+  const r = joystick.getBoundingClientRect(),
+    dx = e.clientX - r.left - r.width / 2,
+    dy = e.clientY - r.top - r.height / 2,
+    limit = r.width * 0.32,
+    n = Math.max(limit, Math.hypot(dx, dy));
+  joy = { x: dx / n, y: dy / n };
+  el('stick').style.transform =
+    'translate(' + joy.x * limit + 'px,' + joy.y * limit + 'px)';
+}
+joystick.onpointerdown = (e) => {
+  if (pointer !== null) return;
+  pointer = e.pointerId;
+  joystick.setPointerCapture(pointer);
+  moveStick(e);
+};
+joystick.onpointermove = moveStick;
+function release(e: PointerEvent) {
+  if (e.pointerId === pointer) {
+    pointer = null;
+    joy = { x: 0, y: 0 };
+    el('stick').style.transform = '';
+  }
+}
+joystick.onpointerup = release;
+joystick.onpointercancel = release;
+joystick.onlostpointercapture = release;
+function meter(id: string, value: number, max: number, label: string) {
+  el(id + '-fill').style.width =
+    Math.max(0, Math.min(100, (value / max) * 100)) + '%';
+  el(id + '-label').textContent = label;
+}
+function updateHud(s: GameState) {
+  const h = s.hero,
+    c = character(h.characterId),
+    st = derived(c, h.level);
+  meter('hp', h.hp, st.hp, 'PV ' + Math.ceil(h.hp) + ' / ' + st.hp);
+  meter('resource', h.resource, 100, c.resource + ' ' + Math.floor(h.resource));
+  meter('rage', h.rage, 100, 'Ultime ' + Math.floor(h.rage) + ' %');
+  el('record').textContent = 'Victoires ' + s.kills + ' · Morts ' + s.deaths;
+  [...c.skills, c.ultimate].forEach((skill, i) => {
+    const b = el<HTMLButtonElement>('skill-' + i);
+    if (!b) return;
+    const cd = h.skillCooldowns[i];
+    b.disabled =
+      cd > 0 ||
+      h.skillLock > 0 ||
+      h.hp <= 0 ||
+      (i === 4 ? h.rage < 100 : h.resource < skill.cost);
+    b.querySelector('span')!.textContent =
+      cd > 0
+        ? cd.toFixed(1) + ' s'
+        : i === 4
+          ? 'Rage 100 %'
+          : skill.cost + ' ' + c.resource;
+  });
+}
+class Arena extends Phaser.Scene {
+  floor!: Phaser.GameObjects.Graphics;
+  g!: Phaser.GameObjects.Graphics;
+  float: Phaser.GameObjects.Text[] = [];
+  cursor = 0;
+  fx: Phaser.GameObjects.Graphics[] = [];
+  fxCursor = 0;
+  elapsed = 0;
+  hudElapsed = 0;
+  create() {
+    this.floor = this.add.graphics();
+    const g = this.floor;
+    // Décor original en tuiles dessinées une seule fois.
+    for (let i = 0; i < 20; i++)
+      for (let j = 0; j < 12; j++) {
+        g.fillStyle((i + j) % 2 ? 0x3c6547 : 0x426b4a).fillRect(
+          i * 32,
+          j * 32,
+          32,
+          32,
+        );
+        const n = (i * 17 + j * 31) % 13;
+        if (n < 4) {
+          g.lineStyle(1, 0x6d8d52, 0.5)
+            .beginPath()
+            .moveTo(i * 32 + 10, j * 32 + 10)
+            .lineTo(i * 32 + 6, j * 32 + 4)
+            .moveTo(i * 32 + 10, j * 32 + 10)
+            .lineTo(i * 32 + 13, j * 32 + 2)
+            .strokePath();
+        }
+      }
+    g.fillStyle(0x788365, 0.24).fillEllipse(320, 180, 255, 140);
+    g.lineStyle(1, 0xa9b499, 0.25).strokeEllipse(320, 180, 255, 140);
+    this.g = this.add.graphics();
+    for (let i = 0; i < 48; i++)
+      this.float.push(
+        this.add
+          .text(0, 0, '', {
+            fontFamily: 'system-ui',
+            fontSize: '14px',
+            fontStyle: 'bold',
+            stroke: '#18201e',
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5)
+          .setVisible(false)
+          .setDepth(5),
+      );
+    for (let i = 0; i < 12; i++)
+      this.fx.push(this.add.graphics().setDepth(2).setVisible(false));
+  }
+  emit(e: Event) {
+    const t = this.float[this.cursor++ % this.float.length];
+    this.tweens.killTweensOf(t);
+    const color =
+      e.kind === 'heal'
+        ? '#9df4a2'
+        : e.kind === 'critical'
+          ? '#ffe38b'
+          : e.kind === 'dodge'
+            ? '#c5edff'
+            : e.kind === 'shield'
+              ? '#9ed0ff'
+              : e.kind === 'damage'
+                ? '#fff5dc'
+                : '#ecd5ac';
+    t.setText(e.kind === 'critical' ? '✦ ' + e.text : e.text)
+      .setColor(color)
+      .setPosition(e.x, e.y - 25)
+      .setAlpha(1)
+      .setVisible(true);
+    this.tweens.add({
+      targets: t,
+      y: e.y - 48,
+      alpha: 0,
+      duration: 740,
+      onComplete: () => t.setVisible(false),
+    });
+    if (e.kind === 'skill') {
+      const fx = this.fx[this.fxCursor++ % this.fx.length];
+      this.tweens.killTweensOf(fx);
+      fx.clear()
+        .lineStyle(2, 0xf5dfaa, 0.7)
+        .strokeCircle(e.x, e.y, Math.min(e.range ?? 50, 120))
+        .setAlpha(1)
+        .setVisible(true);
+      this.tweens.add({
+        targets: fx,
+        alpha: 0,
+        duration: 380,
+        onComplete: () => fx.setVisible(false),
+      });
+    }
+  }
+  bar(x: number, y: number, hp: number, max: number, hero = false) {
+    this.g.fillStyle(0x172326).fillRoundedRect(x - 18, y - 25, 36, 5, 2);
+    this.g
+      .fillStyle(hero ? 0x9be394 : 0xe98b76)
+      .fillRoundedRect(x - 18, y - 25, 36 * Math.max(0, hp / max), 5, 2);
+  }
+  update(_time: number, delta: number) {
+    if (!running || !state) return;
+    const dx =
+      Number(keys.has('d') || keys.has('arrowright')) -
+      Number(keys.has('a') || keys.has('q') || keys.has('arrowleft'));
+    const dy =
+      Number(keys.has('s') || keys.has('arrowdown')) -
+      Number(keys.has('w') || keys.has('z') || keys.has('arrowup'));
+    if (pending !== undefined && !canUse(state, pending)) {
+      el('skill-feedback').textContent =
+        'Compétence indisponible : approche la cible, attends la recharge ou récupère ta ressource.';
+      lastFeedback = Date.now();
+    }
+    const result = step(
+      state,
+      { x: dx || joy.x, y: dy || joy.y, skill: pending },
+      Math.min(0.05, delta / 1000),
+    );
+    state = result.state;
+    pending = undefined;
+    const h = state.hero,
+      c = character(h.characterId),
+      st = derived(c, h.level),
+      g = this.g;
+    g.clear();
+    for (const m of state.monsters) {
+      if (m.hp <= 0) continue;
+      const md = monsterData(m.type),
+        col = Phaser.Display.Color.HexStringToColor(md.color).color;
+      g.fillStyle(0x101b19, 0.4).fillEllipse(m.x, m.y + 11, 31, 10);
+      g.fillStyle(col);
+      if (m.type === 'slime') g.fillRoundedRect(m.x - 15, m.y - 9, 30, 22, 10);
+      else if (m.type === 'wisp') g.fillCircle(m.x, m.y, 10);
+      else if (m.type === 'golem')
+        g.fillRoundedRect(m.x - 15, m.y - 15, 30, 30, 5);
+      else g.fillRoundedRect(m.x - 10, m.y - 13, 20, 26, 6);
+      g.fillStyle(0x25312e)
+        .fillCircle(m.x - 5, m.y - 3, 2)
+        .fillCircle(m.x + 5, m.y - 3, 2);
+      if (m.effects.length) {
+        g.lineStyle(
+          2,
+          m.effects.some((e) => e.kind === 'freeze')
+            ? 0x9aeafa
+            : m.effects.some((e) => e.kind === 'burn')
+              ? 0xf9aa61
+              : 0xb8a2df,
+          0.9,
+        ).strokeCircle(m.x, m.y, 17);
+      }
+      this.bar(m.x, m.y, m.hp, md.hp);
+    }
+    if (h.trap) {
+      g.lineStyle(2, 0xe5c27e, 0.85)
+        .strokeCircle(h.trap.x, h.trap.y, 12)
+        .strokeRect(h.trap.x - 6, h.trap.y - 6, 12, 12);
+    }
+    if (h.hp > 0) {
+      const col = Phaser.Display.Color.HexStringToColor(c.color).color;
+      g.fillStyle(0x121c20, 0.45).fillEllipse(h.x, h.y + 12, 29, 9);
+      g.fillStyle(col, h.stealth > 0 ? 0.4 : 1).fillRoundedRect(
+        h.x - 9,
+        h.y - 9,
+        18,
+        23,
+        5,
+      );
+      g.fillStyle(0xe4c6a2, h.stealth > 0 ? 0.4 : 1).fillCircle(
+        h.x,
+        h.y - 10,
+        7,
+      );
+      g.lineStyle(3, 0xe6e1d4, 0.9);
+      if (c.allowedWeapons[0] === 'arc' || c.allowedWeapons[0] === 'arbalète')
+        g.strokeCircle(h.x + 13, h.y, 8);
+      else if (c.allowedWeapons[0] === 'grimoire')
+        g.strokeRect(h.x + 9, h.y - 6, 9, 13);
+      else if (c.allowedWeapons[0] === 'gants de combat')
+        g.strokeCircle(h.x + 14, h.y, 4).strokeCircle(h.x - 14, h.y, 4);
+      else g.lineBetween(h.x + 11, h.y + 9, h.x + 18, h.y - 14);
+      if (c.allowedArmor[0] === 'lourde' || c.id === 'guerrier')
+        g.fillStyle(0x667c93).fillRoundedRect(h.x - 17, h.y - 5, 10, 15, 3);
+      if (h.effects.length)
+        g.lineStyle(
+          2,
+          h.effects.some((e) => e.kind === 'freeze')
+            ? 0x9aeafa
+            : h.effects.some((e) => e.kind === 'burn')
+              ? 0xf9aa61
+              : 0xb8a2df,
+          0.9,
+        ).strokeCircle(h.x, h.y, 16);
+      if (h.shield > 0)
+        g.lineStyle(2, 0x9cd6ff, 0.7).strokeCircle(h.x, h.y, 20);
+      if (h.summon > 0 || c.id === 'chasseur')
+        g.fillStyle(col, 0.9).fillCircle(h.x - 23, h.y + 9, 6);
+      this.bar(h.x, h.y, h.hp, st.hp, true);
+    }
+    for (const e of result.events) this.emit(e);
+    this.elapsed += delta;
+    this.hudElapsed += delta;
+    if (this.elapsed > 5000) {
+      this.elapsed = 0;
+      save(state);
+    }
+    if (this.hudElapsed > 100) {
+      this.hudElapsed = 0;
+      updateHud(state);
+      if (Date.now() - lastFeedback > 2400)
+        el('skill-feedback').textContent = '';
+    }
+  }
+}

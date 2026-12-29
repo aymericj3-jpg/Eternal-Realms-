@@ -1,1 +1,80 @@
-{"slime":{"hp":45,"attack":8,"defense":2,"speed":65}}
+[
+  {
+    "id": "slime",
+    "name": "Gelée mousse",
+    "hp": 142,
+    "attack": 20,
+    "defense": 3,
+    "speed": 68,
+    "range": 27,
+    "interval": 1.15,
+    "kind": "melee",
+    "color": "#9dca63",
+    "undead": false
+  },
+  {
+    "id": "wolf",
+    "name": "Loup des ronces",
+    "hp": 135,
+    "attack": 23,
+    "defense": 3,
+    "speed": 105,
+    "range": 31,
+    "interval": 0.9,
+    "kind": "melee",
+    "color": "#c5b4a1",
+    "undead": false
+  },
+  {
+    "id": "bandit",
+    "name": "Éclaireur déchu",
+    "hp": 151,
+    "attack": 21,
+    "defense": 4,
+    "speed": 75,
+    "range": 121,
+    "interval": 1.35,
+    "kind": "ranged",
+    "color": "#cb976a",
+    "undead": false
+  },
+  {
+    "id": "skeleton",
+    "name": "Squelette errant",
+    "hp": 155,
+    "attack": 22,
+    "defense": 4,
+    "speed": 82,
+    "range": 33,
+    "interval": 1.1,
+    "kind": "melee",
+    "color": "#d6d1b3",
+    "undead": true
+  },
+  {
+    "id": "wisp",
+    "name": "Feu follet",
+    "hp": 108,
+    "attack": 25,
+    "defense": 2,
+    "speed": 82,
+    "range": 150,
+    "interval": 1.4,
+    "kind": "ranged",
+    "color": "#b3a5e9",
+    "undead": false
+  },
+  {
+    "id": "golem",
+    "name": "Golem de pierre",
+    "hp": 209,
+    "attack": 28,
+    "defense": 8,
+    "speed": 53,
+    "range": 36,
+    "interval": 1.6,
+    "kind": "elite",
+    "color": "#889caa",
+    "undead": false
+  }
+]

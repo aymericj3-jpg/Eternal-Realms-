@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "guerrier",
+    "name": "Guerrier",
+    "role": "dégâts mêlée",
+    "resource": "rage",
+    "allowedWeapons": ["épée"],
+    "allowedArmor": ["intermédiaire"],
+    "baseStats": {
+      "force": 13,
+      "agilite": 9,
+      "intelligence": 5,
+      "vitalite": 12,
+      "chance": 8
+    },
+    "growth": {
+      "force": 2.5,
+      "agilite": 1.5,
+      "intelligence": 0.7,
+      "vitalite": 2,
+      "chance": 1.2
+    },
+    "range": 60,
+    "attackInterval": 0.82,
+    "speed": 140,
+    "color": "#d7ad64",
+    "difficulty": "Facile",
+    "style": "Polyvalent : alterne frappes et protection.",
+    "weakness": "Peu de portée.",
+    "passive": {
+      "name": "Garde active",
+      "description": "Les dégâts reçus et infligés alimentent sa rage."
+    },
+    "skills": [
+      {
+        "name": "Frappe circulaire",
+        "effect": "area",
+        "power": 1.65,
+        "cost": 14,
+        "cooldown": 4,
+        "range": 80,
+        "duration": 0
+      },
+      {
+        "name": "Garde de fer",
+        "effect": "shield",
+        "power": 0.18,
+        "cost": 12,
+        "cooldown": 8,
+        "range": 0,
+        "duration": 4
+      },
+      {
+        "name": "Charge",
+        "effect": "dash",
+        "power": 1.3,
+        "cost": 12,
+        "cooldown": 6,
+        "range": 150,
+        "duration": 0
+      },
+      {
+        "name": "Contre-attaque",
+        "effect": "stun",
+        "power": 1.2,
+        "cost": 15,
+        "cooldown": 7,
+        "range": 70,
+        "duration": 1.4
+      }
+    ],
+    "ultimate": {
+      "name": "Déferlement",
+      "effect": "area",
+      "power": 3,
+      "cost": 100,
+      "cooldown": 18,
+      "range": 125,
+      "duration": 0
+    }
+  },
+  {
+    "id": "chevalier",
+    "name": "Chevalier",
+    "role": "tank",
+    "resource": "rage",
+    "allowedWeapons": ["épée"],
+    "allowedArmor": ["lourde"],
+    "baseStats": {
+      "force": 10,
+      "agilite": 6,
+      "intelligence": 5,
+      "vitalite": 18,
+      "chance": 6
+    },
+    "growth": {
+      "force": 1.8,
+      "agilite": 0.8,
+      "intelligence": 0.5,
+      "vitalite": 3,
+      "chance": 1
+    },
+    "range": 54,
+    "attackInterval": 1.0,
+    "speed": 124,
+    "color": "#a4c6df",
+    "difficulty": "Facile",
+    "style": "Encaisse et attire les ennemis.",
+    "weakness": "Attaques lentes.",
+    "passive": {
+      "name": "Rempart",
+      "description": "Réduction supplémentaire des dégâts reçus."
+    },
+    "skills": [
+      {
+        "name": "Coup de bouclier",
+        "effect": "stun",
+        "power": 1.2,
+        "cost": 10,
+        "cooldown": 5,
+        "range": 65,
+        "duration": 2
+      },
+      {
+        "name": "Provocation",
+        "effect": "taunt",
+        "power": 0,
+        "cost": 10,
+        "cooldown": 6,
+        "range": 160,
+        "duration": 4
+      },
+      {
+        "name": "Forteresse",
+        "effect": "shield",
+        "power": 0.28,
+        "cost": 15,
+        "cooldown": 10,
+        "range": 0,
+        "duration": 5
+      },
+      {
+        "name": "Charge du rempart",
+        "effect": "dash",
+        "power": 1.25,
+        "cost": 12,
+        "cooldown": 6,
+        "range": 160,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Citadelle",
+      "effect": "shield",
+      "power": 0.65,
+      "cost": 100,
+      "cooldown": 20,
+      "range": 0,
+      "duration": 8
+    }
+  },
+  {
+    "id": "berserker",
+    "name": "Berserker",
+    "role": "dégâts mêlée",
+    "resource": "rage",
+    "allowedWeapons": ["hache"],
+    "allowedArmor": ["intermédiaire"],
+    "baseStats": {
+      "force": 17,
+      "agilite": 8,
+      "intelligence": 4,
+      "vitalite": 10,
+      "chance": 7
+    },
+    "growth": {
+      "force": 3,
+      "agilite": 1.4,
+      "intelligence": 0.5,
+      "vitalite": 1.8,
+      "chance": 1
+    },
+    "range": 63,
+    "attackInterval": 0.96,
+    "speed": 139,
+    "color": "#e47358",
+    "difficulty": "Intermédiaire",
+    "style": "Plus dangereux quand ses PV baissent.",
+    "weakness": "Défense modeste.",
+    "passive": {
+      "name": "Furie sanguine",
+      "description": "Augmente la puissance selon les PV manquants."
+    },
+    "skills": [
+      {
+        "name": "Hache brise-os",
+        "effect": "hit",
+        "power": 2.2,
+        "cost": 18,
+        "cooldown": 5,
+        "range": 70,
+        "duration": 0
+      },
+      {
+        "name": "Tourbillon",
+        "effect": "area",
+        "power": 1.8,
+        "cost": 18,
+        "cooldown": 6,
+        "range": 100,
+        "duration": 0
+      },
+      {
+        "name": "Cri sauvage",
+        "effect": "buff",
+        "power": 0.32,
+        "cost": 12,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 5
+      },
+      {
+        "name": "Bond carnassier",
+        "effect": "drain",
+        "power": 1.4,
+        "cost": 14,
+        "cooldown": 7,
+        "range": 100,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Ravage",
+      "effect": "area",
+      "power": 3.65,
+      "cost": 100,
+      "cooldown": 20,
+      "range": 115,
+      "duration": 0
+    }
+  },
+  {
+    "id": "paladin",
+    "name": "Paladin",
+    "role": "soutien",
+    "resource": "mana",
+    "allowedWeapons": ["épée"],
+    "allowedArmor": ["lourde"],
+    "baseStats": {
+      "force": 11,
+      "agilite": 6,
+      "intelligence": 12,
+      "vitalite": 13,
+      "chance": 7
+    },
+    "growth": {
+      "force": 1.8,
+      "agilite": 0.8,
+      "intelligence": 2,
+      "vitalite": 2.2,
+      "chance": 1
+    },
+    "range": 60,
+    "attackInterval": 0.95,
+    "speed": 128,
+    "color": "#f1d78d",
+    "difficulty": "Facile",
+    "style": "Soins et mêlée sacrée.",
+    "weakness": "Mana limité, portée courte.",
+    "passive": {
+      "name": "Lumière purificatrice",
+      "description": "Bonus de dégâts contre les morts-vivants."
+    },
+    "skills": [
+      {
+        "name": "Frappe sacrée",
+        "effect": "hit",
+        "power": 1.7,
+        "cost": 16,
+        "cooldown": 5,
+        "range": 72,
+        "duration": 0
+      },
+      {
+        "name": "Prière",
+        "effect": "heal",
+        "power": 0.19,
+        "cost": 22,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 0
+      },
+      {
+        "name": "Égide",
+        "effect": "shield",
+        "power": 0.21,
+        "cost": 17,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 4
+      },
+      {
+        "name": "Consécration",
+        "effect": "area",
+        "power": 1.3,
+        "cost": 20,
+        "cooldown": 8,
+        "range": 95,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Aube solaire",
+      "effect": "heal",
+      "power": 0.65,
+      "cost": 100,
+      "cooldown": 21,
+      "range": 0,
+      "duration": 0
+    }
+  },
+  {
+    "id": "archer",
+    "name": "Archer",
+    "role": "dégâts distance",
+    "resource": "concentration",
+    "allowedWeapons": ["arc"],
+    "allowedArmor": ["légère"],
+    "baseStats": {
+      "force": 6,
+      "agilite": 16,
+      "intelligence": 5,
+      "vitalite": 8,
+      "chance": 10
+    },
+    "growth": {
+      "force": 0.8,
+      "agilite": 3,
+      "intelligence": 0.6,
+      "vitalite": 1.3,
+      "chance": 1.6
+    },
+    "range": 165,
+    "attackInterval": 0.77,
+    "speed": 154,
+    "color": "#a9d57d",
+    "difficulty": "Facile",
+    "style": "Tirs rapides à longue portée.",
+    "weakness": "Fragile au contact.",
+    "passive": {
+      "name": "Œil de faucon",
+      "description": "Chance de critique accrue à distance."
+    },
+    "skills": [
+      {
+        "name": "Flèche perçante",
+        "effect": "hit",
+        "power": 2.05,
+        "cost": 16,
+        "cooldown": 4,
+        "range": 195,
+        "duration": 0
+      },
+      {
+        "name": "Volée",
+        "effect": "area",
+        "power": 1.2,
+        "cost": 17,
+        "cooldown": 6,
+        "range": 185,
+        "duration": 0
+      },
+      {
+        "name": "Tir entravant",
+        "effect": "freeze",
+        "power": 1.1,
+        "cost": 14,
+        "cooldown": 6,
+        "range": 175,
+        "duration": 2
+      },
+      {
+        "name": "Repli",
+        "effect": "retreat",
+        "power": 0.1,
+        "cost": 10,
+        "cooldown": 7,
+        "range": 100,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Pluie de flèches",
+      "effect": "area",
+      "power": 3.2,
+      "cost": 100,
+      "cooldown": 18,
+      "range": 220,
+      "duration": 0
+    }
+  },
+  {
+    "id": "chasseur",
+    "name": "Chasseur",
+    "role": "dégâts distance",
+    "resource": "concentration",
+    "allowedWeapons": ["arc"],
+    "allowedArmor": ["intermédiaire"],
+    "baseStats": {
+      "force": 8,
+      "agilite": 13,
+      "intelligence": 7,
+      "vitalite": 10,
+      "chance": 9
+    },
+    "growth": {
+      "force": 1.2,
+      "agilite": 2.5,
+      "intelligence": 0.9,
+      "vitalite": 1.7,
+      "chance": 1.4
+    },
+    "range": 140,
+    "attackInterval": 0.95,
+    "speed": 146,
+    "color": "#d3a26d",
+    "difficulty": "Intermédiaire",
+    "style": "Pièges et familier de combat.",
+    "weakness": "Dégâts dépendants du familier.",
+    "passive": {
+      "name": "Pisteur",
+      "description": "Le familier mord automatiquement les cibles proches."
+    },
+    "skills": [
+      {
+        "name": "Piège à mâchoires",
+        "effect": "trap",
+        "power": 1.2,
+        "cost": 15,
+        "cooldown": 6,
+        "range": 125,
+        "duration": 2.5
+      },
+      {
+        "name": "Flèche venimeuse",
+        "effect": "poison",
+        "power": 0.8,
+        "cost": 13,
+        "cooldown": 5,
+        "range": 165,
+        "duration": 5
+      },
+      {
+        "name": "Meute",
+        "effect": "summon",
+        "power": 0.65,
+        "cost": 20,
+        "cooldown": 10,
+        "range": 145,
+        "duration": 7
+      },
+      {
+        "name": "Camouflage",
+        "effect": "stealth",
+        "power": 0,
+        "cost": 12,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 3
+      }
+    ],
+    "ultimate": {
+      "name": "Chasse sauvage",
+      "effect": "summon",
+      "power": 1.5,
+      "cost": 100,
+      "cooldown": 20,
+      "range": 180,
+      "duration": 8
+    }
+  },
+  {
+    "id": "arbaletrier",
+    "name": "Arbalétrier",
+    "role": "dégâts distance",
+    "resource": "concentration",
+    "allowedWeapons": ["arbalète"],
+    "allowedArmor": ["intermédiaire"],
+    "baseStats": {
+      "force": 10,
+      "agilite": 16,
+      "intelligence": 4,
+      "vitalite": 9,
+      "chance": 7
+    },
+    "growth": {
+      "force": 1.5,
+      "agilite": 2.7,
+      "intelligence": 0.5,
+      "vitalite": 1.6,
+      "chance": 1.2
+    },
+    "range": 210,
+    "attackInterval": 1.55,
+    "speed": 125,
+    "color": "#cfbda3",
+    "difficulty": "Intermédiaire",
+    "style": "Tirs lourds, portée maximale.",
+    "weakness": "Très lent entre deux tirs.",
+    "passive": {
+      "name": "Carreau lourd",
+      "description": "Ignore une partie de la défense."
+    },
+    "skills": [
+      {
+        "name": "Carreau de siège",
+        "effect": "hit",
+        "power": 2.7,
+        "cost": 20,
+        "cooldown": 6,
+        "range": 240,
+        "duration": 0
+      },
+      {
+        "name": "Carreau explosif",
+        "effect": "area",
+        "power": 2,
+        "cost": 18,
+        "cooldown": 7,
+        "range": 205,
+        "duration": 0
+      },
+      {
+        "name": "Carreau barbelé",
+        "effect": "poison",
+        "power": 0.9,
+        "cost": 14,
+        "cooldown": 6,
+        "range": 220,
+        "duration": 5
+      },
+      {
+        "name": "Position de tir",
+        "effect": "buff",
+        "power": 0.4,
+        "cost": 13,
+        "cooldown": 10,
+        "range": 0,
+        "duration": 5
+      }
+    ],
+    "ultimate": {
+      "name": "Baliste",
+      "effect": "hit",
+      "power": 4.2,
+      "cost": 100,
+      "cooldown": 20,
+      "range": 260,
+      "duration": 0
+    }
+  },
+  {
+    "id": "mage",
+    "name": "Mage",
+    "role": "magie",
+    "resource": "mana",
+    "allowedWeapons": ["bâton"],
+    "allowedArmor": ["tissu"],
+    "baseStats": {
+      "force": 4,
+      "agilite": 7,
+      "intelligence": 18,
+      "vitalite": 7,
+      "chance": 9
+    },
+    "growth": {
+      "force": 0.5,
+      "agilite": 1,
+      "intelligence": 3.2,
+      "vitalite": 1.2,
+      "chance": 1.3
+    },
+    "range": 145,
+    "attackInterval": 1.05,
+    "speed": 135,
+    "color": "#a2a3ff",
+    "difficulty": "Intermédiaire",
+    "style": "Dégâts de zone élevés.",
+    "weakness": "Faible défense.",
+    "passive": {
+      "name": "Surcharge arcanique",
+      "description": "Les sorts de zone sont renforcés."
+    },
+    "skills": [
+      {
+        "name": "Orbe arcanique",
+        "effect": "hit",
+        "power": 2.15,
+        "cost": 17,
+        "cooldown": 4,
+        "range": 180,
+        "duration": 0
+      },
+      {
+        "name": "Explosion",
+        "effect": "area",
+        "power": 1.85,
+        "cost": 24,
+        "cooldown": 7,
+        "range": 150,
+        "duration": 0
+      },
+      {
+        "name": "Bulle magique",
+        "effect": "shield",
+        "power": 0.2,
+        "cost": 16,
+        "cooldown": 8,
+        "range": 0,
+        "duration": 4
+      },
+      {
+        "name": "Téléportation",
+        "effect": "retreat",
+        "power": 0,
+        "cost": 14,
+        "cooldown": 7,
+        "range": 125,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Météore astral",
+      "effect": "area",
+      "power": 3.9,
+      "cost": 100,
+      "cooldown": 22,
+      "range": 210,
+      "duration": 0
+    }
+  },
+  {
+    "id": "pyromancien",
+    "name": "Pyromancien",
+    "role": "magie",
+    "resource": "mana",
+    "allowedWeapons": ["bâton"],
+    "allowedArmor": ["tissu"],
+    "baseStats": {
+      "force": 4,
+      "agilite": 7,
+      "intelligence": 17,
+      "vitalite": 8,
+      "chance": 8
+    },
+    "growth": {
+      "force": 0.5,
+      "agilite": 1,
+      "intelligence": 3,
+      "vitalite": 1.3,
+      "chance": 1.1
+    },
+    "range": 145,
+    "attackInterval": 1.12,
+    "speed": 137,
+    "color": "#fa9b61",
+    "difficulty": "Intermédiaire",
+    "style": "Inflige des brûlures cumulatives.",
+    "weakness": "Moins efficace sur les combats très courts.",
+    "passive": {
+      "name": "Brasier",
+      "description": "Les brûlures durent plus longtemps et frappent plus fort."
+    },
+    "skills": [
+      {
+        "name": "Boule de feu",
+        "effect": "burn",
+        "power": 1.1,
+        "cost": 17,
+        "cooldown": 4,
+        "range": 175,
+        "duration": 4
+      },
+      {
+        "name": "Mur de flammes",
+        "effect": "area",
+        "power": 1.7,
+        "cost": 22,
+        "cooldown": 7,
+        "range": 140,
+        "duration": 0
+      },
+      {
+        "name": "Marque incandescente",
+        "effect": "burn",
+        "power": 0.8,
+        "cost": 14,
+        "cooldown": 6,
+        "range": 185,
+        "duration": 7
+      },
+      {
+        "name": "Phoenix",
+        "effect": "heal",
+        "power": 0.16,
+        "cost": 22,
+        "cooldown": 12,
+        "range": 0,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Fournaise",
+      "effect": "burn",
+      "power": 2.4,
+      "cost": 100,
+      "cooldown": 22,
+      "range": 220,
+      "duration": 7
+    }
+  },
+  {
+    "id": "cryomancien",
+    "name": "Cryomancien",
+    "role": "magie",
+    "resource": "mana",
+    "allowedWeapons": ["bâton"],
+    "allowedArmor": ["tissu"],
+    "baseStats": {
+      "force": 4,
+      "agilite": 8,
+      "intelligence": 16,
+      "vitalite": 9,
+      "chance": 8
+    },
+    "growth": {
+      "force": 0.5,
+      "agilite": 1.2,
+      "intelligence": 2.8,
+      "vitalite": 1.5,
+      "chance": 1.2
+    },
+    "range": 140,
+    "attackInterval": 1.1,
+    "speed": 138,
+    "color": "#83deed",
+    "difficulty": "Intermédiaire",
+    "style": "Ralentit et immobilise les ennemis.",
+    "weakness": "Dégâts immédiats plus bas.",
+    "passive": {
+      "name": "Cœur de givre",
+      "description": "Gel prolongé, dégâts accrus contre les cibles gelées."
+    },
+    "skills": [
+      {
+        "name": "Éclat de glace",
+        "effect": "freeze",
+        "power": 1.45,
+        "cost": 14,
+        "cooldown": 4,
+        "range": 175,
+        "duration": 2.5
+      },
+      {
+        "name": "Nova glaciale",
+        "effect": "freeze",
+        "power": 1.1,
+        "cost": 20,
+        "cooldown": 7,
+        "range": 120,
+        "duration": 4
+      },
+      {
+        "name": "Armure de givre",
+        "effect": "shield",
+        "power": 0.24,
+        "cost": 17,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 5
+      },
+      {
+        "name": "Pas d’hiver",
+        "effect": "retreat",
+        "power": 0,
+        "cost": 12,
+        "cooldown": 7,
+        "range": 120,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Hiver éternel",
+      "effect": "freeze",
+      "power": 2.8,
+      "cost": 100,
+      "cooldown": 22,
+      "range": 200,
+      "duration": 6
+    }
+  },
+  {
+    "id": "invocateur",
+    "name": "Invocateur",
+    "role": "magie",
+    "resource": "mana",
+    "allowedWeapons": ["grimoire"],
+    "allowedArmor": ["tissu"],
+    "baseStats": {
+      "force": 4,
+      "agilite": 6,
+      "intelligence": 16,
+      "vitalite": 11,
+      "chance": 8
+    },
+    "growth": {
+      "force": 0.5,
+      "agilite": 0.8,
+      "intelligence": 2.7,
+      "vitalite": 1.8,
+      "chance": 1.2
+    },
+    "range": 125,
+    "attackInterval": 1.35,
+    "speed": 134,
+    "color": "#bb91eb",
+    "difficulty": "Difficile",
+    "style": "Commande des créatures alliées.",
+    "weakness": "Dépend des invocations.",
+    "passive": {
+      "name": "Lien spirituel",
+      "description": "Les créatures frappent davantage et durent plus longtemps."
+    },
+    "skills": [
+      {
+        "name": "Esprit sentinelle",
+        "effect": "summon",
+        "power": 0.85,
+        "cost": 18,
+        "cooldown": 6,
+        "range": 160,
+        "duration": 7
+      },
+      {
+        "name": "Ordre de frappe",
+        "effect": "hit",
+        "power": 1.6,
+        "cost": 12,
+        "cooldown": 4,
+        "range": 170,
+        "duration": 0
+      },
+      {
+        "name": "Gardien astral",
+        "effect": "shield",
+        "power": 0.21,
+        "cost": 20,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 5
+      },
+      {
+        "name": "Essaim",
+        "effect": "summon",
+        "power": 0.7,
+        "cost": 22,
+        "cooldown": 9,
+        "range": 170,
+        "duration": 7
+      }
+    ],
+    "ultimate": {
+      "name": "Colosse spirituel",
+      "effect": "summon",
+      "power": 1.7,
+      "cost": 100,
+      "cooldown": 22,
+      "range": 205,
+      "duration": 9
+    }
+  },
+  {
+    "id": "pretre",
+    "name": "Prêtre",
+    "role": "soutien",
+    "resource": "mana",
+    "allowedWeapons": ["sceptre"],
+    "allowedArmor": ["tissu"],
+    "baseStats": {
+      "force": 5,
+      "agilite": 6,
+      "intelligence": 14,
+      "vitalite": 15,
+      "chance": 8
+    },
+    "growth": {
+      "force": 0.6,
+      "agilite": 0.8,
+      "intelligence": 2.4,
+      "vitalite": 2.5,
+      "chance": 1.2
+    },
+    "range": 130,
+    "attackInterval": 1.15,
+    "speed": 134,
+    "color": "#e5e6bf",
+    "difficulty": "Facile",
+    "style": "Se soigne et protège ses alliés (groupe prévu étape 4).",
+    "weakness": "Dégâts modestes.",
+    "passive": {
+      "name": "Grâce",
+      "description": "Soins et boucliers renforcés."
+    },
+    "skills": [
+      {
+        "name": "Rayon de lumière",
+        "effect": "hit",
+        "power": 1.75,
+        "cost": 16,
+        "cooldown": 4,
+        "range": 170,
+        "duration": 0
+      },
+      {
+        "name": "Soin",
+        "effect": "heal",
+        "power": 0.26,
+        "cost": 20,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 0
+      },
+      {
+        "name": "Barrière",
+        "effect": "shield",
+        "power": 0.23,
+        "cost": 17,
+        "cooldown": 8,
+        "range": 0,
+        "duration": 5
+      },
+      {
+        "name": "Bénédiction",
+        "effect": "buff",
+        "power": 0.28,
+        "cost": 18,
+        "cooldown": 10,
+        "range": 0,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Miracle",
+      "effect": "heal",
+      "power": 0.7,
+      "cost": 100,
+      "cooldown": 22,
+      "range": 0,
+      "duration": 0
+    }
+  },
+  {
+    "id": "assassin",
+    "name": "Assassin",
+    "role": "assassin",
+    "resource": "énergie",
+    "allowedWeapons": ["dagues"],
+    "allowedArmor": ["légère"],
+    "baseStats": {
+      "force": 10,
+      "agilite": 17,
+      "intelligence": 4,
+      "vitalite": 7,
+      "chance": 12
+    },
+    "growth": {
+      "force": 1.4,
+      "agilite": 3,
+      "intelligence": 0.5,
+      "vitalite": 1.1,
+      "chance": 2
+    },
+    "range": 55,
+    "attackInterval": 0.73,
+    "speed": 182,
+    "color": "#d88cae",
+    "difficulty": "Difficile",
+    "style": "Critiques, furtivité et mobilité.",
+    "weakness": "Très exposé sans esquive.",
+    "passive": {
+      "name": "Ombre vive",
+      "description": "Critique renforcé, première frappe furtive amplifiée."
+    },
+    "skills": [
+      {
+        "name": "Lame d’ombre",
+        "effect": "dash",
+        "power": 1.85,
+        "cost": 18,
+        "cooldown": 5,
+        "range": 170,
+        "duration": 0
+      },
+      {
+        "name": "Poignard toxique",
+        "effect": "poison",
+        "power": 0.95,
+        "cost": 15,
+        "cooldown": 5,
+        "range": 70,
+        "duration": 5
+      },
+      {
+        "name": "Disparition",
+        "effect": "stealth",
+        "power": 0,
+        "cost": 20,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 4
+      },
+      {
+        "name": "Entaille mortelle",
+        "effect": "hit",
+        "power": 2.1,
+        "cost": 19,
+        "cooldown": 6,
+        "range": 65,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Danse des lames",
+      "effect": "area",
+      "power": 3.6,
+      "cost": 100,
+      "cooldown": 19,
+      "range": 115,
+      "duration": 0
+    }
+  },
+  {
+    "id": "moine",
+    "name": "Moine",
+    "role": "dégâts mêlée",
+    "resource": "énergie",
+    "allowedWeapons": ["gants de combat"],
+    "allowedArmor": ["légère"],
+    "baseStats": {
+      "force": 11,
+      "agilite": 15,
+      "intelligence": 6,
+      "vitalite": 10,
+      "chance": 9
+    },
+    "growth": {
+      "force": 1.8,
+      "agilite": 2.6,
+      "intelligence": 0.8,
+      "vitalite": 1.8,
+      "chance": 1.4
+    },
+    "range": 50,
+    "attackInterval": 0.66,
+    "speed": 165,
+    "color": "#e3b887",
+    "difficulty": "Difficile",
+    "style": "Combos rapides et esquive.",
+    "weakness": "Très courte portée.",
+    "passive": {
+      "name": "Enchaînement",
+      "description": "Chaque troisième attaque inflige un bonus."
+    },
+    "skills": [
+      {
+        "name": "Paume de tonnerre",
+        "effect": "stun",
+        "power": 1.25,
+        "cost": 11,
+        "cooldown": 4,
+        "range": 62,
+        "duration": 1.5
+      },
+      {
+        "name": "Coup du lotus",
+        "effect": "area",
+        "power": 1.45,
+        "cost": 15,
+        "cooldown": 5,
+        "range": 76,
+        "duration": 0
+      },
+      {
+        "name": "Respiration",
+        "effect": "heal",
+        "power": 0.16,
+        "cost": 17,
+        "cooldown": 10,
+        "range": 0,
+        "duration": 0
+      },
+      {
+        "name": "Pas du vent",
+        "effect": "dash",
+        "power": 1.4,
+        "cost": 12,
+        "cooldown": 5,
+        "range": 145,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Cercle du dragon",
+      "effect": "area",
+      "power": 3.35,
+      "cost": 100,
+      "cooldown": 18,
+      "range": 105,
+      "duration": 0
+    }
+  },
+  {
+    "id": "necromancien",
+    "name": "Nécromancien",
+    "role": "magie",
+    "resource": "mana",
+    "allowedWeapons": ["grimoire"],
+    "allowedArmor": ["tissu"],
+    "baseStats": {
+      "force": 5,
+      "agilite": 6,
+      "intelligence": 17,
+      "vitalite": 10,
+      "chance": 8
+    },
+    "growth": {
+      "force": 0.6,
+      "agilite": 0.8,
+      "intelligence": 2.9,
+      "vitalite": 1.7,
+      "chance": 1.1
+    },
+    "range": 130,
+    "attackInterval": 1.2,
+    "speed": 130,
+    "color": "#85c5b7",
+    "difficulty": "Difficile",
+    "style": "Poison, squelettes et drain de vie.",
+    "weakness": "Vulnérable aux attaques rapides.",
+    "passive": {
+      "name": "Pacte des os",
+      "description": "Le drain soigne davantage et les squelettes durent plus longtemps."
+    },
+    "skills": [
+      {
+        "name": "Nuage toxique",
+        "effect": "poison",
+        "power": 0.95,
+        "cost": 15,
+        "cooldown": 5,
+        "range": 165,
+        "duration": 6
+      },
+      {
+        "name": "Drain vital",
+        "effect": "drain",
+        "power": 1.45,
+        "cost": 18,
+        "cooldown": 6,
+        "range": 150,
+        "duration": 0
+      },
+      {
+        "name": "Squelette",
+        "effect": "summon",
+        "power": 0.7,
+        "cost": 19,
+        "cooldown": 8,
+        "range": 160,
+        "duration": 7
+      },
+      {
+        "name": "Os protecteurs",
+        "effect": "shield",
+        "power": 0.22,
+        "cost": 17,
+        "cooldown": 9,
+        "range": 0,
+        "duration": 5
+      }
+    ],
+    "ultimate": {
+      "name": "Légion des morts",
+      "effect": "summon",
+      "power": 1.6,
+      "cost": 100,
+      "cooldown": 22,
+      "range": 200,
+      "duration": 9
+    }
+  }
+]

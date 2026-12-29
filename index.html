@@ -1,1 +1,67 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Eternal Realms</title><style>html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#14251c;touch-action:none}</style></head><body><div id="game"></div><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#131a20" />
+    <title>Eternal Realms</title>
+  </head>
+  <body>
+    <main id="app">
+      <section id="selection" class="selection">
+        <header class="selection-header">
+          <div>
+            <p class="eyebrow">ETERNAL REALMS</p>
+            <h1>Choisis ton personnage</h1>
+          </div>
+          <button id="resume" hidden>Reprendre</button>
+        </header>
+        <div class="selection-layout">
+          <div id="roster" class="roster" aria-label="Personnages"></div>
+          <aside id="detail" class="detail"></aside>
+        </div>
+      </section>
+      <section id="play" class="play" hidden>
+        <header class="hud">
+          <div class="identity">
+            <strong id="hero-name"></strong><small id="record"></small>
+          </div>
+          <div class="meters">
+            <div class="meter hp">
+              <span id="hp-fill"></span><b id="hp-label"></b>
+            </div>
+            <div class="meter resource">
+              <span id="resource-fill"></span><b id="resource-label"></b>
+            </div>
+            <div class="meter rage">
+              <span id="rage-fill"></span><b id="rage-label"></b>
+            </div>
+          </div>
+          <div class="top-actions">
+            <button id="choose">Personnage</button
+            ><button id="export">Export JSON</button>
+          </div>
+        </header>
+        <div id="arena">
+          <div id="game"></div>
+          <div id="joystick" aria-label="Joystick tactile">
+            <div id="stick"></div>
+          </div>
+          <div class="zone-label">Prairie · terrain d’entraînement</div>
+        </div>
+        <footer class="controls">
+          <div id="skillbar"></div>
+          <div id="skill-feedback" role="status"></div>
+          <p class="hint">
+            Clavier : ZQSD / WASD / flèches · Compétences 1–5 · Attaque
+            automatique
+          </p>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

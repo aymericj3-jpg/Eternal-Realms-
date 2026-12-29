@@ -1,0 +1,46 @@
+{
+  "baseHp": 115,
+  "hpPerVitality": 5,
+  "baseAttack": 9,
+  "attackPerMainStat": 0.62,
+  "baseDefense": 1,
+  "defensePerVitality": 0.23,
+  "criticalPerChance": 0.009,
+  "criticalMultiplier": 1.65,
+  "dodgePerAgility": 0.006,
+  "maxResource": 100,
+  "resourceRegen": {
+    "mana": 7,
+    "rage": 1.8,
+    "énergie": 12,
+    "concentration": 9
+  },
+  "rageOnHit": 9,
+  "rageOnDamage": 5,
+  "respawnSeconds": 3,
+  "heroRespawnSeconds": 2,
+  "monsterAggro": 180,
+  "armorDefense": {
+    "lourde": 5,
+    "intermédiaire": 3,
+    "légère": 1.5,
+    "tissu": 0
+  },
+  "damageScale": {
+    "guerrier": 1.07,
+    "chevalier": 1.25,
+    "berserker": 0.84,
+    "paladin": 1.11,
+    "archer": 0.95,
+    "chasseur": 1.02,
+    "arbaletrier": 0.68,
+    "mage": 0.88,
+    "pyromancien": 0.96,
+    "cryomancien": 1.03,
+    "invocateur": 1.02,
+    "pretre": 1.05,
+    "assassin": 0.86,
+    "moine": 1.02,
+    "necromancien": 1.0
+  }
+}
