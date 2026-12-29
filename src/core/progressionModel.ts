@@ -81,5 +81,7 @@ export const equippedBy = (s: GameState, itemId: string) =>
   Object.entries(s.progress.heroes).find(([, p]) =>
     Object.values(p.equipped).includes(itemId),
   )?.[0];
-export const itemForSlot = (s: GameState, slot: Slot) =>
-  s.progress.inventory.find((i) => i.id === activeProfile(s).equipped[slot]);
+export const itemForSlot = (s: GameState, slot: Slot) => {
+  const id = activeProfile(s).equipped[slot];
+  return id ? s.progress.inventory.find((i) => i.id === id) : undefined;
+};

@@ -1,5 +1,6 @@
-# Eternal Realms — 0.4.0
+# Eternal Realms — 0.4.1
 
+Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.
 [Ouvrir le jeu sur GitHub Pages](https://aymericj3-jpg.github.io/Eternal-Realms-/).
 

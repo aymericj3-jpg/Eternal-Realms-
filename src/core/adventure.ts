@@ -301,6 +301,20 @@ export function advance(s: GameState) {
   r.party.forEach((a) => (a.hp = a.max));
   room(s);
 }
+// Le butin modifie uniquement le profil actif, la liste des objets et les liens du groupe.
+export function copyRewards(s: GameState) {
+  const p = s.progress,
+    id = s.hero.characterId;
+  s.progress = {
+    ...p,
+    inventory: p.inventory.slice(),
+    heroes: { ...p.heroes, [id]: { ...p.heroes[id] } },
+  };
+  if (s.travel.run) {
+    const b = (s.travel.bonds = { ...s.travel.bonds });
+    for (const a of s.travel.run.party) if (b[a.id]) b[a.id] = { ...b[a.id] };
+  }
+}
 export function finish(s: GameState) {
   const t = s.travel,
     r = t.run!;
@@ -309,7 +323,7 @@ export function finish(s: GameState) {
       cfg.rewards.find((g) => r.elapsed <= g.seconds) ?? cfg.rewards[3],
     d = cfg.difficulties[r.difficulty];
   const gold = Math.round(grade.gold * d.reward * r.floor);
-  s.progress = structuredClone(s.progress);
+  copyRewards(s);
   const drop = reward(
     s,
     true,
@@ -403,7 +417,7 @@ export function tickAdventure(
       }
     }
     if (t.chest && dist(h, t.chest) < 31) {
-      s.progress = structuredClone(s.progress);
+      copyRewards(s);
       reward(s, true, h.level, 1, undefined, 'rare');
       t.chest = null;
       show(h, 'Coffre ouvert');

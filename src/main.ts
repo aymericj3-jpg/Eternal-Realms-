@@ -1,3 +1,4 @@
+import { interpolate } from './ui/motion';
 import { cfg, travel, commands } from './core/adventure';
 import { expedition } from './ui/expedition';
 import Phaser from 'phaser';
@@ -332,10 +333,13 @@ function release(e: PointerEvent) {
 joystick.onpointerup = release;
 joystick.onpointercancel = release;
 joystick.onlostpointercapture = release;
+function writeText(node: HTMLElement, text: string) {
+  if (node.textContent !== text) node.textContent = text;
+}
 function meter(id: string, value: number, max: number, label: string) {
   el(id + '-fill').style.width =
     Math.max(0, Math.min(100, (value / max) * 100)) + '%';
-  el(id + '-label').textContent = label;
+  writeText(el(id + '-label'), label);
 }
 function updateHud(s: GameState) {
   const h = s.hero,
@@ -345,11 +349,12 @@ function updateHud(s: GameState) {
   const t = s.travel,
     r = t.run;
   el('choose').toggleAttribute('disabled', !!r);
-  el('atlas').textContent = r ? 'Groupe' : 'Monde';
-  el('auto').textContent = t.auto ? 'Auto ✓' : 'Auto';
+  writeText(el('atlas'), r ? 'Groupe' : 'Monde');
+  writeText(el('auto'), t.auto ? 'Auto ✓' : 'Auto');
   el('auto').setAttribute('aria-pressed', String(t.auto));
   const boss = s.monsters.find((m) => m.boss !== undefined && m.hp > 0);
-  el('location').textContent =
+  writeText(
+    el('location'),
     (r
       ? 'Étage ' +
         r.floor +
@@ -361,15 +366,16 @@ function updateHud(s: GameState) {
         commands[r.command]
       : cfg.zones[t.zone].name +
         (t.event ? ' · ' + t.event + ' ' + Math.ceil(t.delay) + ' s' : '')) +
-    (boss
-      ? ' · ' +
-        cfg.bosses[boss.boss!].name +
-        ' P' +
-        cfg.phases.filter((p) => boss.hp / monsterStats(boss).hp <= p.below)
-          .length
-      : '');
+      (boss
+        ? ' · ' +
+          cfg.bosses[boss.boss!].name +
+          ' P' +
+          cfg.phases.filter((p) => boss.hp / monsterStats(boss).hp <= p.below)
+            .length
+        : ''),
+  );
 
-  el('hero-name').textContent = c.name + ' · Niv. ' + p.level;
+  writeText(el('hero-name'), c.name + ' · Niv. ' + p.level);
   meter(
     'xp',
     p.xp,
@@ -378,30 +384,36 @@ function updateHud(s: GameState) {
       ? p.xp + ' / ' + xpToNext(p.level) + ' XP'
       : 'Niveau maximal',
   );
-  el('gold-label').textContent =
-    s.progress.gold + ' or · ' + s.progress.inventory.length + ' objets';
-  el('loot-notice').textContent = s.progress.lastLoot
-    ? 'Dernier butin : ' + s.progress.lastLoot
-    : '';
+  writeText(
+    el('gold-label'),
+    s.progress.gold + ' or · ' + s.progress.inventory.length + ' objets',
+  );
+  writeText(
+    el('loot-notice'),
+    s.progress.lastLoot ? 'Dernier butin : ' + s.progress.lastLoot : '',
+  );
   meter('hp', h.hp, st.hp, 'PV ' + Math.ceil(h.hp) + ' / ' + st.hp);
   meter('resource', h.resource, 100, c.resource + ' ' + Math.floor(h.resource));
   meter('rage', h.rage, 100, 'Ultime ' + Math.floor(h.rage) + ' %');
-  el('record').textContent = 'Victoires ' + s.kills + ' · Morts ' + s.deaths;
+  writeText(el('record'), 'Victoires ' + s.kills + ' · Morts ' + s.deaths);
   [...c.skills, c.ultimate].forEach((skill, i) => {
     const b = el<HTMLButtonElement>('skill-' + i);
     if (!b) return;
     const cd = h.skillCooldowns[i];
-    b.disabled =
+    const disabled =
       cd > 0 ||
       h.skillLock > 0 ||
       h.hp <= 0 ||
       (i === 4 ? h.rage < 100 : h.resource < skill.cost);
-    b.querySelector('span')!.textContent =
+    if (b.disabled !== disabled) b.disabled = disabled;
+    writeText(
+      b.querySelector('span')!,
       cd > 0
         ? cd.toFixed(1) + ' s'
         : i === 4
           ? 'Rage 100 %'
-          : skill.cost + ' ' + c.resource;
+          : skill.cost + ' ' + c.resource,
+    );
   });
 }
 class Arena extends Phaser.Scene {
@@ -415,8 +427,19 @@ class Arena extends Phaser.Scene {
   hudElapsed = 0;
   surface = -1;
   create() {
-    this.floor = this.add.graphics();
+    this.floor = this.add.graphics().setVisible(false);
     this.g = this.add.graphics();
+    if (new URLSearchParams(location.search).get('fps') === '1') {
+      this.fpsLabel = this.add
+        .text(320, 335, '', {
+          fontFamily: 'monospace',
+          fontSize: '14px',
+          backgroundColor: '#101720',
+          padding: { x: 6, y: 2 },
+        })
+        .setOrigin(0.5)
+        .setDepth(10);
+    }
     for (let i = 0; i < 48; i++)
       this.float.push(
         this.add
@@ -485,9 +508,36 @@ class Arena extends Phaser.Scene {
       .fillStyle(hero ? 0x9be394 : 0xe98b76)
       .fillRoundedRect(x - 18, y - 25, 36 * Math.max(0, hp / max), 5, 2);
   }
+  fpsLabel?: Phaser.GameObjects.Text;
+  frameCount = 0;
+  sampledAt = 0;
+  previous?: GameState;
+  lastFrame?: GameState;
+  maxHp = 0;
+  profile?: GameState['progress'];
   accumulator = 0;
   update(_time: number, delta: number) {
     if (!running || !state) return;
+    if (this.fpsLabel) {
+      const now = performance.now();
+      if (!this.sampledAt || now - this.sampledAt > 2000) {
+        this.sampledAt = now;
+        this.frameCount = 0;
+      }
+      this.frameCount++;
+      if (now - this.sampledAt >= 1000) {
+        this.fpsLabel.setText(
+          Math.round((this.frameCount * 1000) / (now - this.sampledAt)) +
+            ' FPS',
+        );
+        this.sampledAt = now;
+        this.frameCount = 0;
+      }
+    }
+    if (state !== this.lastFrame) {
+      this.previous = undefined;
+      this.accumulator = 0;
+    }
     const dx =
       Number(keys.has('d') || keys.has('arrowright')) -
       Number(keys.has('a') || keys.has('q') || keys.has('arrowleft'));
@@ -508,14 +558,21 @@ class Arena extends Phaser.Scene {
         { x: dx || joy.x, y: dy || joy.y, skill: pending },
         0.025,
       );
+      this.previous = state;
       state = next.state;
       events.push(...next.events);
       pending = undefined;
       this.accumulator -= 25;
     }
-    const h = state.hero,
+    this.lastFrame = state;
+    const prev = this.previous,
+      alpha = this.accumulator / 25;
+    if (this.profile !== state.progress) {
+      this.profile = state.progress;
+      this.maxHp = heroStats(state).hp;
+    }
+    const h = interpolate(state.hero, prev?.hero, alpha),
       c = character(h.characterId),
-      st = heroStats(state),
       g = this.g;
     g.clear();
     const t = state.travel,
@@ -564,6 +621,10 @@ class Arena extends Phaser.Scene {
         .strokeCircle(320, 180, 69)
         .strokeCircle(320, 180, 75);
       if (zone === 5) f.fillStyle(0x74f4d0, 0.4).fillCircle(320, 180, 55);
+      // Une texture réutilisée pour toutes les zones, sans retracer les tuiles à chaque image.
+      const first = !this.textures.exists('terrain');
+      f.generateTexture('terrain', WIDTH, HEIGHT);
+      if (first) this.add.image(0, 0, 'terrain').setOrigin(0).setDepth(-1);
     }
     g.fillStyle(
       0x0b102b,
@@ -580,7 +641,8 @@ class Arena extends Phaser.Scene {
         .fillRect(t.chest.x - 12, t.chest.y - 8, 24, 16)
         .lineStyle(3, 0xffcf54)
         .strokeRect(t.chest.x - 12, t.chest.y - 8, 24, 16);
-    for (const a of r?.party ?? [])
+    for (let i = 0; r && i < r.party.length; i++) {
+      const a = interpolate(r.party[i], prev?.travel.run?.party[i], alpha);
       if (a.hp > 0) {
         const color =
           a.role === 'Tank'
@@ -595,6 +657,7 @@ class Arena extends Phaser.Scene {
         g.lineStyle(2, color).strokeCircle(a.x, a.y, 17);
         this.bar(a.x, a.y, a.hp, a.max, true);
       }
+    }
     g.fillStyle(0x091721, 0.75).fillRoundedRect(533, 292, 104, 64, 5);
     for (const a of [...state.monsters, ...(r?.party ?? []), h])
       if (a.hp > 0)
@@ -602,8 +665,17 @@ class Arena extends Phaser.Scene {
           a === h ? 0xffffff : 'mode' in a ? 0xff7762 : 0x84f5b2,
         ).fillCircle(536 + a.x * 0.15, 295 + a.y * 0.16, a === h ? 3 : 2);
 
-    for (const m of state.monsters) {
-      if (m.hp <= 0) continue;
+    for (let i = 0; i < state.monsters.length; i++) {
+      const current = state.monsters[i],
+        prior = prev?.monsters[i];
+      if (current.hp <= 0) continue;
+      const m = interpolate(
+        current,
+        prior?.id === current.id && prior.type === current.type
+          ? prior
+          : undefined,
+        alpha,
+      );
       const md = monsterStats(m),
         col = Phaser.Display.Color.HexStringToColor(md.color).color;
       g.fillStyle(0x101b19, 0.4).fillEllipse(m.x, m.y + 11, 31, 10);
@@ -727,14 +799,21 @@ class Arena extends Phaser.Scene {
         g.lineStyle(2, 0x9cd6ff, 0.7).strokeCircle(h.x, h.y, 20);
       if (h.summon > 0 || c.id === 'chasseur')
         g.fillStyle(col, 0.9).fillCircle(h.x - 23, h.y + 9, 6);
-      this.bar(h.x, h.y, h.hp, st.hp, true);
+      this.bar(h.x, h.y, h.hp, this.maxHp, true);
     }
     for (const e of events) this.emit(e);
     this.elapsed += delta;
     this.hudElapsed += delta;
     if (this.elapsed > 5000) {
       this.elapsed = 0;
-      save(state);
+      if ('requestIdleCallback' in window)
+        window.requestIdleCallback(
+          () => {
+            if (state) save(state);
+          },
+          { timeout: 750 },
+        );
+      else save(state);
     }
     if (this.hudElapsed > 100) {
       this.hudElapsed = 0;

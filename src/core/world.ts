@@ -2,6 +2,7 @@ import {
   cfg,
   newTravel,
   travel,
+  copyRewards,
   tickAdventure,
   stats,
   xpRate,
@@ -202,7 +203,7 @@ function hurtMonster(
     m.timer = balance.respawnSeconds;
     m.effects = [];
     s.kills++;
-    s.progress = structuredClone(s.progress);
+    copyRewards(s);
     const t = s.travel,
       r = t.run,
       slots = cfg.zones[t.zone].loot;
@@ -274,9 +275,17 @@ function strike(
   return n;
 }
 export function nearest(s: GameState, range = Infinity) {
-  return s.monsters
-    .filter((m) => m.hp > 0 && distance(m, s.hero) <= range)
-    .sort((a, b) => distance(a, s.hero) - distance(b, s.hero))[0];
+  let best: Monster | undefined;
+  let limit = range * range;
+  for (const m of s.monsters) {
+    if (m.hp <= 0) continue;
+    const d = (m.x - s.hero.x) ** 2 + (m.y - s.hero.y) ** 2;
+    if (d < limit || (!best && d === limit)) {
+      limit = d;
+      best = m;
+    }
+  }
+  return best;
 }
 const selfEffects = [
   'shield',
@@ -452,9 +461,25 @@ export function step(
   // Copie uniquement la simulation; le butin déclenche une copie isolée de la réserve.
   const s: GameState = {
       ...old,
-      travel: structuredClone(old.travel),
-      hero: structuredClone(old.hero),
-      monsters: structuredClone(old.monsters),
+      travel: {
+        ...old.travel,
+        warnings: old.travel.warnings.map((w) => ({ ...w })),
+        run: old.travel.run
+          ? {
+              ...old.travel.run,
+              party: old.travel.run.party.map((a) => ({ ...a })),
+            }
+          : null,
+      },
+      hero: {
+        ...old.hero,
+        trap: old.hero.trap && { ...old.hero.trap },
+        effects: old.hero.effects.map((e) => ({ ...e })),
+      },
+      monsters: old.monsters.map((m) => ({
+        ...m,
+        effects: m.effects.map((e) => ({ ...e })),
+      })),
     },
     h = s.hero,
     c = character(h.characterId),
