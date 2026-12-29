@@ -1,4 +1,4 @@
-# Eternal Realms — 0.4.1
+# Eternal Realms — 0.4.2
 
 Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.

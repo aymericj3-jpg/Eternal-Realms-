@@ -203,7 +203,7 @@ function start(c: Character) {
   });
   if (!game)
     game = new Phaser.Game({
-      type: Phaser.AUTO,
+      type: Phaser.CANVAS,
       parent: 'game',
       width: WIDTH,
       height: HEIGHT,
