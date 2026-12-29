@@ -10,7 +10,8 @@ import {
 import {
   initial,
   step,
-  monsterData,
+  monsterStats,
+  switchCharacter,
   WIDTH,
   HEIGHT,
   canUse,
@@ -18,6 +19,10 @@ import {
 } from './core/world';
 import type { GameState } from './core/GameStateProvider';
 import { load, save, exportSave } from './storage/save';
+import { heroStats, xpToNext, perform } from './core/progression';
+import { activeProfile, itemForSlot } from './core/progressionModel';
+import { rarity } from './core/equipment';
+import { management } from './ui/management';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -96,7 +101,8 @@ function choose(c: Character) {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   }
-  const st = derived(c);
+  const level = state?.progress.heroes[c.id]?.level ?? 1;
+  const st = derived(c, level);
   el('detail').innerHTML =
     '<div class="detail-head">' +
     portrait(c) +
@@ -106,6 +112,8 @@ function choose(c: Character) {
     c.difficulty +
     '</div><h2>' +
     c.name +
+    ' · Niv. ' +
+    level +
     '</h2><small>' +
     c.allowedWeapons.join(', ') +
     ' · armure ' +
@@ -160,22 +168,18 @@ el('resume').onclick = () => {
   if (state) start(character(state.hero.characterId));
 };
 function start(c: Character) {
-  if (
-    state &&
-    state.hero.characterId !== c.id &&
-    !window.confirm('Changer de personnage et commencer une nouvelle partie ?')
-  )
-    return;
-  if (!state || state.hero.characterId !== c.id)
-    state = initial(c.id, Date.now());
+  if (!state) state = initial(c.id, Date.now());
+  else if (state.hero.characterId !== c.id)
+    state = switchCharacter(state, c.id);
   save(state);
   pending = undefined;
   keys.clear();
   joy = { x: 0, y: 0 };
   el('selection').hidden = true;
+  el('management').hidden = true;
   el('play').hidden = false;
   running = true;
-  el('hero-name').textContent = c.name;
+  el('hero-name').textContent = c.name + ' · Niv. ' + state.hero.level;
   el('skillbar').replaceChildren();
   [...c.skills, c.ultimate].forEach((s, i) => {
     const b = document.createElement('button');
@@ -216,6 +220,34 @@ el('choose').onclick = () => {
 };
 el('export').onclick = () => {
   if (state) exportSave(state);
+};
+const manager = management(
+  el('management'),
+  () => state,
+  (action) => {
+    if (!state) return { ok: false, message: 'Aucune partie.' };
+    const r = perform(state, action);
+    state = r.state;
+    if (r.ok) save(state);
+    return r;
+  },
+  () => {
+    if (!state) return;
+    el('management').hidden = true;
+    el('play').hidden = false;
+    running = true;
+    game?.scale.refresh();
+    updateHud(state);
+  },
+);
+el('inventory-open').onclick = () => {
+  if (!state) return;
+  running = false;
+  pending = undefined;
+  resetInput();
+  el('play').hidden = true;
+  el('management').hidden = false;
+  manager.open('inventory');
 };
 window.addEventListener('keydown', (e) => {
   if (!running) return;
@@ -276,7 +308,22 @@ function meter(id: string, value: number, max: number, label: string) {
 function updateHud(s: GameState) {
   const h = s.hero,
     c = character(h.characterId),
-    st = derived(c, h.level);
+    st = heroStats(s);
+  const p = activeProfile(s);
+  el('hero-name').textContent = c.name + ' · Niv. ' + p.level;
+  meter(
+    'xp',
+    p.xp,
+    Math.max(1, xpToNext(p.level)),
+    xpToNext(p.level)
+      ? p.xp + ' / ' + xpToNext(p.level) + ' XP'
+      : 'Niveau maximal',
+  );
+  el('gold-label').textContent =
+    s.progress.gold + ' or · ' + s.progress.inventory.length + ' objets';
+  el('loot-notice').textContent = s.progress.lastLoot
+    ? 'Dernier butin : ' + s.progress.lastLoot
+    : '';
   meter('hp', h.hp, st.hp, 'PV ' + Math.ceil(h.hp) + ' / ' + st.hp);
   meter('resource', h.resource, 100, c.resource + ' ' + Math.floor(h.resource));
   meter('rage', h.rage, 100, 'Ultime ' + Math.floor(h.rage) + ' %');
@@ -354,17 +401,19 @@ class Arena extends Phaser.Scene {
     const t = this.float[this.cursor++ % this.float.length];
     this.tweens.killTweensOf(t);
     const color =
-      e.kind === 'heal'
-        ? '#9df4a2'
-        : e.kind === 'critical'
-          ? '#ffe38b'
-          : e.kind === 'dodge'
-            ? '#c5edff'
-            : e.kind === 'shield'
-              ? '#9ed0ff'
-              : e.kind === 'damage'
-                ? '#fff5dc'
-                : '#ecd5ac';
+      e.kind === 'loot' || e.kind === 'level'
+        ? '#f5cb79'
+        : e.kind === 'heal'
+          ? '#9df4a2'
+          : e.kind === 'critical'
+            ? '#ffe38b'
+            : e.kind === 'dodge'
+              ? '#c5edff'
+              : e.kind === 'shield'
+                ? '#9ed0ff'
+                : e.kind === 'damage'
+                  ? '#fff5dc'
+                  : '#ecd5ac';
     t.setText(e.kind === 'critical' ? '✦ ' + e.text : e.text)
       .setColor(color)
       .setPosition(e.x, e.y - 25)
@@ -421,12 +470,12 @@ class Arena extends Phaser.Scene {
     pending = undefined;
     const h = state.hero,
       c = character(h.characterId),
-      st = derived(c, h.level),
+      st = heroStats(state),
       g = this.g;
     g.clear();
     for (const m of state.monsters) {
       if (m.hp <= 0) continue;
-      const md = monsterData(m.type),
+      const md = monsterStats(m),
         col = Phaser.Display.Color.HexStringToColor(md.color).color;
       g.fillStyle(0x101b19, 0.4).fillEllipse(m.x, m.y + 11, 31, 10);
       g.fillStyle(col);
@@ -457,7 +506,20 @@ class Arena extends Phaser.Scene {
         .strokeRect(h.trap.x - 6, h.trap.y - 6, 12, 12);
     }
     if (h.hp > 0) {
-      const col = Phaser.Display.Color.HexStringToColor(c.color).color;
+      const colorOf = (
+        slot: import('./core/progressionModel').Slot,
+        fallback: number,
+      ) => {
+        const item = itemForSlot(state!, slot);
+        return item
+          ? Phaser.Display.Color.HexStringToColor(rarity(item.rarity).color)
+              .color
+          : fallback;
+      };
+      const original = Phaser.Display.Color.HexStringToColor(c.color).color;
+      const col = colorOf('chest', original);
+      const equippedWeapon = itemForSlot(state, 'weapon'),
+        weaponType = equippedWeapon?.type ?? c.allowedWeapons[0];
       g.fillStyle(0x121c20, 0.45).fillEllipse(h.x, h.y + 12, 29, 9);
       g.fillStyle(col, h.stealth > 0 ? 0.4 : 1).fillRoundedRect(
         h.x - 9,
@@ -471,13 +533,52 @@ class Arena extends Phaser.Scene {
         h.y - 10,
         7,
       );
-      g.lineStyle(3, 0xe6e1d4, 0.9);
-      if (c.allowedWeapons[0] === 'arc' || c.allowedWeapons[0] === 'arbalète')
+      if (itemForSlot(state, 'head'))
+        g.fillStyle(colorOf('head', col)).fillRoundedRect(
+          h.x - 7,
+          h.y - 16,
+          14,
+          7,
+          3,
+        );
+      if (itemForSlot(state, 'legs'))
+        g.fillStyle(colorOf('legs', col)).fillRect(h.x - 7, h.y + 5, 14, 7);
+      if (itemForSlot(state, 'feet'))
+        g.fillStyle(colorOf('feet', col))
+          .fillRect(h.x - 9, h.y + 12, 7, 4)
+          .fillRect(h.x + 2, h.y + 12, 7, 4);
+      if (itemForSlot(state, 'hands'))
+        g.fillStyle(colorOf('hands', col))
+          .fillCircle(h.x - 11, h.y + 3, 4)
+          .fillCircle(h.x + 11, h.y + 3, 4);
+      if (itemForSlot(state, 'amulet'))
+        g.fillStyle(colorOf('amulet', col)).fillCircle(h.x, h.y - 1, 3);
+      if (itemForSlot(state, 'ring'))
+        g.lineStyle(2, colorOf('ring', col), 1).strokeCircle(
+          h.x + 11,
+          h.y + 3,
+          4,
+        );
+      g.lineStyle(equippedWeapon ? 4 : 3, colorOf('weapon', 0xe6e1d4), 0.9);
+      if (weaponType === 'arc' || weaponType === 'arbalète')
         g.strokeCircle(h.x + 13, h.y, 8);
-      else if (c.allowedWeapons[0] === 'grimoire')
-        g.strokeRect(h.x + 9, h.y - 6, 9, 13);
-      else if (c.allowedWeapons[0] === 'gants de combat')
+      else if (weaponType === 'grimoire') g.strokeRect(h.x + 9, h.y - 6, 9, 13);
+      else if (weaponType === 'gants de combat')
         g.strokeCircle(h.x + 14, h.y, 4).strokeCircle(h.x - 14, h.y, 4);
+      else if (weaponType === 'hache')
+        g.lineBetween(h.x + 11, h.y + 9, h.x + 18, h.y - 14).strokeRect(
+          h.x + 13,
+          h.y - 16,
+          10,
+          7,
+        );
+      else if (weaponType === 'dagues')
+        g.lineBetween(h.x + 11, h.y + 7, h.x + 17, h.y - 6).lineBetween(
+          h.x - 11,
+          h.y + 7,
+          h.x - 17,
+          h.y - 6,
+        );
       else g.lineBetween(h.x + 11, h.y + 9, h.x + 18, h.y - 14);
       if (c.allowedArmor[0] === 'lourde' || c.id === 'guerrier')
         g.fillStyle(0x667c93).fillRoundedRect(h.x - 17, h.y - 5, 10, 15, 3);

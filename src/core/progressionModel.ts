@@ -1,0 +1,85 @@
+import type { Stats } from './characters';
+import type { GameState } from './GameStateProvider';
+
+export type Slot =
+  'weapon' | 'head' | 'chest' | 'hands' | 'legs' | 'feet' | 'ring' | 'amulet';
+export type Rarity = 'commun' | 'inhabituel' | 'rare' | 'epique' | 'legendaire';
+export type AffixKey =
+  keyof Stats | 'attack' | 'defense' | 'hp' | 'crit' | 'speed' | 'cooldown';
+export type BonusKey = AffixKey | 'dodge' | 'skillPower';
+export interface Affix {
+  key: AffixKey;
+  value: number;
+}
+export interface Item {
+  id: string;
+  name: string;
+  slot: Slot;
+  type: string;
+  rarity: Rarity;
+  level: number;
+  requirements: Partial<Pick<Stats, 'force' | 'agilite' | 'intelligence'>>;
+  affixes: Affix[];
+  base: Affix[];
+  upgrade: number;
+  locked: boolean;
+  profileId: string;
+  classId?: string;
+  setId?: string;
+  legendary?: boolean;
+}
+export interface CharacterProgress {
+  level: number;
+  xp: number;
+  statPoints: number;
+  talentPoints: number;
+  allocated: Stats;
+  talents: Record<string, number>;
+  equipped: Partial<Record<Slot, string>>;
+}
+export interface Progression {
+  gold: number;
+  materials: number;
+  inventory: Item[];
+  heroes: Record<string, CharacterProgress>;
+  nextId: number;
+  lastLoot: string;
+}
+export const emptyStats = (): Stats => ({
+  force: 0,
+  agilite: 0,
+  intelligence: 0,
+  vitalite: 0,
+  chance: 0,
+});
+export const newProfile = (): CharacterProgress => ({
+  level: 1,
+  xp: 0,
+  statPoints: 0,
+  talentPoints: 0,
+  allocated: emptyStats(),
+  talents: {},
+  equipped: {},
+});
+export const newProgression = (id: string): Progression => ({
+  gold: 0,
+  materials: 0,
+  inventory: [],
+  heroes: { [id]: newProfile() },
+  nextId: 1,
+  lastLoot: '',
+});
+export const activeProfile = (s: GameState) =>
+  s.progress.heroes[s.hero.characterId];
+export const itemsEquipped = (s: GameState, id = s.hero.characterId) => {
+  const p = s.progress.heroes[id];
+  return Object.values(p?.equipped ?? {})
+    .map((id) => s.progress.inventory.find((item) => item.id === id))
+    .filter((i): i is Item => !!i);
+};
+export const equippedBy = (s: GameState, itemId: string) =>
+  Object.entries(s.progress.heroes).find(([, p]) =>
+    Object.values(p.equipped).includes(itemId),
+  )?.[0];
+export const itemForSlot = (s: GameState, slot: Slot) =>
+  s.progress.inventory.find((i) => i.id === activeProfile(s).equipped[slot]);

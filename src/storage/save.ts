@@ -1,20 +1,20 @@
-import { characters } from '../core/characters';
+import { migrate } from '../core/migration';
 import type { GameState } from '../core/GameStateProvider';
-const KEY = 'eternal-realms-v2';
+const KEY = 'eternal-realms-v3';
+const V2 = 'eternal-realms-v2';
 export function load(): GameState | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null; // La version 1 ne possédait pas de personnage choisi.
-    const s = JSON.parse(raw) as GameState;
-    if (
-      s.version === 2 &&
-      characters.some((c) => c.id === s.hero?.characterId) &&
-      Array.isArray(s.monsters) &&
-      Array.isArray(s.hero.skillCooldowns)
-    )
-      return s;
-  } catch {
-    /* Une sauvegarde invalide ne doit pas bloquer le jeu. */
+  for (const key of [KEY, V2]) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const s = migrate(JSON.parse(raw));
+      if (s) {
+        save(s);
+        return s;
+      }
+    } catch {
+      /* Une sauvegarde invalide ne doit pas bloquer le jeu. */
+    }
   }
   return null;
 }

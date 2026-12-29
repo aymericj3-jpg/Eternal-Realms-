@@ -1,37 +1,43 @@
-# Eternal Realms — 0.2.0
+# Eternal Realms — 0.3.0
 
-Action RPG 2D original, jouable sans serveur en français. Déployé sur GitHub Pages :
-[Ouvrir le jeu](https://aymericj3-jpg.github.io/Eternal-Realms-/).
+Action RPG 2D original jouable sans serveur en français.
+[Ouvrir le jeu sur GitHub Pages](https://aymericj3-jpg.github.io/Eternal-Realms-/).
 
-## Étape 2 — quinze personnages et combat
+## Étape 3 — progression, butin et équipement
 
-- Sélection des 15 personnages : rôles, statistiques de base, croissance, armes et armures autorisées, difficulté, style, faiblesse et compétences.
-- Chaque personnage dispose de quatre compétences, d'une passive et d'un ultime à jauge de rage. Quatre ressources principales existent.
-- Six types d'ennemis (mêlée, distance et élite) ; errance, poursuite, attaque, fuite, réapparition.
-- Critiques, esquive, poison, gel, brûlure, étourdissement, soins, boucliers, drain, piège et invocation.
-- Écran tactile et clavier, sauvegarde automatique locale pendant la partie et export JSON.
+- 15 personnages avec progression individuelle du niveau 1 au niveau 60, réserve commune, or et matériaux.
+- XP, 2 points de statistiques et 1 point de talent à chaque niveau, 3 branches propres à chacun des 15 héros (4 talents par branche, 5 rangs).
+- 5 raretés, 8 emplacements, prérequis de niveau et de Force/Agilité/Intelligence permanentes. Armes et armures autorisées selon le personnage. Les restrictions sont affichées en rouge avec leur motif.
+- 70 % du butin généré est équipable par le héros actif à niveau égal ; les 30 % restants peuvent être vendus ou utilisés avec un autre personnage depuis la réserve commune.
+- Affixes pondérés par personnage, 15 sets de trois pièces, 15 armes légendaires uniques ; leurs bonus améliorent la première compétence. La performance du personnage intègre les statistiques d'équipement, les talents et les bonus.
+- Inventaire de 160 objets : tri, filtre, comparaison, verrouillage, vente individuelle/vente rapide des communs, meilleur équipement.
+- Amélioration jusqu'à +10, enchantement d'un affixe avec coût en or/matériaux, fusion de 3 objets de la même rareté vers la rareté supérieure. Les objets équipés/verrouillés ne peuvent être vendus ou fusionnés.
+- Les éléments équipés modifient les formes et couleurs du sprite provisoire (arme, armure, casque, gants, jambes, bottes, bijoux).
 
 ### Tester
 
-1. Ouvrir le jeu sur Chrome ou un navigateur compatible. Sur téléphone, privilégier le paysage.
-2. Choisir un personnage et lire les compétences. Cliquer sur **Jouer**.
-3. Déplacement : joystick tactile à gauche, ZQSD/WASD/flèches sur ordinateur.
-4. Approcher un ennemi pour attaquer automatiquement.
-5. Appuyer sur les compétences en bas de l'écran (ou touches 1–5). L'ultime se débloque à 100 % de rage.
-6. Revenir au menu Personnage et choisir un autre héros pour comparer les styles. Le changement de héros demande confirmation et réinitialise la partie actuelle.
-7. Recharger la page et cliquer sur Reprendre pour vérifier la sauvegarde. Export JSON télécharge l'état courant.
+1. Ouvrir le jeu dans un navigateur. Sur téléphone, privilégier le paysage.
+2. Choisir un héros ou reprendre la partie, puis ouvrir **Équipement**. Un kit de départ (arme et torse communs) est ajouté une fois par nouveau héros.
+3. **Meilleur équipement** équipe l'ensemble optimal selon le score pondéré du rôle et les bonus de set. Comparer manuellement les objets et voir les raisons d'interdiction.
+4. Retour au jeu : joystick tactile ou ZQSD/WASD/flèches. Approcher un ennemi pour l'attaque automatique ; touches 1–5 ou boutons pour les compétences. Le butin est ramassé automatiquement, l'XP et l'or augmentent.
+5. Ouvrir de nouveau l'inventaire, vendre, améliorer, enchanter ou sélectionner trois objets de même rareté pour fusionner.
+6. Dans **Stats et talents**, dépenser les points obtenus en montant de niveau.
+7. Changer de personnage : la progression et les équipements précédents sont conservés. Déséquiper un objet de son ancien personnage avant de le transférer à un autre.
+8. Recharger la page et cliquer sur Reprendre. La sauvegarde v2 est migrée vers v3 ; l'ancienne copie demeure dans le navigateur. Export JSON télécharge l'état courant.
+
+L'inventaire et l'écran de progression mettent le combat en pause. Si la réserve atteint 160 objets, le butin excédentaire est automatiquement vendu et signalé dans le dernier butin.
 
 ## Développement
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run lint
 npm test
 npm run build
 ```
 
-Données dans `src/data`, simulation indépendante de Phaser dans `src/core`, sauvegarde dans `src/storage`. Phaser et contrôles dans `src/main.ts`.
-Les tests de combat couvrent les effets, les ressources et 1 080 simulations (15 personnages × 6 ennemis × 12 graines) au niveau 1. Ce contrôle solo n'est pas une garantie d'équilibrage en groupe, en arène ou aux niveaux supérieurs.
+Données d'équilibrage dans `src/data/` (characters, monsters, balance, progression, equipment, talents). Logique pure dans `src/core/`, sauvegarde dans `src/storage/`, interface d'inventaire séparée dans `src/ui/`.
+Les tests vérifient les restrictions de chaque héros, les prérequis, les sets, les ultimes, les migrations, les niveaux, les actions d'inventaire, 30 000 tirages d'objets, 30 000 affixes, et les 1 080 simulations de combat du prototype.
 
-**Limites actuelles :** entraînement niveau 1, graphismes vectoriels provisoires, pas encore de progression en niveau, équipement, quêtes, donjons ou alliés de groupe. Les soins, la protection et la provocation servent actuellement au combat solo ; les interactions d'équipe seront développées à l'étape 4. La sauvegarde du prototype 0.1.0 n'est pas écrasée ; la 0.2.0 commence avec le choix d'un personnage, car la version précédente ne contenait ni classe ni progression.
+**Limites actuelles :** les ennemis du terrain d'entraînement suivent le niveau du héros à leur réapparition. Les zones, donjons, compagnons et économie en ville relèvent des étapes suivantes. L'échange local se fait via la réserve commune, aucun échange entre joueurs. Les modèles et effets restent provisoires ; l'équilibrage des hauts niveaux et la performance Android devront être évalués avec davantage de contenu. Le jeu reste uniquement solo.

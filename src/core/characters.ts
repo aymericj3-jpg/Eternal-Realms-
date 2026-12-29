@@ -59,11 +59,13 @@ export const characters = data as Character[];
 export function character(id: string): Character {
   return characters.find((c) => c.id === id) ?? characters[0];
 }
-export function derived(c: Character, level = 1) {
+export function derived(c: Character, level = 1, bonus?: Partial<Stats>) {
   const stats = { ...c.baseStats };
   for (const key of Object.keys(stats) as (keyof Stats)[]) {
     stats[key] = Math.round(
-      stats[key] + c.growth[key] * (Math.max(1, level) - 1),
+      stats[key] +
+        c.growth[key] * (Math.max(1, level) - 1) +
+        (bonus?.[key] ?? 0),
     );
   }
   const main = Math.max(stats.force, stats.agilite, stats.intelligence);

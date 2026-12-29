@@ -41,16 +41,24 @@
             </div>
           </div>
           <div class="top-actions">
-            <button id="choose">Personnage</button
+            <button id="inventory-open">Équipement</button
+            ><button id="choose">Personnage</button
             ><button id="export">Export JSON</button>
           </div>
         </header>
+        <div class="xp-strip">
+          <div class="meter xp">
+            <span id="xp-fill"></span><b id="xp-label"></b>
+          </div>
+          <span id="gold-label"></span>
+        </div>
         <div id="arena">
           <div id="game"></div>
           <div id="joystick" aria-label="Joystick tactile">
             <div id="stick"></div>
           </div>
           <div class="zone-label">Prairie · terrain d’entraînement</div>
+          <div id="loot-notice" class="loot-notice"></div>
         </div>
         <footer class="controls">
           <div id="skillbar"></div>
@@ -61,6 +69,7 @@
           </p>
         </footer>
       </section>
+      <section id="management" class="management" hidden></section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

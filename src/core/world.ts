@@ -3,12 +3,20 @@ import { character, derived, type Character, type Skill } from './characters';
 import type {
   Actor,
   GameState,
-  Hero,
   Monster,
   StatusKind,
 } from './GameStateProvider';
 import data from '../data/monsters.json';
 import balance from '../data/balance.json';
+import { newProgression } from './progressionModel';
+import {
+  heroStats,
+  reward,
+  skillBonus,
+  prepareHero,
+  progressionConfig,
+  grantStarter,
+} from './progression';
 
 export const WIDTH = 640,
   HEIGHT = 360;
@@ -19,8 +27,27 @@ export const distance = (
 ) => Math.hypot(a.x - b.x, a.y - b.y);
 export const monsterData = (id: string) =>
   data.find((m) => m.id === id) ?? data[0];
+export function monsterStats(m: Monster) {
+  const base = monsterData(m.type),
+    n = Math.max(0, m.level - 1);
+  return {
+    ...base,
+    hp: Math.round(base.hp * (1 + n * progressionConfig.monsterHealthPerLevel)),
+    attack: base.attack * (1 + n * progressionConfig.monsterAttackPerLevel),
+    defense: base.defense * (1 + n * progressionConfig.monsterDefensePerLevel),
+  };
+}
 export type Event = {
-  kind: 'damage' | 'critical' | 'heal' | 'dodge' | 'shield' | 'skill' | 'death';
+  kind:
+    | 'damage'
+    | 'critical'
+    | 'heal'
+    | 'dodge'
+    | 'shield'
+    | 'skill'
+    | 'death'
+    | 'loot'
+    | 'level';
   x: number;
   y: number;
   text: string;
@@ -42,8 +69,9 @@ export const initial = (
     [540, 285],
     [320, 48],
   ];
-  return {
-    version: 2,
+  const state: GameState = {
+    version: 3,
+    progress: newProgression(c.id),
     hero: {
       characterId: c.id,
       level: 1,
@@ -73,6 +101,7 @@ export const initial = (
       return {
         id: i,
         type,
+        level: 1,
         x,
         y,
         spawnX: x,
@@ -92,7 +121,23 @@ export const initial = (
     seed: seed >>> 0,
     time: 0,
   };
+  grantStarter(state, c.id);
+  return state;
 };
+export function switchCharacter(old: GameState, id: string): GameState {
+  if (old.hero.characterId === id) return old;
+  const s = initial(id, old.seed);
+  s.progress = structuredClone(old.progress);
+  s.kills = old.kills;
+  s.deaths = old.deaths;
+  s.time = old.time;
+  prepareHero(s, id);
+  for (const m of s.monsters) {
+    m.level = s.hero.level;
+    m.hp = monsterStats(m).hp;
+  }
+  return s;
+}
 function rng(s: GameState) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
   return s.seed / 4294967296;
@@ -125,7 +170,7 @@ function event(
 function hitHero(s: GameState, power: number, events: Event[]) {
   const h = s.hero,
     c = character(h.characterId),
-    st = derived(c, h.level);
+    st = heroStats(s);
   if (h.hp <= 0) return;
   if (rng(s) < st.dodge || h.stealth > 0) {
     event(events, 'dodge', h, 'Esquive');
@@ -158,11 +203,17 @@ function hurtMonster(
     m.timer = balance.respawnSeconds;
     m.effects = [];
     s.kills++;
+    s.progress = structuredClone(s.progress);
+    const result = reward(s, monsterData(m.type).kind === 'elite', m.level);
     event(events, 'death', m, 'Vaincu');
+    event(events, 'loot', m, '+' + result.xp + ' XP · +' + result.gold + ' or');
+    if (result.levels)
+      event(events, 'level', s.hero, 'Niveau ' + s.hero.level + ' !');
   }
 }
-function heal(h: Hero, amount: number, events: Event[]) {
-  const max = derived(character(h.characterId), h.level).hp;
+function heal(s: GameState, amount: number, events: Event[]) {
+  const h = s.hero,
+    max = heroStats(s).hp;
   const v = Math.min(max - h.hp, Math.max(0, Math.round(amount)));
   h.hp += v;
   if (v) event(events, 'heal', h, '+' + v);
@@ -177,8 +228,8 @@ function strike(
 ) {
   const h = s.hero,
     c = character(h.characterId),
-    st = derived(c, h.level),
-    md = monsterData(m.type);
+    st = heroStats(s),
+    md = monsterStats(m);
   let multiplier = 1 + h.buff;
   if (c.id === 'berserker') multiplier += 0.48 * (1 - h.hp / st.hp);
   if (c.id === 'paladin' && md.undead) multiplier += 0.27;
@@ -245,9 +296,11 @@ function cast(
 ) {
   if (!canUse(s, index)) return;
   const h = s.hero,
-    st = derived(c, h.level),
+    st = heroStats(s),
     target = nearest(s, skill.range || c.range);
-  h.skillCooldowns[index] = skill.cooldown;
+  const bonus = skillBonus(s, index);
+  skill = { ...skill, power: skill.power * bonus.power };
+  h.skillCooldowns[index] = skill.cooldown * (1 - bonus.cooldown);
   h.skillLock = 0.65;
   h.cooldown = Math.max(h.cooldown, 0.35);
   if (index === 4) h.rage = 0;
@@ -255,7 +308,7 @@ function cast(
   event(events, 'skill', h, skill.name, Math.min(200, skill.range || 60));
   switch (skill.effect) {
     case 'heal':
-      heal(h, st.hp * skill.power * (c.id === 'pretre' ? 1.2 : 1), events);
+      heal(s, st.hp * skill.power * (c.id === 'pretre' ? 1.2 : 1), events);
       break;
     case 'shield':
       h.shield = Math.max(
@@ -323,7 +376,7 @@ function cast(
       if (!target) break;
       const n = strike(s, target, skill.power, events);
       if (skill.effect === 'drain')
-        heal(h, n * (c.id === 'necromancien' ? 0.85 : 0.5), events);
+        heal(s, n * (c.id === 'necromancien' ? 0.85 : 0.5), events);
       if (
         skill.effect === 'poison' ||
         skill.effect === 'burn' ||
@@ -375,10 +428,15 @@ export function step(
   input: Input,
   dt: number,
 ): { state: GameState; events: Event[] } {
-  const s = structuredClone(old),
+  // Copie uniquement la simulation; le butin déclenche une copie isolée de la réserve.
+  const s: GameState = {
+      ...old,
+      hero: structuredClone(old.hero),
+      monsters: structuredClone(old.monsters),
+    },
     h = s.hero,
     c = character(h.characterId),
-    st = derived(c, h.level),
+    st = heroStats(s),
     events: Event[] = [];
   dt = clamp(dt, 0, 0.1);
   s.time += dt;
@@ -386,7 +444,8 @@ export function step(
     if (m.hp <= 0) {
       m.timer -= dt;
       if (m.timer <= 0) {
-        m.hp = monsterData(m.type).hp;
+        m.level = s.hero.level;
+        m.hp = monsterStats(m).hp;
         m.x = m.spawnX;
         m.y = m.spawnY;
         m.mode = 'errance';
@@ -436,7 +495,7 @@ export function step(
   const target = nearest(s, c.range);
   if (h.hp > 0 && !has(h, 'stun') && target && h.cooldown <= 0) {
     strike(s, target, c.attackInterval, events);
-    h.cooldown = c.attackInterval;
+    h.cooldown = c.attackInterval / (1 + st.speed);
   }
   if (h.trap) {
     h.trap.remaining -= dt;
@@ -458,7 +517,7 @@ export function step(
   }
   for (const m of s.monsters) {
     if (m.hp <= 0 || h.hp <= 0) continue;
-    const md = monsterData(m.type),
+    const md = monsterStats(m),
       d = distance(m, h),
       dx = (h.x - m.x) / (d || 1),
       dy = (h.y - m.y) / (d || 1);

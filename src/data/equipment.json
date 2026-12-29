@@ -1,0 +1,915 @@
+{
+  "rarities": [
+    {
+      "id": "commun",
+      "name": "Commun",
+      "color": "#b9bec5",
+      "weight": 53,
+      "affixes": 1,
+      "multiplier": 1
+    },
+    {
+      "id": "inhabituel",
+      "name": "Inhabituel",
+      "color": "#64d991",
+      "weight": 29,
+      "affixes": 2,
+      "multiplier": 1.25
+    },
+    {
+      "id": "rare",
+      "name": "Rare",
+      "color": "#65aaff",
+      "weight": 13,
+      "affixes": 3,
+      "multiplier": 1.6
+    },
+    {
+      "id": "epique",
+      "name": "Épique",
+      "color": "#c18af6",
+      "weight": 4,
+      "affixes": 4,
+      "multiplier": 2.0
+    },
+    {
+      "id": "legendaire",
+      "name": "Légendaire",
+      "color": "#f6ba65",
+      "weight": 1,
+      "affixes": 5,
+      "multiplier": 2.5
+    }
+  ],
+  "slots": [
+    {
+      "id": "weapon",
+      "name": "Arme",
+      "icon": "⚔"
+    },
+    {
+      "id": "head",
+      "name": "Tête",
+      "icon": "◈"
+    },
+    {
+      "id": "chest",
+      "name": "Torse",
+      "icon": "▣"
+    },
+    {
+      "id": "hands",
+      "name": "Gants",
+      "icon": "✋"
+    },
+    {
+      "id": "legs",
+      "name": "Jambes",
+      "icon": "▥"
+    },
+    {
+      "id": "feet",
+      "name": "Bottes",
+      "icon": "⌑"
+    },
+    {
+      "id": "ring",
+      "name": "Anneau",
+      "icon": "○"
+    },
+    {
+      "id": "amulet",
+      "name": "Amulette",
+      "icon": "◇"
+    }
+  ],
+  "affixes": {
+    "force": {
+      "name": "Force",
+      "value": 1.8
+    },
+    "agilite": {
+      "name": "Agilité",
+      "value": 1.8
+    },
+    "intelligence": {
+      "name": "Intelligence",
+      "value": 1.8
+    },
+    "vitalite": {
+      "name": "Vitalité",
+      "value": 1.8
+    },
+    "chance": {
+      "name": "Chance",
+      "value": 1.5
+    },
+    "attack": {
+      "name": "Attaque",
+      "value": 1.9
+    },
+    "defense": {
+      "name": "Défense",
+      "value": 1.25
+    },
+    "hp": {
+      "name": "PV",
+      "value": 12
+    },
+    "crit": {
+      "name": "Critique (%)",
+      "value": 1.1
+    },
+    "speed": {
+      "name": "Vitesse d’attaque (%)",
+      "value": 1.7
+    },
+    "cooldown": {
+      "name": "Réduction recharge (%)",
+      "value": 1.4
+    }
+  },
+  "profiles": {
+    "guerrier": {
+      "primary": "force",
+      "affixWeights": {
+        "force": 12,
+        "agilite": 2,
+        "intelligence": 2,
+        "vitalite": 7,
+        "chance": 2,
+        "attack": 5,
+        "defense": 2,
+        "hp": 2,
+        "crit": 5,
+        "speed": 7,
+        "cooldown": 2
+      },
+      "scoreWeights": {
+        "force": 2.33,
+        "agilite": 0.67,
+        "intelligence": 0.67,
+        "vitalite": 1.5,
+        "chance": 0.67,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 0.67,
+        "crit": 1.17,
+        "speed": 1.5,
+        "cooldown": 0.67
+      }
+    },
+    "chevalier": {
+      "primary": "force",
+      "affixWeights": {
+        "force": 10,
+        "agilite": 2,
+        "intelligence": 2,
+        "vitalite": 9,
+        "chance": 2,
+        "attack": 3,
+        "defense": 13,
+        "hp": 12,
+        "crit": 2,
+        "speed": 2,
+        "cooldown": 2
+      },
+      "scoreWeights": {
+        "force": 2.0,
+        "agilite": 0.67,
+        "intelligence": 0.67,
+        "vitalite": 1.83,
+        "chance": 0.67,
+        "attack": 0.83,
+        "defense": 2.5,
+        "hp": 2.33,
+        "crit": 0.67,
+        "speed": 0.67,
+        "cooldown": 0.67
+      }
+    },
+    "berserker": {
+      "primary": "force",
+      "affixWeights": {
+        "force": 12,
+        "agilite": 2,
+        "intelligence": 2,
+        "vitalite": 7,
+        "chance": 2,
+        "attack": 5,
+        "defense": 2,
+        "hp": 2,
+        "crit": 5,
+        "speed": 7,
+        "cooldown": 2
+      },
+      "scoreWeights": {
+        "force": 2.33,
+        "agilite": 0.67,
+        "intelligence": 0.67,
+        "vitalite": 1.5,
+        "chance": 0.67,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 0.67,
+        "crit": 1.17,
+        "speed": 1.5,
+        "cooldown": 0.67
+      }
+    },
+    "paladin": {
+      "primary": "intelligence",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 2,
+        "intelligence": 10,
+        "vitalite": 6,
+        "chance": 2,
+        "attack": 5,
+        "defense": 2,
+        "hp": 7,
+        "crit": 2,
+        "speed": 2,
+        "cooldown": 12
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 0.67,
+        "intelligence": 2.0,
+        "vitalite": 1.33,
+        "chance": 0.67,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 1.5,
+        "crit": 0.67,
+        "speed": 0.67,
+        "cooldown": 2.33
+      }
+    },
+    "archer": {
+      "primary": "agilite",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 12,
+        "intelligence": 2,
+        "vitalite": 2,
+        "chance": 5,
+        "attack": 5,
+        "defense": 2,
+        "hp": 2,
+        "crit": 8,
+        "speed": 9,
+        "cooldown": 2
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 2.33,
+        "intelligence": 0.67,
+        "vitalite": 0.67,
+        "chance": 1.17,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 0.67,
+        "crit": 1.67,
+        "speed": 1.83,
+        "cooldown": 0.67
+      }
+    },
+    "chasseur": {
+      "primary": "agilite",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 12,
+        "intelligence": 2,
+        "vitalite": 2,
+        "chance": 5,
+        "attack": 5,
+        "defense": 2,
+        "hp": 2,
+        "crit": 8,
+        "speed": 9,
+        "cooldown": 2
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 2.33,
+        "intelligence": 0.67,
+        "vitalite": 0.67,
+        "chance": 1.17,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 0.67,
+        "crit": 1.67,
+        "speed": 1.83,
+        "cooldown": 0.67
+      }
+    },
+    "arbaletrier": {
+      "primary": "agilite",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 12,
+        "intelligence": 2,
+        "vitalite": 2,
+        "chance": 5,
+        "attack": 5,
+        "defense": 2,
+        "hp": 2,
+        "crit": 8,
+        "speed": 9,
+        "cooldown": 2
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 2.33,
+        "intelligence": 0.67,
+        "vitalite": 0.67,
+        "chance": 1.17,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 0.67,
+        "crit": 1.67,
+        "speed": 1.83,
+        "cooldown": 0.67
+      }
+    },
+    "mage": {
+      "primary": "intelligence",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 2,
+        "intelligence": 13,
+        "vitalite": 2,
+        "chance": 2,
+        "attack": 6,
+        "defense": 2,
+        "hp": 4,
+        "crit": 2,
+        "speed": 2,
+        "cooldown": 12
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 0.67,
+        "intelligence": 2.5,
+        "vitalite": 0.67,
+        "chance": 0.67,
+        "attack": 1.33,
+        "defense": 0.67,
+        "hp": 1.0,
+        "crit": 0.67,
+        "speed": 0.67,
+        "cooldown": 2.33
+      }
+    },
+    "pyromancien": {
+      "primary": "intelligence",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 2,
+        "intelligence": 13,
+        "vitalite": 2,
+        "chance": 2,
+        "attack": 6,
+        "defense": 2,
+        "hp": 4,
+        "crit": 2,
+        "speed": 2,
+        "cooldown": 12
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 0.67,
+        "intelligence": 2.5,
+        "vitalite": 0.67,
+        "chance": 0.67,
+        "attack": 1.33,
+        "defense": 0.67,
+        "hp": 1.0,
+        "crit": 0.67,
+        "speed": 0.67,
+        "cooldown": 2.33
+      }
+    },
+    "cryomancien": {
+      "primary": "intelligence",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 2,
+        "intelligence": 13,
+        "vitalite": 2,
+        "chance": 2,
+        "attack": 6,
+        "defense": 2,
+        "hp": 4,
+        "crit": 2,
+        "speed": 2,
+        "cooldown": 12
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 0.67,
+        "intelligence": 2.5,
+        "vitalite": 0.67,
+        "chance": 0.67,
+        "attack": 1.33,
+        "defense": 0.67,
+        "hp": 1.0,
+        "crit": 0.67,
+        "speed": 0.67,
+        "cooldown": 2.33
+      }
+    },
+    "invocateur": {
+      "primary": "intelligence",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 2,
+        "intelligence": 13,
+        "vitalite": 2,
+        "chance": 2,
+        "attack": 6,
+        "defense": 2,
+        "hp": 4,
+        "crit": 2,
+        "speed": 2,
+        "cooldown": 12
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 0.67,
+        "intelligence": 2.5,
+        "vitalite": 0.67,
+        "chance": 0.67,
+        "attack": 1.33,
+        "defense": 0.67,
+        "hp": 1.0,
+        "crit": 0.67,
+        "speed": 0.67,
+        "cooldown": 2.33
+      }
+    },
+    "pretre": {
+      "primary": "intelligence",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 2,
+        "intelligence": 10,
+        "vitalite": 6,
+        "chance": 2,
+        "attack": 5,
+        "defense": 2,
+        "hp": 7,
+        "crit": 2,
+        "speed": 2,
+        "cooldown": 12
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 0.67,
+        "intelligence": 2.0,
+        "vitalite": 1.33,
+        "chance": 0.67,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 1.5,
+        "crit": 0.67,
+        "speed": 0.67,
+        "cooldown": 2.33
+      }
+    },
+    "assassin": {
+      "primary": "agilite",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 11,
+        "intelligence": 2,
+        "vitalite": 2,
+        "chance": 6,
+        "attack": 5,
+        "defense": 2,
+        "hp": 2,
+        "crit": 14,
+        "speed": 13,
+        "cooldown": 2
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 2.17,
+        "intelligence": 0.67,
+        "vitalite": 0.67,
+        "chance": 1.33,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 0.67,
+        "crit": 2.67,
+        "speed": 2.5,
+        "cooldown": 0.67
+      }
+    },
+    "moine": {
+      "primary": "agilite",
+      "affixWeights": {
+        "force": 12,
+        "agilite": 10,
+        "intelligence": 2,
+        "vitalite": 7,
+        "chance": 2,
+        "attack": 5,
+        "defense": 2,
+        "hp": 2,
+        "crit": 5,
+        "speed": 7,
+        "cooldown": 2
+      },
+      "scoreWeights": {
+        "force": 2.33,
+        "agilite": 2.0,
+        "intelligence": 0.67,
+        "vitalite": 1.5,
+        "chance": 0.67,
+        "attack": 1.17,
+        "defense": 0.67,
+        "hp": 0.67,
+        "crit": 1.17,
+        "speed": 1.5,
+        "cooldown": 0.67
+      }
+    },
+    "necromancien": {
+      "primary": "intelligence",
+      "affixWeights": {
+        "force": 2,
+        "agilite": 2,
+        "intelligence": 13,
+        "vitalite": 2,
+        "chance": 2,
+        "attack": 6,
+        "defense": 2,
+        "hp": 4,
+        "crit": 2,
+        "speed": 2,
+        "cooldown": 12
+      },
+      "scoreWeights": {
+        "force": 0.67,
+        "agilite": 0.67,
+        "intelligence": 2.5,
+        "vitalite": 0.67,
+        "chance": 0.67,
+        "attack": 1.33,
+        "defense": 0.67,
+        "hp": 1.0,
+        "crit": 0.67,
+        "speed": 0.67,
+        "cooldown": 2.33
+      }
+    }
+  },
+  "sets": {
+    "guerrier": {
+      "id": "guerrier-set",
+      "name": "Sentinelle du fer",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "force",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "chevalier": {
+      "id": "chevalier-set",
+      "name": "Bastion d’obsidienne",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "force",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "berserker": {
+      "id": "berserker-set",
+      "name": "Fureur écarlate",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "force",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "paladin": {
+      "id": "paladin-set",
+      "name": "Aube sacrée",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "intelligence",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "archer": {
+      "id": "archer-set",
+      "name": "Flèche sylvestre",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "agilite",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "chasseur": {
+      "id": "chasseur-set",
+      "name": "Piste de lune",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "agilite",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "arbaletrier": {
+      "id": "arbaletrier-set",
+      "name": "Carreau noir",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "agilite",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "mage": {
+      "id": "mage-set",
+      "name": "Couronne astrale",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "intelligence",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "pyromancien": {
+      "id": "pyromancien-set",
+      "name": "Cendres éternelles",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "intelligence",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "cryomancien": {
+      "id": "cryomancien-set",
+      "name": "Hiver profond",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "intelligence",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "invocateur": {
+      "id": "invocateur-set",
+      "name": "Cercle des esprits",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "intelligence",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "pretre": {
+      "id": "pretre-set",
+      "name": "Grâce du matin",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "intelligence",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "assassin": {
+      "id": "assassin-set",
+      "name": "Ombre nocturne",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "agilite",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "moine": {
+      "id": "moine-set",
+      "name": "Lotus céleste",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "agilite",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    },
+    "necromancien": {
+      "id": "necromancien-set",
+      "name": "Pacte des os",
+      "slots": ["head", "chest", "feet"],
+      "twoBonus": {
+        "stat": "intelligence",
+        "value": 5
+      },
+      "threeBonus": {
+        "skillIndex": 0,
+        "power": 0.24,
+        "cooldown": 0.12
+      }
+    }
+  },
+  "legendaries": {
+    "guerrier": {
+      "name": "Épée des serments",
+      "weapon": "épée",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "chevalier": {
+      "name": "Serment du rempart",
+      "weapon": "épée",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "berserker": {
+      "name": "Hache du cœur rouge",
+      "weapon": "hache",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "paladin": {
+      "name": "Épée de l’aurore",
+      "weapon": "épée",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "archer": {
+      "name": "Arc des mille vents",
+      "weapon": "arc",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "chasseur": {
+      "name": "Arc de la meute",
+      "weapon": "arc",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "arbaletrier": {
+      "name": "Arbalète du siège",
+      "weapon": "arbalète",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "mage": {
+      "name": "Bâton du firmament",
+      "weapon": "bâton",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "pyromancien": {
+      "name": "Bâton du brasier",
+      "weapon": "bâton",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "cryomancien": {
+      "name": "Bâton de glace vive",
+      "weapon": "bâton",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "invocateur": {
+      "name": "Grimoire des sentinelles",
+      "weapon": "grimoire",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "pretre": {
+      "name": "Sceptre du miracle",
+      "weapon": "sceptre",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "assassin": {
+      "name": "Dagues du silence",
+      "weapon": "dagues",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "moine": {
+      "name": "Gants du dragon",
+      "weapon": "gants de combat",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    },
+    "necromancien": {
+      "name": "Grimoire de la crypte",
+      "weapon": "grimoire",
+      "skillIndex": 0,
+      "power": 0.35,
+      "cooldown": 0.15,
+      "color": "#f6ba65"
+    }
+  },
+  "loot": {
+    "usableChance": 0.7,
+    "setChanceEpic": 0.48,
+    "capacity": 160,
+    "upgradeMax": 10,
+    "upgradeRate": 0.12,
+    "upgradeGold": 18,
+    "enchantGold": 35,
+    "enchantMaterial": 2,
+    "fusionGold": 55,
+    "fusionMaterial": 3
+  }
+}

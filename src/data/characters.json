@@ -4,7 +4,7 @@
     "name": "Guerrier",
     "role": "dégâts mêlée",
     "resource": "rage",
-    "allowedWeapons": ["épée"],
+    "allowedWeapons": ["épée", "hache"],
     "allowedArmor": ["intermédiaire"],
     "baseStats": {
       "force": 13,
@@ -164,7 +164,7 @@
     "name": "Berserker",
     "role": "dégâts mêlée",
     "resource": "rage",
-    "allowedWeapons": ["hache"],
+    "allowedWeapons": ["hache", "épée"],
     "allowedArmor": ["intermédiaire"],
     "baseStats": {
       "force": 17,
@@ -244,7 +244,7 @@
     "name": "Paladin",
     "role": "soutien",
     "resource": "mana",
-    "allowedWeapons": ["épée"],
+    "allowedWeapons": ["épée", "sceptre"],
     "allowedArmor": ["lourde"],
     "baseStats": {
       "force": 11,
@@ -564,7 +564,7 @@
     "name": "Mage",
     "role": "magie",
     "resource": "mana",
-    "allowedWeapons": ["bâton"],
+    "allowedWeapons": ["bâton", "grimoire"],
     "allowedArmor": ["tissu"],
     "baseStats": {
       "force": 4,
@@ -644,7 +644,7 @@
     "name": "Pyromancien",
     "role": "magie",
     "resource": "mana",
-    "allowedWeapons": ["bâton"],
+    "allowedWeapons": ["bâton", "grimoire"],
     "allowedArmor": ["tissu"],
     "baseStats": {
       "force": 4,
@@ -724,7 +724,7 @@
     "name": "Cryomancien",
     "role": "magie",
     "resource": "mana",
-    "allowedWeapons": ["bâton"],
+    "allowedWeapons": ["bâton", "grimoire"],
     "allowedArmor": ["tissu"],
     "baseStats": {
       "force": 4,
@@ -804,7 +804,7 @@
     "name": "Invocateur",
     "role": "magie",
     "resource": "mana",
-    "allowedWeapons": ["grimoire"],
+    "allowedWeapons": ["grimoire", "bâton"],
     "allowedArmor": ["tissu"],
     "baseStats": {
       "force": 4,
@@ -1124,7 +1124,7 @@
     "name": "Nécromancien",
     "role": "magie",
     "resource": "mana",
-    "allowedWeapons": ["grimoire"],
+    "allowedWeapons": ["grimoire", "bâton"],
     "allowedArmor": ["tissu"],
     "baseStats": {
       "force": 5,

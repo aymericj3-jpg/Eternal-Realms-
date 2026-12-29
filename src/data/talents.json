@@ -1,0 +1,2102 @@
+{
+  "guerrier": [
+    {
+      "id": "b0",
+      "name": "Maîtrise des lames",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Maîtrise des lames · Maîtrise",
+          "stat": "force",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Maîtrise des lames · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Maîtrise des lames · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Maîtrise des lames · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Garde tenace",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Garde tenace · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Garde tenace · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Garde tenace · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Garde tenace · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Vétéran",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Vétéran · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Vétéran · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Vétéran · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Vétéran · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "chevalier": [
+    {
+      "id": "b0",
+      "name": "Chevalerie",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Chevalerie · Maîtrise",
+          "stat": "force",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Chevalerie · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Chevalerie · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Chevalerie · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Forteresse",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Forteresse · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Forteresse · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Forteresse · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Forteresse · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Protecteur",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Protecteur · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Protecteur · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Protecteur · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Protecteur · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "berserker": [
+    {
+      "id": "b0",
+      "name": "Carnage",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Carnage · Maîtrise",
+          "stat": "force",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Carnage · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Carnage · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Carnage · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Survivant",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Survivant · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Survivant · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Survivant · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Survivant · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Furie",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Furie · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Furie · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Furie · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Furie · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "paladin": [
+    {
+      "id": "b0",
+      "name": "Justice",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Justice · Maîtrise",
+          "stat": "intelligence",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Justice · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Justice · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Justice · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Lumière",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Lumière · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Lumière · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Lumière · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Lumière · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Foi",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Foi · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Foi · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Foi · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Foi · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "archer": [
+    {
+      "id": "b0",
+      "name": "Précision",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Précision · Maîtrise",
+          "stat": "agilite",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Précision · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Précision · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Précision · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Éclaireur",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Éclaireur · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Éclaireur · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Éclaireur · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Éclaireur · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Tir rapide",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Tir rapide · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Tir rapide · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Tir rapide · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Tir rapide · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "chasseur": [
+    {
+      "id": "b0",
+      "name": "Pisteur",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Pisteur · Maîtrise",
+          "stat": "agilite",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Pisteur · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Pisteur · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Pisteur · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Survie",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Survie · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Survie · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Survie · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Survie · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Maîtrise des pièges",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Maîtrise des pièges · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Maîtrise des pièges · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Maîtrise des pièges · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Maîtrise des pièges · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "arbaletrier": [
+    {
+      "id": "b0",
+      "name": "Tir de précision",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Tir de précision · Maîtrise",
+          "stat": "agilite",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Tir de précision · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Tir de précision · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Tir de précision · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Position fortifiée",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Position fortifiée · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Position fortifiée · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Position fortifiée · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Position fortifiée · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Artillerie",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Artillerie · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Artillerie · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Artillerie · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Artillerie · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "mage": [
+    {
+      "id": "b0",
+      "name": "Arcanes",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Arcanes · Maîtrise",
+          "stat": "intelligence",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Arcanes · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Arcanes · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Arcanes · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Égide",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Égide · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Égide · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Égide · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Égide · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Météore",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Météore · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Météore · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Météore · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Météore · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "pyromancien": [
+    {
+      "id": "b0",
+      "name": "Combustion",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Combustion · Maîtrise",
+          "stat": "intelligence",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Combustion · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Combustion · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Combustion · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Phoenix",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Phoenix · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Phoenix · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Phoenix · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Phoenix · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Fournaise",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Fournaise · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Fournaise · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Fournaise · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Fournaise · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "cryomancien": [
+    {
+      "id": "b0",
+      "name": "Givre",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Givre · Maîtrise",
+          "stat": "intelligence",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Givre · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Givre · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Givre · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Armure polaire",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Armure polaire · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Armure polaire · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Armure polaire · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Armure polaire · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Contrôle",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Contrôle · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Contrôle · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Contrôle · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Contrôle · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "invocateur": [
+    {
+      "id": "b0",
+      "name": "Invocation",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Invocation · Maîtrise",
+          "stat": "intelligence",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Invocation · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Invocation · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Invocation · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Gardien",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Gardien · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Gardien · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Gardien · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Gardien · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Lien spirituel",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Lien spirituel · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Lien spirituel · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Lien spirituel · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Lien spirituel · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "pretre": [
+    {
+      "id": "b0",
+      "name": "Lumière",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Lumière · Maîtrise",
+          "stat": "intelligence",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Lumière · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Lumière · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Lumière · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Protection",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Protection · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Protection · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Protection · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Protection · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Bénédiction",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Bénédiction · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Bénédiction · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Bénédiction · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Bénédiction · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "assassin": [
+    {
+      "id": "b0",
+      "name": "Critiques",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Critiques · Maîtrise",
+          "stat": "agilite",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Critiques · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Critiques · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Critiques · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Évasion",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Évasion · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Évasion · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Évasion · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Évasion · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Ombres",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Ombres · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Ombres · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Ombres · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Ombres · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "moine": [
+    {
+      "id": "b0",
+      "name": "Combos",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Combos · Maîtrise",
+          "stat": "agilite",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Combos · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Combos · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Combos · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Équilibre",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Équilibre · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Équilibre · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Équilibre · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Équilibre · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Vent",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Vent · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Vent · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Vent · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Vent · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ],
+  "necromancien": [
+    {
+      "id": "b0",
+      "name": "Toxines",
+      "nodes": [
+        {
+          "id": "b0n0",
+          "name": "Toxines · Maîtrise",
+          "stat": "intelligence",
+          "value": 1.5,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b0n1",
+          "name": "Toxines · Puissance",
+          "stat": "attack",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b0n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n2",
+          "name": "Toxines · Précision",
+          "stat": "crit",
+          "value": 0.7,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b0n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b0n3",
+          "name": "Toxines · Perfection",
+          "stat": "skillPower",
+          "value": 1.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b0n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Drain",
+      "nodes": [
+        {
+          "id": "b1n0",
+          "name": "Drain · Endurance",
+          "stat": "vitalite",
+          "value": 1.4,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b1n1",
+          "name": "Drain · Résistance",
+          "stat": "defense",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b1n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n2",
+          "name": "Drain · Robustesse",
+          "stat": "hp",
+          "value": 6,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b1n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b1n3",
+          "name": "Drain · Instinct",
+          "stat": "dodge",
+          "value": 0.6,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b1n2",
+          "requiredRank": 2
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Légion",
+      "nodes": [
+        {
+          "id": "b2n0",
+          "name": "Légion · Concentration",
+          "stat": "cooldown",
+          "value": 1.1,
+          "maxRank": 5,
+          "minLevel": 2,
+          "requires": null,
+          "requiredRank": 0
+        },
+        {
+          "id": "b2n1",
+          "name": "Légion · Rythme",
+          "stat": "speed",
+          "value": 1.2,
+          "maxRank": 5,
+          "minLevel": 10,
+          "requires": "b2n0",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n2",
+          "name": "Légion · Technique",
+          "stat": "skillPower",
+          "value": 1.8,
+          "maxRank": 5,
+          "minLevel": 20,
+          "requires": "b2n1",
+          "requiredRank": 2
+        },
+        {
+          "id": "b2n3",
+          "name": "Légion · Signature",
+          "stat": "skillPower",
+          "value": 2.2,
+          "maxRank": 5,
+          "minLevel": 35,
+          "requires": "b2n2",
+          "requiredRank": 2
+        }
+      ]
+    }
+  ]
+}

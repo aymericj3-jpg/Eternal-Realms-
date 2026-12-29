@@ -30,7 +30,7 @@ describe('Personnages', () => {
     expect(JSON.stringify(s)).toBe(old);
     expect(
       JSON.parse(JSON.stringify(step(s, { x: 1, y: 0 }, 0.1).state)).version,
-    ).toBe(2);
+    ).toBe(3);
   });
   it('une compétence consomme une ressource et déclenche une recharge', () => {
     const s = initial('guerrier', 1, ['slime']);

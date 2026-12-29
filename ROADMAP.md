@@ -6,11 +6,11 @@ Une étape doit être testée et validée par l'utilisateur avant la suivante.
 
 Déplacement tactile/clavier, combat automatique, carte, vie, mort, sauvegarde et Pages.
 
-## Étape 2 — quinze personnages (à tester)
+## Étape 2 — quinze personnages (validée)
 
 Guerrier, Chevalier, Berserker, Paladin, Archer, Chasseur, Arbalétrier, Mage, Pyromancien, Cryomancien, Invocateur, Prêtre, Assassin, Moine, Nécromancien. Rôles, stats, ressources, 4 actives, passive, ultime, restrictions d'armes/armures, sélection, six ennemis et test de simulation solo.
 
-## Étape 3 — progression et équipement spécifique (prompt 3 bis)
+## Étape 3 — progression et équipement spécifique (version 0.3.0, à tester)
 
 Niveaux 1–60, XP, points de stats, arbre à trois branches par personnage. Cinq raretés, huit emplacements, affixes, sets, inventaire en grille, tri, comparaison, vente et améliorations/enchantement/fusion.
 

@@ -1,0 +1,17 @@
+{
+  "maxLevel": 60,
+  "baseXp": 60,
+  "xpLinear": 16,
+  "xpQuadratic": 1.45,
+  "killXp": 22,
+  "killXpPerLevel": 3,
+  "eliteXpMultiplier": 1.55,
+  "statPointsPerLevel": 2,
+  "talentPointsPerLevel": 1,
+  "goldPerKill": 12,
+  "goldPerLevel": 1,
+  "eliteGoldMultiplier": 1.6,
+  "monsterHealthPerLevel": 0.085,
+  "monsterAttackPerLevel": 0.075,
+  "monsterDefensePerLevel": 0.095
+}

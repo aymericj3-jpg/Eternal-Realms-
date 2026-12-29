@@ -1,0 +1,612 @@
+import { character, type Stats } from '../core/characters';
+import type { GameState } from '../core/GameStateProvider';
+import {
+  activeProfile,
+  equippedBy,
+  itemForSlot,
+  itemsEquipped,
+  type Item,
+  type Slot,
+  type AffixKey,
+} from '../core/progressionModel';
+import {
+  equipmentData,
+  affixName,
+  currentComparison,
+  eligibility,
+  itemBonuses,
+  itemScore,
+  rarity,
+  rarities,
+  salePrice,
+  setFor,
+  setCount,
+  legendaryFor,
+  slots,
+  upgradeCost,
+} from '../core/equipment';
+import {
+  branchesFor,
+  heroStats,
+  talentReason,
+  xpToNext,
+  type Action,
+} from '../core/progression';
+type Tab = 'inventory' | 'talents';
+const esc = (v: unknown) =>
+  String(v).replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        ch
+      ]!,
+  );
+const fmt = (n: number) => Math.round(n * 10) / 10;
+const title = (key: string) =>
+  key in equipmentData.affixes
+    ? affixName(key as AffixKey)
+    : key === 'dodge'
+      ? 'Esquive (%)'
+      : 'Puissance compétences (%)';
+const labels: Record<keyof Stats, string> = {
+  force: 'Force',
+  agilite: 'Agilité',
+  intelligence: 'Intelligence',
+  vitalite: 'Vitalité',
+  chance: 'Chance',
+};
+export function management(
+  root: HTMLElement,
+  get: () => GameState | null,
+  act: (action: Action) => { ok: boolean; message: string },
+  back: () => void,
+) {
+  let tab: Tab = 'inventory',
+    selected: string | null = null,
+    sort = 'score',
+    filter = 'all',
+    fusion = new Set<string>(),
+    message = '',
+    error = false;
+  const icon = (i: Item) => slots.find((s) => s.id === i.slot)?.icon ?? '◇';
+  const itemName = (i: Item) =>
+    esc(i.name) + (i.upgrade ? ' +' + i.upgrade : '');
+  const rerender = (action: Action) => {
+    const result = act(action);
+    message = result.message;
+    error = !result.ok;
+    if (result.ok && action.type === 'fusion') fusion.clear();
+    render();
+  };
+  function render() {
+    const s = get();
+    if (!s) return;
+    const c = character(s.hero.characterId),
+      p = activeProfile(s),
+      st = heroStats(s),
+      bag = s.progress.inventory;
+    fusion = new Set([...fusion].filter((id) => bag.some((i) => i.id === id)));
+    if (selected && !bag.some((i) => i.id === selected)) selected = null;
+    const item = bag.find((i) => i.id === selected);
+    root.innerHTML =
+      '<header class="management-header"><div><p class="eyebrow">ETERNAL REALMS · ' +
+      esc(c.name) +
+      '</p><h1>' +
+      (tab === 'inventory' ? 'Inventaire' : 'Progression') +
+      '</h1><p>Niveau ' +
+      p.level +
+      ' · ' +
+      s.progress.gold +
+      ' or · ' +
+      s.progress.materials +
+      ' matériaux</p></div><button data-click="back">Retour au jeu</button></header>' +
+      '<nav class="manage-tabs"><button data-click="inventory" class="' +
+      (tab === 'inventory' ? 'active' : '') +
+      '">Inventaire (' +
+      bag.length +
+      '/' +
+      equipmentData.loot.capacity +
+      ')</button><button data-click="talents" class="' +
+      (tab === 'talents' ? 'active' : '') +
+      '">Stats et talents (' +
+      (p.statPoints + p.talentPoints) +
+      ')</button></nav><div class="manage-message ' +
+      (error ? 'error' : '') +
+      '" role="status">' +
+      esc(message) +
+      '</div>';
+    if (tab === 'inventory') {
+      const set = setFor(c.id),
+        count = setCount(itemsEquipped(s), c.id);
+      const visible = bag.filter(
+        (i) =>
+          filter === 'all' ||
+          (filter === 'usable'
+            ? !eligibility(s, i)
+            : filter === 'other'
+              ? !!eligibility(s, i)
+              : !!equippedBy(s, i.id)),
+      );
+      visible.sort((a, b) =>
+        sort === 'rarity'
+          ? rarities.findIndex((r) => r.id === b.rarity) -
+              rarities.findIndex((r) => r.id === a.rarity) || b.level - a.level
+          : sort === 'level'
+            ? b.level - a.level
+            : sort === 'slot'
+              ? a.slot.localeCompare(b.slot)
+              : sort === 'new'
+                ? Number(b.id.slice(1)) - Number(a.id.slice(1))
+                : itemScore(b, c.id) - itemScore(a, c.id),
+      );
+      root.innerHTML +=
+        '<div class="inventory-layout"><section class="equipment-panel"><h2>Équipement</h2><p class="power-line">Attaque ' +
+        fmt(st.attack) +
+        ' · Défense ' +
+        fmt(st.defense) +
+        ' · PV ' +
+        st.hp +
+        '</p><div class="equip-slots">' +
+        slots
+          .map((slot) => {
+            const i = itemForSlot(s, slot.id);
+            return (
+              '<button class="equip-slot" ' +
+              (i
+                ? 'data-item="' +
+                  esc(i.id) +
+                  '" style="--rarity:' +
+                  rarity(i.rarity).color +
+                  '"'
+                : 'disabled') +
+              '><span class="slot-icon">' +
+              slot.icon +
+              '</span><span><small>' +
+              slot.name +
+              '</small><b>' +
+              (i ? itemName(i) : 'Vide') +
+              '</b></span></button>'
+            );
+          })
+          .join('') +
+        '</div><button class="primary" data-click="best">Meilleur équipement</button><div class="set-card"><b>' +
+        esc(set.name) +
+        '</b><p>' +
+        count +
+        '/3 pièces · ' +
+        (count >= 2 ? '✓' : '○') +
+        ' 2 : +' +
+        set.twoBonus.value +
+        ' ' +
+        title(set.twoBonus.stat) +
+        '</p><p>' +
+        (count >= 3 ? '✓' : '○') +
+        ' 3 : ' +
+        esc(c.skills[0].name) +
+        ' +24 % puissance, −12 % recharge</p></div><div class="set-card"><b>' +
+        esc(legendaryFor(c.id).name) +
+        '</b><p>Arme légendaire · ' +
+        esc(c.skills[0].name) +
+        ' +35 % puissance, −15 % recharge</p></div></section>' +
+        '<section class="bag-panel"><div class="bag-title"><h2>Réserve commune</h2><button data-click="sellCommon">Vendre communs</button></div><div class="bag-filters"><label>Filtre<select id="bag-filter">' +
+        [
+          ['all', 'Tous'],
+          ['usable', 'Utilisables'],
+          ['other', 'Non équipables'],
+          ['equipped', 'Équipés'],
+        ]
+          .map(
+            ([value, label]) =>
+              '<option value="' +
+              value +
+              '" ' +
+              (value === filter ? 'selected' : '') +
+              '>' +
+              label +
+              '</option>',
+          )
+          .join('') +
+        '</select></label><label>Tri<select id="bag-sort">' +
+        [
+          ['score', 'Meilleur score'],
+          ['rarity', 'Rareté'],
+          ['level', 'Niveau'],
+          ['slot', 'Emplacement'],
+          ['new', 'Récent'],
+        ]
+          .map(
+            ([value, label]) =>
+              '<option value="' +
+              value +
+              '" ' +
+              (value === sort ? 'selected' : '') +
+              '>' +
+              label +
+              '</option>',
+          )
+          .join('') +
+        '</select></label></div>' +
+        '<div class="bag-grid">' +
+        visible
+          .map((i) => {
+            const reason = eligibility(s, i),
+              equipped = equippedBy(s, i.id);
+            return (
+              '<button data-item="' +
+              esc(i.id) +
+              '" class="bag-item ' +
+              (selected === i.id ? 'active ' : '') +
+              (reason ? 'forbidden ' : '') +
+              ' ' +
+              (fusion.has(i.id) ? 'fusion-selected' : '') +
+              '" style="--rarity:' +
+              rarity(i.rarity).color +
+              '" title="' +
+              esc(reason ?? i.name) +
+              '"><span class="item-symbol">' +
+              icon(i) +
+              '</span><small>Niv. ' +
+              i.level +
+              (equipped ? ' · É' : i.locked ? ' · V' : '') +
+              '</small><b>' +
+              itemName(i) +
+              '</b>' +
+              (reason ? '<em>Interdit</em>' : '') +
+              '</button>'
+            );
+          })
+          .join('') +
+        (visible.length
+          ? ''
+          : '<p class="empty-state">Aucun objet dans cette vue. Combats des monstres pour obtenir du butin.</p>') +
+        '</div><div class="fusion-panel"><b>Fusion ' +
+        fusion.size +
+        '/3</b><span>3 objets identiques en rareté · ' +
+        equipmentData.loot.fusionGold +
+        ' or + ' +
+        equipmentData.loot.fusionMaterial +
+        ' matériaux</span><div>' +
+        [...fusion]
+          .map(
+            (id) =>
+              '<button data-unfusion="' +
+              esc(id) +
+              '">' +
+              itemName(bag.find((i) => i.id === id)!) +
+              ' ×</button>',
+          )
+          .join('') +
+        '</div><button data-click="fusion" ' +
+        (fusion.size !== 3 ? 'disabled' : '') +
+        '>Fusionner</button></div></section>' +
+        '<aside class="item-panel">' +
+        (item
+          ? itemDetail(s, item)
+          : '<h2>Objet sélectionné</h2><p>Sélectionne un objet de la réserve ou un équipement pour le comparer et agir.</p>') +
+        '</aside></div>';
+    } else {
+      root.innerHTML +=
+        '<div class="progress-layout"><section class="stat-panel"><h2>Statistiques</h2><p>Niveau ' +
+        p.level +
+        ' · ' +
+        (xpToNext(p.level)
+          ? p.xp + ' / ' + xpToNext(p.level) + ' XP'
+          : 'niveau maximal') +
+        '</p><progress value="' +
+        p.xp +
+        '" max="' +
+        Math.max(1, xpToNext(p.level)) +
+        '"></progress><p>Points disponibles : <b>' +
+        p.statPoints +
+        '</b></p><div class="stat-list">' +
+        Object.keys(labels)
+          .map(
+            (k) =>
+              '<div><span>' +
+              labels[k as keyof Stats] +
+              '</span><b>' +
+              st.stats[k as keyof Stats] +
+              '</b><button data-stat="' +
+              k +
+              '" ' +
+              (p.statPoints < 1 ? 'disabled' : '') +
+              ' aria-label="Augmenter ' +
+              labels[k as keyof Stats] +
+              '">+</button></div>',
+          )
+          .join('') +
+        '</div><div class="derived-list">PV ' +
+        st.hp +
+        ' · Attaque ' +
+        fmt(st.attack) +
+        '<br>Défense ' +
+        fmt(st.defense) +
+        ' · Critique ' +
+        fmt(st.crit * 100) +
+        ' %<br>Esquive ' +
+        fmt(st.dodge * 100) +
+        ' % · Réduction recharge ' +
+        fmt(st.cooldown * 100) +
+        ' %</div></section><section class="talent-panel"><h2>Arbre de talents</h2><p>Points de talent disponibles : <b>' +
+        p.talentPoints +
+        '</b></p><div class="talent-tree">' +
+        branchesFor(c.id)
+          .map(
+            (branch) =>
+              '<div class="talent-branch"><h3>' +
+              esc(branch.name) +
+              '</h3>' +
+              branch.nodes
+                .map((node) => {
+                  const rank = p.talents[node.id] ?? 0,
+                    reason = talentReason(s, node);
+                  return (
+                    '<div class="talent-node ' +
+                    (rank ? 'learned' : '') +
+                    '"><b>' +
+                    esc(node.name.split(' · ')[1]) +
+                    '</b><span>' +
+                    title(node.stat) +
+                    ' +' +
+                    node.value +
+                    ' / rang</span><small>Rang ' +
+                    rank +
+                    '/' +
+                    node.maxRank +
+                    ' · Niv. ' +
+                    node.minLevel +
+                    '</small><button data-talent="' +
+                    node.id +
+                    '" ' +
+                    (reason ? 'disabled' : '') +
+                    '>' +
+                    esc(reason ?? 'Apprendre (+1)') +
+                    '</button></div>'
+                  );
+                })
+                .join('') +
+              '</div>',
+          )
+          .join('') +
+        '</div></section></div>';
+    }
+  }
+  function itemDetail(s: GameState, item: Item) {
+    const c = character(s.hero.characterId),
+      reason = eligibility(s, item),
+      holder = equippedBy(s, item.id),
+      comparison = currentComparison(s, item),
+      cost = upgradeCost(item);
+    const comparisonItem = comparison.equipped;
+    const sums = (i: Item | undefined) => {
+      const total: Partial<Record<AffixKey, number>> = {};
+      if (i)
+        for (const a of itemBonuses(i))
+          total[a.key] = (total[a.key] ?? 0) + a.value;
+      return total;
+    };
+    const next = sums(item),
+      old = sums(comparisonItem);
+    return (
+      '<div class="item-heading" style="--rarity:' +
+      rarity(item.rarity).color +
+      '"><span class="item-symbol">' +
+      icon(item) +
+      '</span><h2>' +
+      itemName(item) +
+      '</h2><p>' +
+      rarity(item.rarity).name +
+      ' · Niv. ' +
+      item.level +
+      ' · ' +
+      esc(item.type) +
+      '</p></div>' +
+      (reason
+        ? '<p class="restriction">' + esc(reason) + '</p>'
+        : '<p class="valid-gear">✓ Compatible</p>') +
+      (holder ? '<p>Équipé par ' + esc(character(holder).name) + '</p>' : '') +
+      '<h3>Prérequis</h3><p>Niveau ' +
+      item.level +
+      ' · ' +
+      Object.entries(item.requirements)
+        .map(([k, v]) => title(k) + ' ' + v)
+        .join(' · ') +
+      '</p>' +
+      '<h3>Comparaison automatique</h3><small>' +
+      (comparisonItem
+        ? 'Équipé : ' + itemName(comparisonItem)
+        : 'Emplacement vide') +
+      '</small><p class="' +
+      (comparison.delta >= 0 ? 'valid-gear' : 'restriction') +
+      '">Score de rôle : ' +
+      (comparison.delta > 0 ? '+' : '') +
+      comparison.delta +
+      '</p><div class="compare-list">' +
+      [...new Set([...Object.keys(next), ...Object.keys(old)])]
+        .map((k) => {
+          const key = k as AffixKey,
+            d = fmt((next[key] ?? 0) - (old[key] ?? 0));
+          return (
+            '<div><span>' +
+            title(k) +
+            '</span><b>' +
+            fmt(next[key] ?? 0) +
+            '</b><small class="' +
+            (d > 0 ? 'valid-gear' : d < 0 ? 'restriction' : '') +
+            '">' +
+            (d > 0 ? '+' : '') +
+            d +
+            '</small></div>'
+          );
+        })
+        .join('') +
+      '</div>' +
+      (item.setId
+        ? '<p>Set : ' + esc(setFor(item.classId!).name) + '</p>'
+        : '') +
+      (item.legendary
+        ? '<p>Bonus légendaire : ' +
+          esc(character(item.classId!).skills[0].name) +
+          ' +35 % puissance, −15 % recharge</p>'
+        : '') +
+      '<div class="item-actions"><button data-click="' +
+      (holder === c.id ? 'unequip' : 'equip') +
+      '" ' +
+      (holder === c.id ? '' : reason ? 'disabled' : '') +
+      '>' +
+      (holder === c.id ? 'Déséquiper' : 'Équiper') +
+      '</button><button data-click="lock">' +
+      (item.locked ? 'Déverrouiller' : 'Verrouiller') +
+      '</button><button data-click="sell" ' +
+      (holder || item.locked ? 'disabled' : '') +
+      '>Vendre ' +
+      salePrice(item) +
+      ' or</button><button data-click="upgrade" ' +
+      (item.upgrade >= equipmentData.loot.upgradeMax ? 'disabled' : '') +
+      '>Améliorer +' +
+      (item.upgrade + 1) +
+      ' · ' +
+      cost.gold +
+      ' or, ' +
+      cost.materials +
+      ' mat.</button><button data-click="addFusion" ' +
+      (holder ||
+      item.locked ||
+      item.rarity === 'legendaire' ||
+      fusion.size >= 3 ||
+      fusion.has(item.id)
+        ? 'disabled'
+        : '') +
+      '>Ajouter à la fusion</button></div>' +
+      '<h3>Enchanter un affixe</h3><p>' +
+      equipmentData.loot.enchantGold +
+      ' or · ' +
+      equipmentData.loot.enchantMaterial +
+      ' matériaux</p><div class="affix-actions">' +
+      item.affixes
+        .map(
+          (a, i) =>
+            '<button data-enchant="' +
+            i +
+            '">' +
+            title(a.key) +
+            ' +' +
+            a.value +
+            ' ↻</button>',
+        )
+        .join('') +
+      '</div>'
+    );
+  }
+  root.addEventListener('change', (e) => {
+    const t = e.target as HTMLSelectElement;
+    if (t.id === 'bag-sort') {
+      sort = t.value;
+      render();
+    }
+    if (t.id === 'bag-filter') {
+      filter = t.value;
+      render();
+    }
+  });
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (!b || b.disabled) return;
+    const s = get();
+    if (!s) return;
+    if (b.dataset.item) {
+      selected = b.dataset.item;
+      message = '';
+      render();
+      if (window.innerWidth < 900)
+        root.querySelector('.item-panel')?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (b.dataset.unfusion) {
+      fusion.delete(b.dataset.unfusion);
+      render();
+      return;
+    }
+    if (b.dataset.stat) {
+      rerender({ type: 'stat', key: b.dataset.stat as keyof Stats });
+      return;
+    }
+    if (b.dataset.talent) {
+      rerender({ type: 'talent', id: b.dataset.talent });
+      return;
+    }
+    if (b.dataset.enchant !== undefined && selected) {
+      rerender({
+        type: 'enchant',
+        id: selected,
+        index: Number(b.dataset.enchant),
+      });
+      return;
+    }
+    const click = b.dataset.click;
+    if (!click) return;
+    if (click === 'back') {
+      back();
+      return;
+    }
+    if (click === 'inventory' || click === 'talents') {
+      tab = click;
+      message = '';
+      render();
+      return;
+    }
+    if (click === 'best' || click === 'sellCommon') {
+      if (
+        click === 'sellCommon' &&
+        !window.confirm(
+          'Vendre tous les objets communs libres non verrouillés ?',
+        )
+      )
+        return;
+      rerender({ type: click });
+      return;
+    }
+    if (click === 'fusion') {
+      rerender({ type: 'fusion', ids: [...fusion] });
+      return;
+    }
+    if (!selected) return;
+    const item = s.progress.inventory.find((i) => i.id === selected);
+    if (!item) return;
+    if (click === 'addFusion') {
+      const first = s.progress.inventory.find((i) => i.id === [...fusion][0]);
+      if (first && first.rarity !== item.rarity) {
+        message = 'La rareté doit être identique.';
+        error = true;
+      } else {
+        fusion.add(item.id);
+        message = 'Objet ajouté à la fusion.';
+        error = false;
+      }
+      render();
+      return;
+    }
+    if (click === 'unequip') {
+      rerender({ type: 'unequip', slot: item.slot as Slot });
+      return;
+    }
+    if (
+      click === 'sell' ||
+      click === 'lock' ||
+      click === 'equip' ||
+      click === 'upgrade'
+    ) {
+      rerender({ type: click, id: item.id });
+      return;
+    }
+  });
+  return {
+    open(next: Tab) {
+      tab = next;
+      selected = null;
+      message = '';
+      error = false;
+      render();
+    },
+  };
+}

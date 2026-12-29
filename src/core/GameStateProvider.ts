@@ -1,3 +1,4 @@
+import type { Progression } from './progressionModel';
 // Les structures ne contiennent que des valeurs sérialisables; aucun objet Phaser.
 export type StatusKind = 'poison' | 'burn' | 'freeze' | 'stun';
 export interface Status {
@@ -41,6 +42,7 @@ export interface Hero extends Actor {
 export interface Monster extends Actor {
   id: number;
   type: string;
+  level: number;
   mode: 'errance' | 'poursuite' | 'attaque' | 'fuite' | 'mort';
   spawnX: number;
   spawnY: number;
@@ -50,7 +52,8 @@ export interface Monster extends Actor {
   fled: boolean;
 }
 export interface GameState {
-  version: 2;
+  version: 3;
+  progress: Progression;
   hero: Hero;
   monsters: Monster[];
   kills: number;
