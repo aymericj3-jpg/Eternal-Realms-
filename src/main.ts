@@ -1,7 +1,7 @@
 import { landscape } from './ui/landscape';
 import { danger } from './ui/danger';
 import { density } from './ui/framing';
-import { skillIcon } from './ui/skillIcon';
+import { skillIcon, skillColor } from './ui/skillIcon';
 import { icons, radar, bonuses } from './ui/hud';
 import { digitSkill } from './ui/shortcuts';
 import { Effects } from './ui/effects';
@@ -21,6 +21,7 @@ import Phaser from 'phaser';
 import './style.css';
 import './hud.css';
 import './ui/clarity.css';
+import './ui/realms.css';
 import {
   characters,
   character,
@@ -104,10 +105,10 @@ function openCamp(summary?: Summary) {
 el('camp-open').onclick = () => openCamp();
 const keys = new Set<string>();
 let lastFeedback = 0;
-function detailSkill(s: Skill) {
+function detailSkill(s: Skill, index: number) {
   return (
     '<div>' +
-    skillIcon(s.effect) +
+    skillIcon(s.effect, index) +
     '<strong>' +
     s.name +
     '</strong><small>' +
@@ -181,7 +182,7 @@ function choose(c: Character) {
     c.resource +
     '</p><div class="skill-preview">' +
     c.skills.map(detailSkill).join('') +
-    detailSkill(c.ultimate) +
+    detailSkill(c.ultimate, 4) +
     '<div><strong>' +
     c.passive.name +
     '</strong><small>Passive · ' +
@@ -340,11 +341,12 @@ function start(c: Character) {
     const b = document.createElement('button');
     b.className = 'skill-button' + (i === 4 ? ' ultimate' : '');
     b.id = 'skill-' + i;
+    b.style.setProperty('--rune', skillColor(s.effect));
 
     b.setAttribute('aria-label', tr(s.name));
     b.title = tr(s.name + ' · ' + effectNames[s.effect]);
     b.innerHTML =
-      '<b>' + skillIcon(s.effect) + tr(s.name) + '</b><span></span>';
+      '<b>' + skillIcon(s.effect, i) + tr(s.name) + '</b><span></span>';
     // pointerdown répond même si un autre doigt tient le joystick.
     b.onpointerdown = (e) => {
       if (running && !b.disabled && e.button === 0) pending = i;
@@ -633,6 +635,9 @@ function updateHud(s: GameState) {
             ' s · ' +
             commands[r.command]
           : cfg.zones[t.zone].name +
+            (cfg.zones[t.zone].threshold && !boss
+              ? ' · ' + t.hunt + '/' + cfg.zones[t.zone].threshold
+              : '') +
             (t.event
               ? ' · ' + t.event + ' ' + Math.ceil(t.delay) + ' s'
               : '')) +
@@ -697,6 +702,7 @@ function updateHud(s: GameState) {
       (i === 4 ? h.rage < 100 : h.resource < skill.cost);
     if (b.disabled !== disabled) b.disabled = disabled;
     b.classList.toggle('cooling', cd > 0);
+    b.classList.toggle('charged', i === 4 && !disabled);
     if (cd > 0)
       b.style.setProperty(
         '--ready',
@@ -726,6 +732,10 @@ class Arena extends Phaser.Scene {
   slowUntil = 0;
   art!: Atlas;
   preload() {
+    this.load.spritesheet('guardians', 'guardians.png?v=096', {
+      frameWidth: 64,
+      frameHeight: 64,
+    });
     this.load.spritesheet('actors', 'atlas.png?v=095', {
       frameWidth: 64,
       frameHeight: 64,
@@ -953,7 +963,7 @@ class Arena extends Phaser.Scene {
     }
     const zone = r ? 4 : t.zone;
     const room = r?.rooms[r.index] ?? 0;
-    const surface = r ? 6 + room : zone;
+    const surface = r ? cfg.zones.length + room : zone;
     if (surface !== this.surface) {
       this.surface = surface;
       this.ambience.enter(surface);

@@ -77,6 +77,82 @@ export function landscape(
     }
     return;
   }
+  if (zone >= 6) {
+    // L’arène centrale reste dégagée. Les reliefs sont peints une seule fois.
+    for (let i = 0; i < 130; i++) {
+      const x = rand(640),
+        y = rand(360);
+      if (zone === 6) {
+        f.fillStyle(tile, 0.84).fillEllipse(x, y, rand(76) + 23, rand(17) + 4);
+        f.fillStyle(accent, 0.48)
+          .fillRect(x, y, 9 + rand(14), 1)
+          .fillRect(x - 4, y + 2, 4, 1);
+      } else if (zone === 7) {
+        const u = (i % 13) * 50,
+          v = Math.floor(i / 13) * 36;
+        f.fillStyle(tile, 0.35 + rand(5) * 0.11).fillRect(u, v, 48, 34);
+        f.fillStyle(accent, 0.35)
+          .fillRect(u + 4, v + 3, 2, 2)
+          .fillRect(u + 42, v + 3, 2, 2);
+      } else {
+        f.fillStyle(tile, 0.48).fillEllipse(x, y, rand(80) + 10, 24);
+        f.fillStyle(accent, 0.8)
+          .fillRect(x, y, 1, 3)
+          .fillRect(x - 1, y + 1, 3, 1);
+      }
+    }
+    for (let i = 0; i < 18; i++) {
+      const x = 24 + (i % 9) * 74,
+        y = i < 9 ? 44 + rand(31) : 290 + rand(36);
+      f.fillStyle(0x110e25, 0.6).fillEllipse(x, y, 44, 12);
+      if (zone === 6) {
+        f.fillStyle(0x387a88).fillEllipse(x, y - 4, 38, 12);
+        for (let k = -1; k <= 1; k++) {
+          const h = 12 + rand(21),
+            u = x + k * 9;
+          f.fillStyle(k === 0 ? 0xff9187 : 0xffc19b)
+            .fillRect(u, y - h, 4, h)
+            .fillRect(u - 5, y - h + 5, 6, 3)
+            .fillRect(u - 5, y - h, 3, 6);
+        }
+        f.fillStyle(0xfff0c4).fillCircle(x - 7, y, 3);
+      } else if (zone === 7) {
+        f.fillStyle(0x250f20).fillRect(x - 15, y - 35, 30, 35);
+        f.fillStyle(0x99504b)
+          .fillRect(x - 18, y - 37, 36, 6)
+          .fillRect(x - 18, y - 5, 36, 6);
+        for (let k = -1; k <= 1; k++)
+          f.fillStyle(accent)
+            .fillRect(x + k * 7 - 2, y - 25, 4, 15)
+            .fillStyle(0xffe890)
+            .fillRect(x + k * 7 - 2, y - 16, 4, 6);
+      } else {
+        f.fillStyle(0x18152b).fillTriangle(
+          x - 23,
+          y - 13,
+          x + 23,
+          y - 13,
+          x + 4,
+          y + 18,
+        );
+        f.fillStyle(0x865da9).fillEllipse(x, y - 13, 46, 12);
+        f.fillStyle(accent)
+          .fillTriangle(x - 9, y - 20, x, y - 46, x + 9, y - 20)
+          .fillTriangle(x - 9, y - 20, x, y - 10, x + 9, y - 20);
+        f.fillStyle(0x8857d4).fillTriangle(x, y - 42, x + 8, y - 20, x, y - 12);
+      }
+    }
+    f.lineStyle(2, accent, 0.29)
+      .strokeCircle(320, 180, 110)
+      .strokeCircle(320, 180, 103);
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4,
+        x = 320 + 106 * Math.cos(a),
+        y = 180 + 106 * Math.sin(a);
+      f.fillStyle(accent, 0.65).fillCircle(x, y, 4);
+    }
+    return;
+  }
   const path = ink(scenery.paths[zone]);
   for (let i = 0; i < 150; i++) {
     const x = rand(640),

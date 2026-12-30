@@ -1,4 +1,10 @@
-# Eternal Realms — 0.9.5
+# Eternal Realms — 0.9.6
+
+## Acte II · Les noms engloutis
+
+Les chapitres 11 à 16 commencent après avoir réclamé le chapitre 10. Après le chapitre 16, parle aux cinq habitants de Port-Aube pour découvrir leur épilogue. Les trois régions sont aussi accessibles librement depuis Monde. Remporte 6 victoires aux Récifs de nacre (niveau 50), 8 à la Forge engloutie (55) ou 10 au Ciel brisé (60) sans quitter la région. La jauge de chasse repart à zéro au changement de zone. Si ton héros meurt, le gardien récupère toute sa vie.
+
+La carte indique la prochaine pièce épique de chaque gardien. Le cycle de trois pièces est sauvegardé. Garde une place libre dans ton inventaire pour éviter la vente automatique. Les points sous les icônes indiquent le numéro de compétence et la couronne désigne l’ultime.
 
 Dans Inventaire, le mannequin et le héros en jeu portent les mêmes pièces. Les garnitures indiquent la rareté. Les mouvements supplémentaires des attaques se désactivent avec les effets visuels.
 

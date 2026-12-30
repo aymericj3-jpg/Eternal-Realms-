@@ -44,7 +44,13 @@ export function radar(s: GameState, canvas: HTMLCanvasElement) {
   };
   for (const m of s.monsters)
     if (m.hp > 0) {
-      if (active && (q.goal === m.type || q.goal === 'kill' || q.zone === -2))
+      if (
+        active &&
+        (q.goal === m.type ||
+          q.goal === 'guardian' + m.boss ||
+          q.goal === 'kill' ||
+          q.zone === -2)
+      )
         point(m.x, m.y, '#ffda67', 8);
       point(
         m.x,

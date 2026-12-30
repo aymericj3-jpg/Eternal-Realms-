@@ -1,0 +1,112 @@
+/* Contrastes et repères communs aux cartes, au journal et aux commandes. */
+#expedition .realm-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+  gap: 10px;
+}
+#expedition .realm-list article,
+#journal .missions .story-card {
+  --realm: #ffd88c;
+  border: 1px solid #495575;
+  border-top: 2px solid var(--realm);
+  border-radius: 9px;
+  padding: 12px;
+  background:
+    radial-gradient(
+      ellipse at 12% 0%,
+      color-mix(in srgb, var(--realm) 14%, transparent),
+      transparent 70%
+    ),
+    #101727;
+  color: #f6f1e5;
+}
+#expedition .realm-list article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+#expedition .realm-list i {
+  display: block;
+  width: 70px;
+  height: 70px;
+  background: url('/guardians.png?v=096') no-repeat;
+  background-size: 1600% 300%;
+  image-rendering: pixelated;
+}
+#expedition .realm-list strong,
+#journal .story-card strong {
+  color: var(--realm);
+  font-size: 14px;
+}
+#expedition .realm-list p {
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 0;
+}
+#expedition .realm-list small {
+  font-size: 12px;
+  color: #edceff;
+  margin-bottom: 6px;
+}
+#expedition .realm-list button {
+  width: 100%;
+  margin: auto 0 0;
+  border-color: var(--realm);
+  font-size: 13px;
+  color: #fff;
+}
+#expedition button,
+#journal button {
+  min-height: 44px;
+  min-width: 44px;
+}
+#play #skillbar .skill-button:not(.cooling) {
+  border-color: var(--rune);
+  background: radial-gradient(
+    ellipse at 50% 24%,
+    color-mix(in srgb, var(--rune) 25%, #071427),
+    #0b1021 77%
+  );
+}
+#play #skillbar .skill-button b svg {
+  width: 29px;
+  height: 29px;
+}
+#play #skillbar .skill-button span {
+  font-size: 12px;
+}
+#play #skillbar .skill-button.cooling span {
+  font-size: 15px;
+  color: #fff;
+}
+#play #skillbar .skill-button:disabled:not(.cooling) {
+  border-color: #707c8b;
+  color: #ccc;
+}
+#play #skillbar .skill-button:disabled:not(.cooling) b {
+  opacity: 0.64;
+}
+#play #skillbar .skill-button.charged {
+  border-color: #ffdf8a;
+  box-shadow:
+    inset 0 0 0 2px #583013,
+    0 0 0 2px #fff0bc,
+    0 0 10px #ffa927;
+}
+#play #skillbar .charged span {
+  color: #ffe6a4;
+}
+#selection .skill-preview svg {
+  width: 30px;
+  height: 30px;
+}
+#play #actions button {
+  background: linear-gradient(165deg, #314161, #0f192a 75%);
+  border-color: #9c896a;
+}
+#play #actions button:active,
+#expedition .realm-list button:active {
+  background: #484060;
+}

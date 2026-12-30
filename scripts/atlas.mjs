@@ -1,3 +1,4 @@
+import { guardian } from './guardians.mjs';
 import { weapon, gear } from './gear.mjs';
 // Dessin pixel par pixel, sans dépendance graphique. Chaque ligne contient 16 poses.
 import { enemy } from './enemies.mjs';
@@ -88,7 +89,7 @@ for (let i = 0; i < 50; i++) {
 }
 row = 24;
 for (frame = 0; frame < 9; frame++) weapon(frame, put);
-for (const [i, z] of zones.entries()) {
+for (const [i, z] of zones.slice(0, 6).entries()) {
   row = 25 + i;
   const [base, tile, accent] = z.colors;
   for (frame = 0; frame < 16; frame++) {
@@ -258,15 +259,25 @@ function chunk(name, payload) {
   const b = Buffer.concat([Buffer.from(name), payload]);
   return Buffer.concat([uint(payload.length), b, uint(crc32(b))]);
 }
-writeFileSync(
-  'public/atlas.png',
-  Buffer.concat([
-    Buffer.from('89504e470d0a1a0a', 'hex'),
-    chunk(
-      'IHDR',
-      Buffer.concat([uint(W), uint(H), Buffer.from([8, 6, 0, 0, 0])]),
-    ),
-    chunk('IDAT', deflateSync(buf)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]),
-);
+function exportPng(path, height) {
+  writeFileSync(
+    path,
+    Buffer.concat([
+      Buffer.from('89504e470d0a1a0a', 'hex'),
+      chunk(
+        'IHDR',
+        Buffer.concat([uint(W), uint(height), Buffer.from([8, 6, 0, 0, 0])]),
+      ),
+      chunk('IDAT', deflateSync(buf.subarray(0, (4 * W + 1) * height))),
+      chunk('IEND', Buffer.alloc(0)),
+    ]),
+  );
+}
+exportPng('public/atlas.png', H);
+buf.fill(0);
+for (row = 0; row < 3; row++)
+  for (frame = 0; frame < 16; frame++) {
+    shadow();
+    guardian(row, frame, put);
+  }
+exportPng('public/guardians.png', 192);

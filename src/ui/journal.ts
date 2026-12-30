@@ -14,6 +14,7 @@ import type { GameState } from '../core/GameStateProvider';
 import { cfg, travel } from '../core/adventure';
 import enemies from '../data/monsters.json';
 const names: Record<string, string> = {
+  ...Object.fromEntries(cfg.bosses.map((b, i) => ['guardian' + i, b.name])),
   kill: 'Ennemis vaincus',
   win: 'Donjons ou étages terminés',
   story: 'Pont des veilleurs terminé',
@@ -106,7 +107,7 @@ export function journal(
       const n = people[npc],
         box = element('article', root);
       element('h2', box, n.name + ' · ' + n.role);
-      element('p', box, n.greeting);
+      element('p', box, j.claimed.c16 ? n.epilogue : n.greeting);
       button(box, n.question, () => {
         answer = !answer;
         render();
@@ -143,6 +144,7 @@ export function journal(
       root,
       'Missions automatiques · XP pour le héros actif · Renouvellement à minuit UTC, le lundi pour les hebdomadaires.',
     );
+    const chapters = quests.filter((q) => q.type === 'Histoire').length;
     const grid = element('div', root);
     grid.className = 'missions';
     for (const q of quests) {
@@ -150,6 +152,11 @@ export function journal(
       const card = element('article', grid),
         focus = tracked(j) === q,
         done = complete(j, q);
+      if (q.type === 'Histoire') {
+        card.className = 'story-card';
+        if (q.zone >= 6)
+          element('strong', card, 'Acte II · Les noms engloutis');
+      }
       const place =
         q.zone >= 0
           ? cfg.zones[q.zone].name
@@ -160,7 +167,7 @@ export function journal(
         'small',
         card,
         q.type +
-          (q.type === 'Histoire' ? ' ' + q.id.slice(1) + '/10' : '') +
+          (q.type === 'Histoire' ? ' ' + q.id.slice(1) + '/' + chapters : '') +
           ' · ' +
           place,
       );

@@ -68,6 +68,7 @@ export class Atlas {
       for (const p of this.poses) p.id = '';
       this.zone = zone;
     }
+    if (zone >= 6) return;
     const tick = low ? 0 : Math.floor(time * 4);
     const base = (25 + zone) * 16;
     for (let i = 0; i < 12; i++) {
@@ -102,7 +103,10 @@ export class Atlas {
     const img = this.pool[this.used];
     if (!img) return;
     this.used++;
-    if (Number(img.frame.name) !== frame) img.setFrame(frame);
+    const sheet = frame >= 512 ? 'guardians' : 'actors';
+    if (frame >= 512) frame -= 512;
+    if (img.texture.key !== sheet) img.setTexture(sheet, frame);
+    else if (Number(img.frame.name) !== frame) img.setFrame(frame);
     img
       .setPosition(Math.round(x * 2) / 2, Math.round(y * 2) / 2)
       .setScale(scale / 2)
@@ -129,7 +133,8 @@ export class Atlas {
     const prev = p.roar;
     const f = p.sample(id, a, time, skill, phase);
     if (f < 0) return;
-    const row = boss >= 0 ? 21 + boss : (rows.get(id) ?? 15);
+    const row =
+      boss >= 3 ? 32 + boss - 3 : boss >= 0 ? 21 + boss : (rows.get(id) ?? 15);
     const size = compact
       ? 0.79
       : boss >= 0

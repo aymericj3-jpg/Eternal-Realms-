@@ -35,13 +35,29 @@ const runes: Record<string, [string, string]> = {
   ],
   trap: ['#edc47b', 'M3 5 8 11 12 5 16 11 21 5 19 17H5ZM7 21H17'],
 };
-export function skillIcon(effect: string) {
+export const skillColor = (effect: string) => (runes[effect] ?? runes.hit)[0];
+// Le symbole indique la famille et les coches distinguent deux sorts du même type.
+export function skillIcon(effect: string, index = 0) {
   const [color, path] = runes[effect] ?? runes.hit;
+  const marks =
+    index === 4
+      ? '<path fill="#ffe09b" d="M8 3 12 5 16 1 20 5 24 3 22 8H10Z"/>'
+      : Array.from(
+          { length: index + 1 },
+          (_, i) =>
+            '<circle cx="' +
+            (16 + (i - index / 2) * 4) +
+            '" cy="29" r="1.25" fill="currentColor"/>',
+        ).join('');
   return (
-    '<svg aria-hidden="true" viewBox="0 0 24 24" style="color:' +
+    '<svg aria-hidden="true" viewBox="0 0 32 32" style="color:' +
     color +
-    '" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    '"><path fill="currentColor" opacity=".19" d="M16 2 28 9V23L16 30 4 23V9Z"/><g transform="translate(4 4)" stroke-linejoin="round" stroke-linecap="round"><path fill="none" stroke="#060d20" stroke-width="4" d="' +
     path +
-    '"/></svg>'
+    '"/><path stroke="currentColor" stroke-width="2.1" fill="currentColor" fill-opacity=".26" d="' +
+    path +
+    '"/></g>' +
+    marks +
+    '</svg>'
   );
 }

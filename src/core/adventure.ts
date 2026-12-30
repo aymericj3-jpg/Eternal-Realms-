@@ -139,6 +139,8 @@ type Run = {
 export function newTravel() {
   return {
     zone: 0,
+    hunt: 0,
+    trophies: {} as Record<number, number>,
     auto: false,
     ai: 1,
     tickets: cfg.capacity,
@@ -225,7 +227,7 @@ function spawn(
     temporary,
     scale: r
       ? cfg.difficulties[r.difficulty].power * (1 + 0.12 * (r.floor - 1))
-      : 1,
+      : (cfg.zones[s.travel.zone].power ?? 1),
     blast: 2,
   };
   m.hp = stats(m).hp;
@@ -235,6 +237,7 @@ export function travel(s: GameState, zone: number) {
   const t = s.travel;
   Object.assign(t, {
     zone,
+    hunt: 0,
     run: null,
     warnings: [],
     delay: cfg.eventDelay,
@@ -478,6 +481,15 @@ export function tickAdventure(
     a.hp = Math.max(0, a.hp - hit + blocked);
   };
   if (!r && t.zone !== 5) {
+    const region = cfg.zones[t.zone];
+    if (
+      region.guardian !== undefined &&
+      t.hunt >= region.threshold! &&
+      !s.monsters.some((m) => m.boss !== undefined && m.hp > 0)
+    ) {
+      spawn(s, 'golem', 320, 67, region.guardian, true);
+      t.hunt = 0;
+    }
     t.delay -= dt;
     if (t.delay <= 0) {
       if (t.event === 'Boss mondial') {
@@ -488,7 +500,10 @@ export function tickAdventure(
         t.event = '';
         t.delay = cfg.eventDelay;
       } else {
+        // Les gardiens locaux remplacent le boss mondial aléatoire.
         t.event = cfg.events[Math.floor(random(s) * 4)];
+        if (region.guardian !== undefined && t.event === 'Boss mondial')
+          t.event = 'Coffre caché';
         t.delay = cfg.countdown;
         if (t.event === 'Élite') spawn(s, 'golem', 90, 175, undefined, true);
         if (t.event === 'Invasion')
@@ -552,7 +567,26 @@ export function tickAdventure(
             source: m.boss,
             power: 0.34,
           });
-        if (!raid) warn(h.x, h.y, phase.radius);
+        const pattern = cfg.bosses[m.boss].pattern;
+        const radius = Math.round(phase.radius * 0.68);
+        if (pattern === 'tide') {
+          for (let k = -2; k <= 2; k++)
+            warn(h.x + k * radius * 1.9, h.y, radius, 1.3 + Math.abs(k) * 0.22);
+        } else if (pattern === 'forge') {
+          warn(m.x, m.y, phase.radius + 18, 1.32);
+          warn(h.x, h.y, radius, 1.95);
+        } else if (pattern === 'eclipse') {
+          warn(h.x, h.y, radius, 1.18);
+          for (let k = 0; k < 4; k++) {
+            const angle = (k * Math.PI) / 2 + phase.interval;
+            warn(
+              h.x + Math.cos(angle) * 100,
+              h.y + Math.sin(angle) * 100,
+              radius * 0.72,
+              1.75,
+            );
+          }
+        } else if (!raid) warn(h.x, h.y, phase.radius);
         else {
           // Guetteur : salve en ligne. Varkel : onde au contact. Ancien : météores.
           const radius = Math.round(phase.radius * 0.72);

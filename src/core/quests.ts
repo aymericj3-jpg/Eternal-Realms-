@@ -34,6 +34,16 @@ export const complete = (j: Journal, q: Quest) =>
 export const tracked = (j: Journal) =>
   quests.find((q) => q.id === j.tracked && active(j, q)) ??
   quests.find((q) => active(j, q));
+// Ne pas perdre une victoire si la récompense du chapitre de chasse attend encore.
+function readyForGuardian(j: Journal, q: Quest) {
+  const previous = quests[quests.indexOf(q) - 1];
+  return (
+    !!previous &&
+    previous.zone === q.zone &&
+    active(j, previous) &&
+    complete(j, previous)
+  );
+}
 export function record(s: GameState, goal: string, kill = false) {
   const j = s.progress.journal,
     zone = s.travel.run ? -2 : s.travel.zone;
@@ -43,7 +53,8 @@ export function record(s: GameState, goal: string, kill = false) {
       (q.goal === goal ||
         (kill && q.goal === 'kill') ||
         (goal === 'story' && q.goal === 'win')) &&
-      active(j, q) &&
+      (active(j, q) ||
+        (goal.startsWith('guardian') && readyForGuardian(j, q))) &&
       !complete(j, q)
     )
       j.counts[q.id] = (j.counts[q.id] ?? 0) + 1;

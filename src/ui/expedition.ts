@@ -199,8 +199,10 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
     if (!raid) {
       line('Téléportation · ' + cfg.zones[t.zone].name, 'h2');
       const mission = tracked(s.progress.journal);
-      cfg.zones.forEach((z, i) =>
-        button(
+      const realms = document.createElement('div');
+      realms.className = 'realm-list';
+      cfg.zones.forEach((z, i) => {
+        const link = button(
           (mission?.zone === i && !complete(s.progress.journal, mission)
             ? '◆ '
             : '') +
@@ -216,8 +218,30 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
             close();
           },
           i === t.zone,
-        ),
-      );
+        );
+        if (z.guardian === undefined) return;
+        const id = z.guardian,
+          boss = cfg.bosses[id],
+          drops = boss.drops!;
+        const card = document.createElement('article');
+        card.style.setProperty('--realm', z.colors[2]);
+        const icon = document.createElement('i');
+        icon.style.backgroundPosition = '0 ' + (id - 3) * 50 + '%';
+        const title = document.createElement('strong');
+        title.textContent =
+          tr(boss.name) + ' · ' + z.threshold + ' ' + tr('victoires sur place');
+        const hint = document.createElement('p');
+        hint.textContent = tr(boss.hint!);
+        const prize = document.createElement('small');
+        prize.textContent =
+          tr('Butin en rotation') +
+          ' · ' +
+          tr(drops[(t.trophies[id] ?? 0) % drops.length].name);
+        card.append(icon, title, hint, prize, link);
+        realms.append(card);
+      });
+      line('Acte II · Les noms engloutis', 'h2');
+      root.append(realms);
       line('Recherche de donjon', 'h2');
     } else line(en ? 'Choose your raid' : 'Choisis ton raid', 'h2');
     line(

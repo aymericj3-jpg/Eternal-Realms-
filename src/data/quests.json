@@ -5,35 +5,40 @@
       "role": "Marchande",
       "greeting": "Les caravanes reviennent enfin. Tu cherches des provisions ?",
       "question": "D’où viennent ces gemmes ?",
-      "answer": "Le conseil paie en gemmes les missions du journal. Je les échange contre des armes rares."
+      "answer": "Le conseil paie en gemmes les missions du journal. Je les échange contre des armes rares.",
+      "epilogue": "Au petit matin, j’ai trouvé deux bols à laver. Le sien était vide. Peut-être que le vent avait faim, lui aussi."
     },
     {
       "name": "Bram",
       "role": "Forgeron",
       "greeting": "Apporte-moi les fragments de tes combats. Je forgerai une pièce pour ton héros.",
       "question": "Comment améliorer mon arme ?",
-      "answer": "Ouvre Équipement, choisis l’arme puis Améliorer. Tu peux aussi fusionner trois pièces de même rareté."
+      "answer": "Ouvre Équipement, choisis l’arme puis Améliorer. Tu peux aussi fusionner trois pièces de même rareté.",
+      "epilogue": "J’ai décroché la cloche. Ce soir, je grave les noms sur le quai. Tu veux tenir la lampe ?"
     },
     {
       "name": "Nell",
       "role": "Alchimiste",
       "greeting": "Une fiole de sève peut te sauver pendant une attaque de boss.",
       "question": "Quand boire une potion ?",
-      "answer": "En combat, touche Potion pour récupérer 40 % de tes PV maximum. Attends huit secondes avant la suivante."
+      "answer": "En combat, touche Potion pour récupérer 40 % de tes PV maximum. Attends huit secondes avant la suivante.",
+      "epilogue": "La larme de sel a fondu. Au fond du flacon, il reste un grain de sable noir qui remonte à la surface."
     },
     {
       "name": "Oren",
       "role": "Guérisseur",
       "greeting": "Le port accueille tous les blessés. Je soigne gratuitement les voyageurs.",
       "question": "Comment protéger le groupe ?",
-      "answer": "Un Prêtre ou un Paladin inscrit en soutien peut soigner ses compagnons. Sors aussi des cercles rouges."
+      "answer": "Un Prêtre ou un Paladin inscrit en soutien peut soigner ses compagnons. Sors aussi des cercles rouges.",
+      "epilogue": "Les familles ont enfin pu enterrer leurs morts. Cette nuit, pour la première fois en trente ans, personne n’a frappé à ma porte."
     },
     {
       "name": "Sira",
       "role": "Maître de classe",
       "greeting": "Tes talents peuvent changer avec ta façon de combattre.",
       "question": "Que deviennent mes points ?",
-      "answer": "Je rends tous les points de talents du héros actif. Tes statistiques, équipements et niveaux restent acquis."
+      "answer": "Je rends tous les points de talents du héros actif. Tes statistiques, équipements et niveaux restent acquis.",
+      "epilogue": "Il manque encore une étoile. Regarde bien. Le vide qu’elle a laissé se déplace vers le nord."
     }
   ],
   "offers": [
@@ -224,6 +229,84 @@
       "gold": 600,
       "xp": 3500,
       "gems": 10
+    },
+    {
+      "id": "c11",
+      "type": "Histoire",
+      "npc": 0,
+      "title": "La treizième sonnerie",
+      "story": "La cloche a sonné treize fois. Au dernier coup, mon frère a disparu de tous les portraits. À marée basse, les reflets des récifs portent son visage. Brise leur emprise.",
+      "zone": 6,
+      "goal": "kill",
+      "count": 6,
+      "gold": 650,
+      "xp": 4300,
+      "gems": 6
+    },
+    {
+      "id": "c12",
+      "type": "Histoire",
+      "npc": 2,
+      "title": "Le nom sous la vague",
+      "story": "J’ai recueilli une larme de sel. Elle répète un nom, Néris. Sa voix remonte après six victoires sur les récifs. Traverse sa vague de côté.",
+      "zone": 6,
+      "goal": "guardian3",
+      "count": 1,
+      "gold": 770,
+      "xp": 4850,
+      "gems": 7
+    },
+    {
+      "id": "c13",
+      "type": "Histoire",
+      "npc": 1,
+      "title": "Le métal se souvient",
+      "story": "Néris gardait le battant de la cloche. Voilà mon poinçon dessus. Il y a trente ans, j’ai fondu les plaques des marins disparus pour le fabriquer. Rouvre ma forge.",
+      "zone": 7,
+      "goal": "kill",
+      "count": 8,
+      "gold": 890,
+      "xp": 5400,
+      "gems": 8
+    },
+    {
+      "id": "c14",
+      "type": "Histoire",
+      "npc": 1,
+      "title": "La dette de Bram",
+      "story": "Brokan était mon apprenti. Il frappe encore le métal pour en extraire les noms. Après huit victoires dans la forge, écarte-toi de son marteau et brise ses chaînes.",
+      "zone": 7,
+      "goal": "guardian4",
+      "count": 1,
+      "gold": 1010,
+      "xp": 5950,
+      "gems": 9
+    },
+    {
+      "id": "c15",
+      "type": "Histoire",
+      "npc": 3,
+      "title": "Un ciel sans étoiles",
+      "story": "Chaque nom libéré rallume une étoile. Là-haut, Oryss les dévore pour effacer le souvenir du naufrage. Ouvre un passage à travers ses sentinelles.",
+      "zone": 8,
+      "goal": "kill",
+      "count": 10,
+      "gold": 1130,
+      "xp": 6500,
+      "gems": 10
+    },
+    {
+      "id": "c16",
+      "type": "Histoire",
+      "npc": 0,
+      "title": "Une place à table",
+      "story": "Après dix victoires dans le ciel, cherche Oryss entre les étoiles. Si tu le vaincs, les disparus ne reviendront pas. Mais je pourrai enfin dire le nom de mon frère. Élio. Ce soir, je mettrai son couvert.",
+      "zone": 8,
+      "goal": "guardian5",
+      "count": 1,
+      "gold": 1250,
+      "xp": 7050,
+      "gems": 11
     },
     {
       "id": "s1",

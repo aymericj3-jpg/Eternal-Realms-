@@ -230,6 +230,24 @@ function hurtMonster(
       r = t.run,
       slots = cfg.zones[t.zone].loot;
     if (!r && t.zone === 4 && m.boss === 2) t.finalBoss = true;
+    const region = cfg.zones[t.zone];
+    let relic;
+    if (!r && region.guardian !== undefined) {
+      if (m.boss === region.guardian) {
+        const drops = cfg.bosses[m.boss].drops!;
+        const victories = t.trophies[m.boss] ?? 0;
+        relic = drops[victories % drops.length];
+        t.trophies = { ...t.trophies, [m.boss]: victories + 1 };
+        record(s, 'guardian' + m.boss);
+        t.warnings = t.warnings.filter((w) => w.source !== m.boss);
+      } else if (
+        !s.monsters.some(
+          (other) => other.boss === region.guardian && other.hp > 0,
+        )
+      ) {
+        t.hunt = Math.min(region.threshold!, t.hunt + 1);
+      }
+    }
     const result = reward(
       s,
       monsterData(m.type).kind === 'elite',
@@ -240,6 +258,7 @@ function hurtMonster(
         : undefined,
       undefined,
       r ? cfg.difficulties[r.difficulty].bonus : 0,
+      relic,
     );
     for (const id of new Set(r?.party.map((a) => a.id))) {
       const b = (t.bonds[id] ??= { xp: 0, affinity: 0 });
@@ -247,6 +266,7 @@ function hurtMonster(
     }
     event(events, 'death', m, 'Vaincu');
     event(events, 'loot', m, '+' + result.xp + ' XP · +' + result.gold + ' or');
+    if (relic) event(events, 'loot', m, s.progress.lastLoot);
     events[events.length - 1].rarity = result.item?.rarity;
     if (result.levels)
       event(events, 'level', s.hero, 'Niveau ' + s.hero.level + ' !');
@@ -618,7 +638,18 @@ export function step(
     h.respawn -= dt;
     if (h.respawn <= 0) {
       s.hero = { ...initial(c.id).hero, level: h.level, hp: st.hp };
+      if (cfg.zones[t.zone].guardian !== undefined) t.warnings = [];
       for (const m of s.monsters) {
+        if (
+          m.hp > 0 &&
+          m.boss !== undefined &&
+          m.boss === cfg.zones[t.zone].guardian
+        ) {
+          m.hp = monsterStats(m).hp;
+          m.effects = [];
+          m.blast = 2;
+          m.cooldown = 0;
+        }
         m.x = m.spawnX;
         m.y = m.spawnY;
         m.mode = m.hp > 0 ? 'errance' : 'mort';

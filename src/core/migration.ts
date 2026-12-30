@@ -34,6 +34,8 @@ export function migrate(raw: unknown): GameState | null {
       return null;
     const copy = structuredClone(raw);
     copy.travel ??= newTravel();
+    copy.travel.hunt ??= 0;
+    copy.travel.trophies ??= {};
     copy.progress.journal ??= newJournal();
     copy.progress.camp ??= newCamp();
     return { ...copy, version: 4 };

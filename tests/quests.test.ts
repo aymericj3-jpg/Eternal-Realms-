@@ -31,12 +31,12 @@ it('victoire en jeu et isolation de l’état précédent', () => {
   expect(next.progress.journal.counts.c1).toBe(1);
   expect(s.progress.journal.counts).toEqual({});
 });
-it('dix chapitres dans l’ordre et récompenses uniques', () => {
-  const s = initial(),
-    j = s.progress.journal;
-  expect(quests.filter((q) => q.type === 'Histoire')).toHaveLength(10);
+it('seize chapitres dans l’ordre et récompenses uniques', () => {
+  const s = initial();
+  expect(quests.filter((q) => q.type === 'Histoire')).toHaveLength(16);
   for (const q of quests.filter((q) => q.type === 'Histoire')) {
-    expect(active(j, q)).toBe(true);
+    // Le coffre du chapitre 10 produit une nouvelle copie du journal.
+    expect(active(s.progress.journal, q)).toBe(true);
     expect(claim(s, q.id)).toBe(false);
     if (q.zone >= 0) {
       travel(s, q.zone);
@@ -50,7 +50,7 @@ it('dix chapitres dans l’ordre et récompenses uniques', () => {
     expect(claim(s, q.id)).toBe(false);
     expect(s.progress.gold).toBe(gold);
   }
-  expect(s.progress.journal.claimed.c10).toBe(true);
+  expect(s.progress.journal.claimed.c16).toBe(true);
   expect(s.progress.journal.counts.d2).toBe(1);
 });
 it('renouvellement UTC, lundi et protection contre un retour d’horloge', () => {

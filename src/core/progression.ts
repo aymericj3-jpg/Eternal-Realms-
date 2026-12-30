@@ -130,6 +130,7 @@ export function reward(
   slot?: Slot,
   quality?: Rarity,
   bonus = 0,
+  relic?: { name: string; slot: string; key: string; value: number },
 ) {
   const p = activeProfile(s);
   const pet = petFor(s);
@@ -152,10 +153,18 @@ export function reward(
     Math.min(60, p.level + bonus),
     'i' + s.progress.nextId++,
     () => random(s),
-    quality,
-    undefined,
-    slot,
+    relic ? 'epique' : quality,
+    relic ? true : undefined,
+    relic ? (relic.slot as Slot) : slot,
+    !relic,
   );
+  if (relic) {
+    item.name = relic.name;
+    item.base.push({
+      key: relic.key as import('./progressionModel').AffixKey,
+      value: relic.value,
+    });
+  }
   const full = s.progress.inventory.length >= equipmentData.loot.capacity;
   if (full) {
     s.progress.gold += salePrice(item);
