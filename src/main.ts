@@ -11,7 +11,7 @@ import { drink, refresh, tracked, complete, people } from './core/quests';
 import { interpolate } from './ui/motion';
 import { cfg, travel, commands } from './core/adventure';
 import { expedition } from './ui/expedition';
-import { viewButtons, follow, townPoint } from './ui/view';
+import { viewButtons, follow, townPoint, visibleAt } from './ui/view';
 import { bossBar } from './ui/bossbar';
 import Phaser from 'phaser';
 import './style.css';
@@ -702,17 +702,10 @@ class Arena extends Phaser.Scene {
     });
     this.floor = this.add.graphics().setVisible(false);
     this.g = this.add.graphics();
-    if (new URLSearchParams(location.search).get('fps') === '1') {
-      this.fpsLabel = this.add
-        .text(190, 335, '', {
-          fontFamily: 'monospace',
-          fontSize: '14px',
-          backgroundColor: '#101720',
-          padding: { x: 6, y: 2 },
-        })
-        .setOrigin(0.5)
-        .setDepth(10);
-    }
+    this.fpsLabel = document.createElement('span');
+    this.fpsLabel.id = 'performance-meter';
+    this.fpsLabel.hidden = true;
+    el('play').append(this.fpsLabel);
     for (let i = 0; i < 48; i++)
       this.float.push(
         this.add
@@ -735,6 +728,7 @@ class Arena extends Phaser.Scene {
   slow = 0;
   emit(e: Event) {
     sound(e.kind);
+    if ((e.kind === 'damage' || e.kind === 'poison' || e.kind === 'burn') && !visibleAt(e.x, e.y, 72)) return;
     this.ambience.emit(e, state!.time, this.low);
     if (!prefs.visual) return;
     if (e.kind === 'critical' && !this.low && prefs.impact) {
@@ -793,7 +787,7 @@ class Arena extends Phaser.Scene {
     }
   }
   bar(x: number, y: number, hp: number, max: number, hero = false) {
-    if (this.low) {
+    if (this.low || !hero) {
       this.g
         .fillStyle(0x172326)
         .fillRect(x - 18, y - 25, 36, 5)
@@ -806,7 +800,8 @@ class Arena extends Phaser.Scene {
       .fillStyle(hero ? 0x9be394 : 0xe98b76)
       .fillRoundedRect(x - 18, y - 25, 36 * Math.max(0, hp / max), 5, 2);
   }
-  fpsLabel?: Phaser.GameObjects.Text;
+  fpsLabel!: HTMLSpanElement;
+  forceFPS = new URLSearchParams(location.search).get('fps') === '1';
   frameCount = 0;
   sampledAt = 0;
   previous?: GameState;
@@ -825,9 +820,15 @@ class Arena extends Phaser.Scene {
       );
       this.low =
         prefs.quality === 'low' ||
-        (prefs.quality === 'auto' && this.slow >= 12);
+        (prefs.quality === 'auto' && this.slow >= (this.low ? 4 : 12));
     }
-    if (this.fpsLabel) {
+    const showFPS = this.forceFPS || prefs.fps;
+    if (this.fpsLabel.hidden === showFPS) {
+      this.fpsLabel.hidden = !showFPS;
+      this.sampledAt = 0;
+      this.fpsLabel.textContent = '… FPS';
+    }
+    if (showFPS) {
       const now = performance.now();
       if (!this.sampledAt || now - this.sampledAt > 2000) {
         this.sampledAt = now;
@@ -835,7 +836,7 @@ class Arena extends Phaser.Scene {
       }
       this.frameCount++;
       if (now - this.sampledAt >= 1000) {
-        this.fpsLabel.setText(
+        writeText(this.fpsLabel,
           Math.round((this.frameCount * 1000) / (now - this.sampledAt)) +
             ' FPS',
         );
@@ -1074,6 +1075,7 @@ class Arena extends Phaser.Scene {
         m.boss,
         phase,
       );
+      if (!visibleAt(m.x, m.y)) continue;
       if (m.effects.length) {
         g.lineStyle(
           2,

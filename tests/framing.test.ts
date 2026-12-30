@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { center, framing, worldPoint } from '../src/ui/framing';
+import { center, framing, worldPoint, inFrame } from '../src/ui/framing';
 import { WIDTH, HEIGHT } from '../src/core/world';
 
 it.each([
@@ -32,4 +32,11 @@ it('retrouve le marchand sous le doigt à droite de la ville', () => {
   const f = framing(812, 375, 2);
   const mid = center(615, WIDTH, f.zoomX);
   expect(worldPoint(812 * 0.8, 812, WIDTH, f.zoomX, mid)).toBeCloseTo(576);
+});
+
+it('préserve les silhouettes en bord de caméra et écarte les ennemis hors champ', () => {
+  expect(inFrame(100, 180, 320, 180, 2, 2)).toBe(false);
+  expect(inFrame(120, 180, 320, 180, 2, 2)).toBe(true);
+  expect(inFrame(320, 25, 320, 180, 2, 2)).toBe(false);
+  expect(inFrame(0, 0, 320, 180, 1, 1)).toBe(true);
 });

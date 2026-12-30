@@ -1,12 +1,13 @@
 {
   "name": "eternal-realms",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "bench:combat": "vite-node scripts/combat-bench.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

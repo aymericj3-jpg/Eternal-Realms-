@@ -636,3 +636,16 @@
     margin: 0;
   }
 }
+
+#play #performance-meter {
+  position: absolute;
+  left: var(--l);
+  bottom: calc(var(--b) + clamp(90px, 29vh, 132px) + 18px);
+  z-index: 3;
+  color: #bfffea;
+  background: #101720dc;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font: bold 13px monospace;
+  pointer-events: none;
+}

@@ -2,6 +2,7 @@ import type { Cheat } from '../core/debug';
 const storage = 'realms.preferences.1';
 const defaults = {
   visual: true,
+  fps: false,
   impact: true,
   quality: 'auto',
   music: 0,
@@ -115,13 +116,15 @@ export function settings(
     form.elements.namedItem(name) as HTMLInputElement;
   for (const name of ['music', 'effects', 'quality', 'lang'] as const)
     control(name).value = String(prefs[name]);
-  for (const name of ['visual', 'impact'] as const) {
+  for (const name of ['visual', 'impact', 'fps'] as const) {
     const l = document.createElement('label'),
       box = document.createElement('input');
     l.textContent =
-      name === 'visual'
-        ? label('Effets visuels et météo', 'Visual effects and weather')
-        : label('Secousses, flashs, ralenti', 'Shake, flashes, slow motion');
+      name === 'fps'
+        ? label('Afficher les FPS', 'Show FPS')
+        : name === 'visual'
+          ? label('Effets visuels et météo', 'Visual effects and weather')
+          : label('Secousses, flashs, ralenti', 'Shake, flashes, slow motion');
     box.type = 'checkbox';
     box.name = name;
     box.checked = prefs[name];
@@ -179,6 +182,7 @@ export function settings(
     }
     const next = {
       visual: control('visual').checked,
+      fps: control('fps').checked,
       impact: control('impact').checked,
       keys,
       lang: control('lang').value,

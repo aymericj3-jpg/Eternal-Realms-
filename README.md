@@ -1,8 +1,10 @@
-# Eternal Realms — 0.8.3
+# Eternal Realms — 0.8.4
 
 Dans Menu, utilisez − et + pour régler la vue. Touchez le pourcentage pour revenir à 100 %. Le réglage est conservé sur cet appareil. Le bouton ⛶ apparaît si le navigateur accepte le plein écran.
 
-Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
+Pour voir la fluidité en jeu, cochez **Afficher les FPS** dans Menu → Options ou ajoutez `?fps=1` à l’adresse. Le compteur reste fixe pendant le zoom.
+
+La commande `npm run bench:combat` mesure la durée médiane de 20 pas de simulation avec 50 monstres et 3 compagnons, sans rendu graphique.
 Action RPG 2D original jouable sans serveur en français.
 [Ouvrir le jeu sur GitHub Pages](https://aymericj3-jpg.github.io/Eternal-Realms-/).
 

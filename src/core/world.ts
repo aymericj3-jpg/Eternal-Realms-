@@ -465,6 +465,7 @@ function cast(
   if (index === 4) h.rage = 0;
 }
 function tickEffects(s: GameState, a: Actor, dt: number, events: Event[]) {
+  if (!a.effects.length) return;
   for (const e of a.effects) {
     e.remaining -= dt;
     e.tick -= dt;
@@ -668,12 +669,23 @@ export function step(
   }
   for (const m of s.monsters) {
     if (m.hp <= 0 || h.hp <= 0) continue;
-    const allies = r?.party.filter((a) => a.hp > 0) ?? [];
-    const victim =
-      m.taunt > 0
-        ? h
-        : (allies.find((a) => a.guard > 0) ??
-          [h, ...allies].sort((a, b) => distance(m, a) - distance(m, b))[0]);
+    // Une attaque peut éliminer le protecteur entre deux monstres.
+    let victim: GameState['hero'] | import('./adventure').Ally = h;
+    if (r && m.taunt <= 0) {
+      let closest = distance(m, h);
+      for (const ally of r.party) {
+        if (ally.hp <= 0) continue;
+        if (ally.guard > 0) {
+          victim = ally;
+          break;
+        }
+        const gap = distance(m, ally);
+        if (gap < closest) {
+          victim = ally;
+          closest = gap;
+        }
+      }
+    }
     const md = monsterStats(m),
       d = distance(m, victim),
       dx = (victim.x - m.x) / (d || 1),

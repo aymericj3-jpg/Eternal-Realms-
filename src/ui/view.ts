@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { WIDTH, HEIGHT } from '../core/world';
-import { center, framing, worldPoint } from './framing';
+import { center, framing, worldPoint, inFrame } from './framing';
 import { en } from './settings';
 
 const KEY = 'realms.zoom';
@@ -103,4 +103,8 @@ export function viewButtons() {
       full.textContent = '!';
     });
   };
+}
+
+export function visibleAt(x: number, y: number, margin = 48) {
+  return inFrame(x, y, midX, midY, frame.zoomX, frame.zoomY, margin);
 }

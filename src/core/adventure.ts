@@ -368,17 +368,24 @@ export function finish(s: GameState) {
 export function chooseTarget(a: Ally, s: GameState) {
   const r = s.travel.run!,
     support = r.party.find((p) => p.role === 'Soutien' && p.hp > 0) ?? s.hero;
-  const score = (m: Monster) =>
-    r.command !== 4
-      ? dist(m, s.hero)
-      : a.role === 'Tank'
-        ? dist(m, support)
-        : a.role === 'Dégâts'
-          ? (m.hp / stats(m).hp) * 100 - stats(m).range
-          : dist(m, a);
-  return s.monsters
-    .filter((m) => m.hp > 0)
-    .sort((x, y) => score(x) - score(y))[0];
+  // À score égal, la première cible vivante reste prioritaire.
+  const point = r.command !== 4 ? s.hero : a.role === 'Tank' ? support : a;
+  const damage = r.command === 4 && a.role === 'Dégâts';
+  let best: Monster | undefined;
+  let min = Infinity;
+  for (const m of s.monsters) {
+    if (m.hp <= 0) continue;
+    let score: number;
+    if (damage) {
+      const md = stats(m);
+      score = (m.hp / md.hp) * 100 - md.range;
+    } else score = dist(m, point);
+    if (score < min) {
+      best = m;
+      min = score;
+    }
+  }
+  return best;
 }
 export function avoid(a: Point, w: Warning) {
   let x = a.x - w.x,
@@ -518,10 +525,7 @@ export function tickAdventure(
     const c = character(a.id),
       target = chooseTarget(a, s);
     if (!target) continue;
-    const weak = members
-      .filter((b) => b.hp > 0)
-      .sort((b, d) => b.hp / max(b) - d.hp / max(d))[0];
-    if (!weak || h.hp <= 0) continue;
+    if (h.hp <= 0) continue;
     const ultimate = a.charge >= 100 && (a.order || r.command !== 0);
     if (ultimate) {
       a.charge = 0;
@@ -539,23 +543,33 @@ export function tickAdventure(
       else hurt(target, a.attack * c.ultimate.power);
       continue;
     }
-    if (
-      a.role === 'Soutien' &&
-      a.skill <= 0 &&
-      (weak.hp < max(weak) * 0.92 || h.effects.length)
-    ) {
-      const spell = c.skills[1];
-      a.action = spell.name;
-      a.skill = spell.cooldown * 0.32;
-      weak.hp = Math.min(max(weak), weak.hp + Math.round(max(weak) * ai.heal));
-      for (const b of members)
-        if (b.hp > 0 && b !== weak)
-          b.hp = Math.min(max(b), b.hp + Math.round(max(b) * ai.heal * 0.45));
-      weak.shield = Math.round(max(weak) * 0.1);
-      h.effects = [];
-      a.charge += 20;
-      show(weak, '+' + spell.name);
-      continue;
+    // Seul le soigneur disponible a besoin de comparer les PV.
+    let weak: (typeof members)[number] = h;
+    if (a.role === 'Soutien' && a.skill <= 0) {
+      let ratio = h.hp / max(h);
+      for (const b of party) {
+        if (b.hp > 0 && b.hp / b.max < ratio) {
+          weak = b;
+          ratio = b.hp / b.max;
+        }
+      }
+      if (weak.hp < max(weak) * 0.92 || h.effects.length) {
+        const spell = c.skills[1];
+        a.action = spell.name;
+        a.skill = spell.cooldown * 0.32;
+        weak.hp = Math.min(
+          max(weak),
+          weak.hp + Math.round(max(weak) * ai.heal),
+        );
+        for (const b of members)
+          if (b.hp > 0 && b !== weak)
+            b.hp = Math.min(max(b), b.hp + Math.round(max(b) * ai.heal * 0.45));
+        weak.shield = Math.round(max(weak) * 0.1);
+        h.effects = [];
+        a.charge += 20;
+        show(weak, '+' + spell.name);
+        continue;
+      }
     }
     const follow =
       r.command === 0 || (r.command === 2 && dist(target, h) > 120);

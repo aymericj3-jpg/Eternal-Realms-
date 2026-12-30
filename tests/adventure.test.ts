@@ -44,7 +44,7 @@ it('cible à distance et évite un piège', () => {
   enter(s, 0, 0, 'Tank', compose(s, 'Tank'), 100);
   const a = s.travel.run!.party[0];
   s.monsters[1].type = 'wisp';
-  expect(chooseTarget(a, s).type).toBe('wisp');
+  expect(chooseTarget(a, s)?.type).toBe('wisp');
   s.travel.warnings.push({ x: a.x, y: a.y, radius: 36, time: 0.6, power: 0.3 });
   expect(step(s, { x: 0, y: 0 }, 0.1).state.travel.run?.party[0].action).toBe(
     'Esquive',
@@ -107,4 +107,20 @@ it('priorité à la cible du joueur sur ordre, soins et purge', () => {
   const after = step(s, { x: 0, y: 0 }, 0.025).state;
   expect(after.hero.hp).toBeGreaterThan(20);
   expect(after.hero.effects).toHaveLength(0);
+});
+it('conserve la première cible à égalité et ignore les morts', () => {
+  const s = initial();
+  enter(s, 0, 0, 'Tank', compose(s, 'Tank'), 100);
+  const r = s.travel.run!;
+  const a = r.party[0];
+  const m = s.monsters[0];
+  s.monsters = [m, { ...m, id: 1 }];
+  for (const order of [0, 1, 2, 3, 4]) {
+    r.command = order;
+    expect(chooseTarget(a, s)).toBe(m);
+  }
+  m.hp = 0;
+  expect(chooseTarget(a, s)).toBe(s.monsters[1]);
+  s.monsters[1].hp = 0;
+  expect(chooseTarget(a, s)).toBeUndefined();
 });

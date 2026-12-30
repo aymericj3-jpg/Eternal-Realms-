@@ -1,3 +1,4 @@
+import { visibleAt } from './view';
 import { rolling, roll } from '../core/roll';
 import type Phaser from 'phaser';
 import { characters } from '../core/characters';
@@ -75,6 +76,7 @@ export class Atlas {
     alpha = 1,
     angle = 0,
   ) {
+    if (!visibleAt(x, y)) return;
     const img = this.pool[this.used];
     if (!img) return;
     this.used++;

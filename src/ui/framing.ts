@@ -26,3 +26,19 @@ export function worldPoint(
 ) {
   return mid + ((pixel / extent - 0.5) * size) / zoom;
 }
+
+// La marge inclut le sprite du boss, la barre de vie et le tremblement.
+export function inFrame(
+  x: number,
+  y: number,
+  midX: number,
+  midY: number,
+  zoomX: number,
+  zoomY: number,
+  margin = 48,
+) {
+  return (
+    Math.abs(x - midX) <= WIDTH / (2 * zoomX) + margin &&
+    Math.abs(y - midY) <= HEIGHT / (2 * zoomY) + margin
+  );
+}
