@@ -1,3 +1,4 @@
+import { advanceRoll, rolling } from './roll';
 import { petFor } from './campModel';
 import { drink, record } from './quests';
 import {
@@ -42,6 +43,8 @@ export const monsterData = (id: string) =>
 export const monsterStats = stats;
 export type Event = {
   kind:
+    | 'poison'
+    | 'burn'
     | 'damage'
     | 'critical'
     | 'heal'
@@ -55,8 +58,11 @@ export type Event = {
   y: number;
   text: string;
   range?: number;
+  targetX?: number;
+  targetY?: number;
+  rarity?: string;
 };
-export type Input = { x: number; y: number; skill?: number };
+export type Input = { x: number; y: number; skill?: number; roll?: boolean };
 export const initial = (
   id = 'guerrier',
   seed = 12345,
@@ -169,12 +175,17 @@ function event(
 ) {
   events.push({ kind, x: a.x, y: a.y, text, range });
 }
-function hitHero(s: GameState, power: number, events: Event[]) {
+function hitHero(
+  s: GameState,
+  power: number,
+  events: Event[],
+  kind: Event['kind'] = 'damage',
+) {
   const h = s.hero,
     c = character(h.characterId),
     st = heroStats(s);
   if (h.hp <= 0) return;
-  if (rng(s) < st.dodge || h.stealth > 0) {
+  if (rolling(h, s.time) || rng(s) < st.dodge || h.stealth > 0) {
     event(events, 'dodge', h, 'Esquive');
     return;
   }
@@ -184,7 +195,7 @@ function hitHero(s: GameState, power: number, events: Event[]) {
   h.shield -= absorbed;
   amount -= absorbed;
   h.hp = Math.max(0, h.hp - amount);
-  if (amount) event(events, 'damage', h, '−' + amount);
+  if (amount) event(events, kind, h, '−' + amount);
   if (absorbed) event(events, 'shield', h, '−' + absorbed + ' 🛡');
   h.rage = Math.min(100, h.rage + balance.rageOnDamage);
   if (c.resource === 'rage') h.resource = Math.min(100, h.resource + 8);
@@ -236,6 +247,7 @@ function hurtMonster(
     }
     event(events, 'death', m, 'Vaincu');
     event(events, 'loot', m, '+' + result.xp + ' XP · +' + result.gold + ' or');
+    events[events.length - 1].rarity = result.item?.rarity;
     if (result.levels)
       event(events, 'level', s.hero, 'Niveau ' + s.hero.level + ' !');
   }
@@ -343,6 +355,11 @@ function cast(
   if (index === 4) h.rage = 0;
   else h.resource -= skill.cost;
   event(events, 'skill', h, skill.name, Math.min(200, skill.range || 60));
+  if (target) {
+    const ev = events[events.length - 1];
+    ev.targetX = target.x;
+    ev.targetY = target.y;
+  }
   switch (skill.effect) {
     case 'heal':
       if (s.travel.run?.role === 'Soutien')
@@ -457,11 +474,35 @@ function tickEffects(s: GameState, a: Actor, dt: number, events: Event[]) {
       e.remaining >= 0
     ) {
       e.tick += 1;
-      if (a === s.hero) hitHero(s, e.power, events);
-      else hurtMonster(s, a as Monster, e.power, events);
+      if (a === s.hero) hitHero(s, e.power, events, e.kind);
+      else hurtMonster(s, a as Monster, e.power, events, e.kind);
     }
   }
   a.effects = a.effects.filter((e) => e.remaining > 0);
+}
+// En mode Auto, garde les compétences défensives pour les moments utiles.
+export function autoWants(s: GameState, index: number): boolean {
+  if (!canUse(s, index)) return false;
+  const h = s.hero,
+    c = character(h.characterId),
+    skill = index === 4 ? c.ultimate : c.skills[index];
+  if (!selfEffects.includes(skill.effect)) return true;
+  const life = h.hp / heroStats(s).hp,
+    close = !!nearest(s, 180);
+  switch (skill.effect) {
+    case 'heal':
+      return (
+        life < 0.65 ||
+        (s.travel.run?.role === 'Soutien' &&
+          s.travel.run.party.some((a) => a.hp > 0 && a.hp < a.max * 0.65))
+      );
+    case 'shield':
+      return close && life < 0.8;
+    case 'retreat':
+      return close && life < 0.5;
+    default:
+      return close;
+  }
 }
 // Transition pure; l'IA et le hasard sont reproductibles depuis la sauvegarde.
 export function step(
@@ -501,6 +542,15 @@ export function step(
     r = t.run;
   if (r?.result) return { state: old, events };
   s.time += dt;
+  const evade = advanceRoll(
+    h,
+    s.time,
+    dt,
+    input.x,
+    input.y,
+    !!input.roll,
+    move,
+  );
   if (h.hp > 0 || r)
     tickAdventure(
       s,
@@ -536,7 +586,7 @@ export function step(
         : { x: 0, y: 0 };
     input = {
       ...v,
-      skill: input.skill ?? [4, 0, 1, 2, 3].find((i) => canUse(s, i)),
+      skill: input.skill ?? [4, 0, 1, 2, 3].find((i) => autoWants(s, i)),
     };
   }
 
@@ -587,14 +637,14 @@ export function step(
   h.summon = Math.max(0, h.summon - dt);
   h.summonTick -= dt;
   tickEffects(s, h, dt, events);
-  if (!has(h, 'stun'))
+  if (!evade && !has(h, 'stun'))
     move(h, input.x, input.y, c.speed * dt * (has(h, 'freeze') ? 0.4 : 1));
-  if (input.skill !== undefined) {
+  if (!evade && input.skill !== undefined) {
     const skill = input.skill === 4 ? c.ultimate : c.skills[input.skill];
     if (skill) cast(s, c, skill, input.skill, events);
   }
   const target = nearest(s, c.range);
-  if (h.hp > 0 && !has(h, 'stun') && target && h.cooldown <= 0) {
+  if (!evade && h.hp > 0 && !has(h, 'stun') && target && h.cooldown <= 0) {
     strike(s, target, c.attackInterval, events);
     h.cooldown = c.attackInterval / (1 + st.speed);
   }
@@ -666,6 +716,11 @@ export function step(
       if (md.kind === 'ranged' && d < md.range * 0.55)
         move(m, -dx, -dy, speed * 0.75 * dt);
       if (m.cooldown <= 0) {
+        if (rolling(victim, s.time)) {
+          m.cooldown = md.interval;
+          event(events, 'dodge', victim, 'Esquive');
+          continue;
+        }
         if ('defense' in victim) {
           const n = damage(md.attack, victim.defense),
             absorb = Math.min(victim.shield, n);

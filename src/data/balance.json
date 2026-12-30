@@ -1,4 +1,11 @@
 {
+  "roll": {
+    "duration": 0.3,
+    "cooldown": 2,
+    "cost": 35,
+    "regen": 14,
+    "distance": 84
+  },
   "baseHp": 115,
   "hpPerVitality": 5,
   "baseAttack": 9,

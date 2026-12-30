@@ -1,3 +1,6 @@
+import { digitSkill } from './ui/shortcuts';
+import { Effects } from './ui/effects';
+import { roll } from './core/roll';
 import { Atlas, portrait } from './ui/atlas';
 import { prefs, settings, sound, key, en } from './ui/settings';
 import { tr, localize } from './ui/lang';
@@ -181,6 +184,7 @@ localize(el('roster'));
 localize(el('selection').querySelector('header')!);
 localize(el('play').querySelector('header')!);
 function hints() {
+  document.body.classList.toggle('no-vfx', !prefs.visual);
   el('play').querySelector('.hint')!.textContent =
     (en ? 'Move' : 'Déplacement') +
     ' · ' +
@@ -188,7 +192,8 @@ function hints() {
     ' / ↕ ↔ · ' +
     (en ? 'Skills' : 'Compétences') +
     ' · ' +
-    prefs.keys.slice(4).join(' ');
+    prefs.keys.slice(4).join(' ') +
+    (en ? ' · Roll: Shift' : ' · Roulade : Maj');
 }
 hints();
 el('prefs').onclick = () => settings(hints);
@@ -248,14 +253,19 @@ function start(c: Character) {
     b.style.setProperty('--glyph', ((i + 3) * 100) / 15 + '%');
     b.title = tr(s.name + ' · ' + effectNames[s.effect]);
     b.innerHTML = '<b>' + tr(s.name) + '</b><span></span>';
-    b.onclick = () => {
-      pending = i;
+    // pointerdown répond même si un autre doigt tient le joystick.
+    b.onpointerdown = (e) => {
+      if (running && !b.disabled && e.button === 0) pending = i;
+    };
+    // Activation au clavier (Entrée / Espace) : aucun pointeur, detail vaut 0.
+    b.onclick = (e) => {
+      if (e.detail === 0) pending = i;
     };
     el('skillbar').append(b);
   });
   if (!game)
     game = new Phaser.Game({
-      type: Phaser.CANVAS,
+      type: Phaser.AUTO,
       parent: 'game',
       width: WIDTH,
       height: HEIGHT,
@@ -366,16 +376,33 @@ el('inventory-open').onclick = () => {
   el('management').hidden = false;
   manager.open('inventory');
 };
+let rollRequested = false;
+const dodge = el<HTMLButtonElement>('roll');
+dodge.onpointerdown = (e) => {
+  if (running && e.button === 0 && !dodge.disabled) {
+    e.preventDefault();
+    rollRequested = true;
+  }
+};
+dodge.onclick = (e) => {
+  if (running && e.detail === 0) rollRequested = true;
+};
 window.addEventListener('keydown', (e) => {
   if (!running) return;
-  const k = key(e.key);
+  if (e.key === 'Shift' && !e.repeat) {
+    rollRequested = true;
+    return;
+  }
+  if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
+  const k = digitSkill(e.code, prefs.keys) ?? key(e.key);
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k))
     e.preventDefault();
-  keys.add(k);
+  if (!/^[1-5]$/.test(k)) keys.add(k);
   if (/^[1-5]$/.test(k) && !e.repeat) pending = Number(k) - 1;
 });
 window.addEventListener('keyup', (e) => keys.delete(key(e.key)));
 function resetInput() {
+  rollRequested = false;
   pointer = null;
   keys.clear();
   joy = { x: 0, y: 0 };
@@ -443,6 +470,20 @@ function updateHud(s: GameState) {
   const h = s.hero,
     c = character(h.characterId),
     st = heroStats(s);
+  const left = Math.max(0, (h.rollReady ?? 0) - s.time);
+  const stamina = h.stamina ?? 100;
+  dodge.disabled =
+    h.hp <= 0 ||
+    left > 1e-8 ||
+    stamina < roll.cost ||
+    h.effects.some((e) => e.kind === 'stun');
+  writeText(
+    dodge,
+    (left > 1e-8 ? left.toFixed(1) + ' s' : en ? 'Roll' : 'Roulade') +
+      ' · ' +
+      Math.floor(stamina),
+  );
+  dodge.style.setProperty('--energy', stamina + '%');
   writeText(
     el('camp-open'),
     s.progress.camp.day < dayAt(Date.now()) ? 'Camp •' : 'Camp',
@@ -542,6 +583,8 @@ class Arena extends Phaser.Scene {
   surface = -1;
   labels: Phaser.GameObjects.Text[] = [];
 
+  ambience!: Effects;
+  slowUntil = 0;
   art!: Atlas;
   preload() {
     this.load.spritesheet('actors', 'atlas.png', {
@@ -551,6 +594,7 @@ class Arena extends Phaser.Scene {
   }
   create() {
     this.art = new Atlas(this);
+    this.ambience = new Effects(this);
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (!running || !state || state.travel.run || state.travel.zone !== 5)
@@ -598,24 +642,35 @@ class Arena extends Phaser.Scene {
   slow = 0;
   emit(e: Event) {
     sound(e.kind);
+    this.ambience.emit(e, state!.time, this.low);
+    if (!prefs.visual) return;
+    if (e.kind === 'critical' && !this.low && prefs.impact) {
+      this.slowUntil = performance.now() + 80;
+      this.cameras.main.shake(80, 0.004);
+    }
+
     if (this.low && (e.kind === 'damage' || e.kind === 'skill')) return;
 
     const t = this.float[this.cursor++ % this.float.length];
     this.tweens.killTweensOf(t);
     const color =
-      e.kind === 'loot' || e.kind === 'level'
-        ? '#f5cb79'
-        : e.kind === 'heal'
-          ? '#9df4a2'
-          : e.kind === 'critical'
-            ? '#ffe38b'
-            : e.kind === 'dodge'
-              ? '#c5edff'
-              : e.kind === 'shield'
-                ? '#9ed0ff'
-                : e.kind === 'damage'
-                  ? '#fff5dc'
-                  : '#ecd5ac';
+      e.kind === 'poison'
+        ? '#beff62'
+        : e.kind === 'burn'
+          ? '#ff8b50'
+          : e.kind === 'loot' || e.kind === 'level'
+            ? '#f5cb79'
+            : e.kind === 'heal'
+              ? '#9df4a2'
+              : e.kind === 'critical'
+                ? '#ffe38b'
+                : e.kind === 'dodge'
+                  ? '#c5edff'
+                  : e.kind === 'shield'
+                    ? '#9ed0ff'
+                    : e.kind === 'damage'
+                      ? '#fff5dc'
+                      : '#ecd5ac';
     t.setText(e.kind === 'critical' ? '✦ ' + e.text : e.text)
       .setColor(color)
       .setPosition(e.x, e.y - 25)
@@ -711,18 +766,20 @@ class Arena extends Phaser.Scene {
       lastFeedback = Date.now();
     }
     // Pas fixe indépendant du rafraîchissement de l’écran.
-    this.accumulator += Math.min(100, delta);
+    this.accumulator +=
+      Math.min(100, delta) * (performance.now() < this.slowUntil ? 0.32 : 1);
     const events: Event[] = [];
     while (this.accumulator >= 25) {
       const next: ReturnType<typeof step> = step(
         state,
-        { x: dx || joy.x, y: dy || joy.y, skill: pending },
+        { x: dx || joy.x, y: dy || joy.y, skill: pending, roll: rollRequested },
         0.025,
       );
       this.previous = state;
       state = next.state;
       events.push(...next.events);
       pending = undefined;
+      rollRequested = false;
       this.accumulator -= 25;
     }
     this.lastFrame = state;
@@ -805,18 +862,22 @@ class Arena extends Phaser.Scene {
       f.generateTexture('terrain', WIDTH, HEIGHT);
       if (first) this.add.image(0, 0, 'terrain').setOrigin(0).setDepth(-1);
     }
-    this.art.begin(zone, state.time, this.low);
-    if (!this.low)
-      g.fillStyle(
-        0x0b102b,
-        0.26 * (1 - Math.cos(state.time / 45)) * 0.5,
-      ).fillRect(0, 0, 640, 360);
+    this.art.begin(zone, state.time, this.low || !prefs.visual);
+    for (const e of events) this.emit(e);
+    this.ambience.draw(zone, state.time, h.x, h.y, this.low);
     for (const w of t.warnings)
-      g.fillStyle(0xff3030, 0.22)
+      g.fillStyle(
+        0xff3030,
+        prefs.visual ? 0.25 + 0.09 * Math.sin(w.time * 12) : 0.28,
+      )
         .fillCircle(w.x, w.y, w.radius)
         .lineStyle(3, 0xff7668)
         .strokeCircle(w.x, w.y, w.radius)
-        .strokeCircle(w.x, w.y, w.radius * Math.min(1, w.time / 1.45));
+        .strokeCircle(
+          w.x,
+          w.y,
+          w.radius * (prefs.visual ? Math.min(1, w.time / 1.45) : 1),
+        );
     if (t.chest)
       g.fillStyle(0x66371c)
         .fillRect(t.chest.x - 12, t.chest.y - 8, 24, 16)
@@ -995,7 +1056,7 @@ class Arena extends Phaser.Scene {
       this.art.end();
       this.bar(h.x, h.y - 4, h.hp, this.maxHp, true);
     }
-    for (const e of events) this.emit(e);
+
     this.hudElapsed += delta;
     if (this.hudElapsed > (this.low ? 160 : 100)) {
       this.hudElapsed = 0;

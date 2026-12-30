@@ -1,9 +1,10 @@
+import { rolling, roll } from '../core/roll';
 import type Phaser from 'phaser';
 import { characters } from '../core/characters';
 import monsters from '../data/monsters.json';
 import { Pose } from './pose';
 import type { Actor } from '../core/GameStateProvider';
-import { sound } from './settings';
+import { sound, prefs } from './settings';
 const rows = new Map([...characters, ...monsters].map((c, i) => [c.id, i]));
 const weapons = [
   'épée',
@@ -29,6 +30,7 @@ export function portrait(id: string, color: string) {
 export class Atlas {
   private pool: Phaser.GameObjects.Image[] = [];
   private poses: Pose[] = [];
+  private simple = false;
   private used = 0;
   private zone = -1;
   constructor(scene: Phaser.Scene) {
@@ -37,6 +39,7 @@ export class Atlas {
     for (let i = 0; i < 64; i++) this.poses.push(new Pose());
   }
   begin(zone: number, time: number, low: boolean) {
+    this.simple = low;
     this.used = 0;
     if (zone !== this.zone) {
       for (const p of this.poses) p.id = '';
@@ -108,6 +111,31 @@ export class Atlas {
           ? 1.65
           : 1.4;
     if (boss >= 0 && prev !== p.roar) sound('roar');
+    if (rolling(a, time) && a.hp > 0) {
+      const progress = 1 - ((a.rollUntil ?? time) - time) / roll.duration;
+      const angle = (a.rollX ?? 1) < 0 ? -360 : 360;
+      if (!this.simple && prefs.visual)
+        for (let k = 2; k > 0; k--)
+          this.draw(
+            row * 16 + 6,
+            a.x - (a.rollX ?? 0) * k * 10,
+            a.y - (a.rollY ?? 0) * k * 10,
+            size * 0.8,
+            p.flip,
+            0.32 / k,
+            angle * (progress - 0.12 * k),
+          );
+      this.draw(
+        row * 16 + 6,
+        a.x,
+        a.y,
+        size * 0.86,
+        p.flip,
+        alpha,
+        angle * progress,
+      );
+      return;
+    }
     this.draw(row * 16 + f, a.x, a.y, size, p.flip, alpha);
     const w = weapons.indexOf(weapon);
     if (w >= 0 && a.hp > 0) {

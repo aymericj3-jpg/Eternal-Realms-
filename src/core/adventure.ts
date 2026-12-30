@@ -1,3 +1,4 @@
+import { advanceRoll, rolling } from './roll';
 import { record } from './quests';
 import cfg from '../data/adventure.json';
 import { character, characters, derived } from './characters';
@@ -48,6 +49,11 @@ export function recruit(id: string, role: Role, level: number, i: number) {
     charge: 0,
     order: false,
     guard: 0,
+    stamina: 100,
+    rollUntil: 0,
+    rollReady: 0,
+    rollX: 0,
+    rollY: 0,
     action: 'Suivre',
   };
 }
@@ -398,6 +404,7 @@ export function tickAdventure(
   const max = (a: (typeof members)[number]) =>
     'max' in a ? a.max : heroStats(s).hp;
   const injure = (a: (typeof members)[number], fraction: number) => {
+    if (rolling(a, s.time)) return;
     const hit = Math.round(max(a) * fraction),
       blocked = Math.min(a.shield, hit);
     a.shield -= blocked;
@@ -476,6 +483,14 @@ export function tickAdventure(
         });
       }
     }
+  // L’esquive précède la résolution des zones dangereuses.
+  for (const a of party) {
+    const danger = t.warnings.find(
+      (w) => w.time <= ai.dodge && dist(a, w) < w.radius + 8,
+    );
+    const v = danger ? avoid(a, danger) : undefined;
+    advanceRoll(a, s.time, dt, v?.x ?? 0, v?.y ?? 0, !!danger, move);
+  }
   for (const w of t.warnings)
     if ((w.time -= dt) <= 0)
       for (const a of members)
@@ -487,6 +502,10 @@ export function tickAdventure(
     a.cooldown -= dt;
     a.skill -= dt;
     a.guard -= dt;
+    if (rolling(a, s.time)) {
+      a.action = 'Esquive';
+      continue;
+    }
     const w = t.warnings.find(
       (w) => w.time < ai.dodge && dist(a, w) < w.radius + 8,
     );

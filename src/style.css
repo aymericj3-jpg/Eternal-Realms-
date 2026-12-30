@@ -1369,3 +1369,41 @@ button:disabled {
     image-rendering: pixelated;
   }
 }
+#roll {
+  position: absolute;
+  right: clamp(10px, 3vw, 34px);
+  bottom: clamp(10px, 18%, 78px);
+  z-index: 3;
+  min-height: 46px;
+  min-width: 102px;
+  touch-action: none;
+  color: #f9fff4;
+  background:
+    linear-gradient(to right, #298567 var(--energy, 100%), #18272a 0)
+      bottom/100% 6px no-repeat,
+    #11232bf0;
+  border: 2px solid #94edc3;
+  border-radius: 12px;
+  padding: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  user-select: none;
+}
+#roll:disabled {
+  opacity: 0.79;
+  border-color: #729285;
+}
+#roll:active {
+  transform: scale(0.94);
+}
+.skill-button {
+  touch-action: none;
+  user-select: none;
+}
+body:not(.no-vfx) [style*='--rarity:#65aaff'],
+body:not(.no-vfx) [style*='--rarity:#c18af6'],
+body:not(.no-vfx) [style*='--rarity:#f6ba65'] {
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--rarity) 55%, transparent),
+    inset 0 0 8px color-mix(in srgb, var(--rarity) 25%, transparent);
+}

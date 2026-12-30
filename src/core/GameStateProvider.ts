@@ -8,6 +8,11 @@ export interface Status {
   tick: number;
 }
 export interface Actor {
+  stamina?: number;
+  rollReady?: number;
+  rollUntil?: number;
+  rollX?: number;
+  rollY?: number;
   x: number;
   y: number;
   hp: number;

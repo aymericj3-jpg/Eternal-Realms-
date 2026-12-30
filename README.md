@@ -1,4 +1,4 @@
-# Eternal Realms — 0.8.0
+# Eternal Realms — 0.8.1
 
 Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.
@@ -84,3 +84,11 @@ Sur une partie de test uniquement, ajoute `?debug=1&fps=1` et ouvre Options pend
 Les portraits et le combat partagent public/atlas.png. Pour le reconstruire après un changement de palette ou de personnage, exécuter `node scripts/atlas.mjs` avec Node 22. Les couleurs des zones sont dans src/data/adventure.json. Chaque ligne de 16 cases de 32 pixels correspond à une famille de dessins. Les 15 héros précèdent les 6 ennemis, les 3 boss, les armes, les 6 décors puis les familiers et glyphes.
 
 Pour tester, choisir un héros, rejoindre la Prairie par Monde et alterner marche, attaque et compétence. La troisième attaque des monstres ordinaires prend une pose spéciale sans bonus de dégâts. Tester le cri des boss avec les effets sonores activés. La qualité basse fige le décor.
+
+## Étape 8B — esquive, ambiance et commandes
+
+Au joystick, maintiens la direction et touche Roulade avec le second doigt. Au clavier, utilise Maj. Sans direction, le héros roule horizontalement vers le centre. La roulade parcourt 84 pixels en 0,3 s d’invincibilité, coûte 35 points et se recharge en 2 s. Les compagnons peuvent aussi rouler pour éviter les pièges. Le nombre sur le bouton indique l’endurance restante.
+
+Les touches physiques 1 à 5 fonctionnent sans Maj sur AZERTY avec les raccourcis par défaut. Entrée ou Espace active la compétence qui a le focus. En Auto, seuils de soins, bouclier et repli de 65 %, 80 % et 50 %. Le soutien tient compte des alliés blessés. Une menace à 180 pixels ou moins déclenche les décisions défensives hors soins.
+
+Dans Options, choisis Haute pour observer la météo, le cycle lumineux, les lueurs et le brouillard. Basse désactive météo et éclairage. Les avertissements rouges restent visibles si les effets sont coupés. WebGL utilise les lumières ponctuelles de Phaser, Canvas une simulation par dégradés. Les attaques spéciales partagent des familles d’effets avec des variations de trajectoire et de couleur.
