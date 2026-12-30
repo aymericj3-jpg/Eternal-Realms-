@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { characters } from '../core/characters';
 import type { Event } from '../core/world';
 import { prefs } from './settings';
+import { rarity } from '../core/equipment';
+import type { Rarity } from '../core/progressionModel';
 
 // Les gradients et les particules sont préparés une seule fois.
 const styles = new Map<
@@ -57,6 +59,14 @@ export class Effects {
     size: 1,
   }));
   private flashes = Array.from({ length: 12 }, () => ({ x: 0, y: 0, t: -5 }));
+  private beams = Array.from({ length: 8 }, () => ({
+    x: 0,
+    y: 0,
+    t: -5,
+    color: '',
+    height: 0,
+  }));
+  private beam = 0;
   private cursor = 0;
   private flash = 0;
   private zone = -1;
@@ -90,6 +100,16 @@ export class Effects {
       f.x = e.x;
       f.y = e.y;
       f.t = time;
+    }
+    // Rayon de butin : plus haut quand l’objet est plus rare.
+    if (e.rarity) {
+      const b = this.beams[this.beam++ % this.beams.length];
+      const ranks = ['commun', 'inhabituel', 'rare', 'epique', 'legendaire'];
+      b.x = e.x;
+      b.y = e.y;
+      b.t = time;
+      b.color = rarity(e.rarity as Rarity).color;
+      b.height = 24 + ranks.indexOf(e.rarity) * 12;
     }
     const style = styles.get(e.text);
     if (!style && e.kind !== 'critical' && !e.rarity) return;
@@ -140,6 +160,7 @@ export class Effects {
       this.zone = zone;
       for (const p of this.particles) p.t = -5;
       for (const f of this.flashes) f.t = -5;
+      for (const b of this.beams) b.t = -5;
       this.stamp = -1;
     }
     if (!prefs.visual) {
@@ -187,6 +208,18 @@ export class Effects {
           else g.fillRect(u, v, zone === 2 ? 6 : 1 + (i % 2), 1 + (i % 2));
         }
       }
+    }
+    for (const b of this.beams) {
+      const age = time - b.t;
+      if (age < 0 || age > 1.6) continue;
+      const u = b.x / 2,
+        v = b.y / 2;
+      g.fillStyle = b.color;
+      g.globalAlpha = 0.35 * (1 - age / 1.6);
+      g.fillRect(u - 5, v - b.height, 10, b.height);
+      g.globalAlpha = 1 - age / 1.6;
+      g.fillRect(u - 2, v - b.height, 4, b.height);
+      g.fillRect(u - 8, v - 1, 16, 2);
     }
     for (const p of this.particles) {
       const age = time - p.t;
