@@ -1,64 +1,106 @@
-// Plein écran et zoom : la caméra suit le héros sans déformer l'image.
 import type Phaser from 'phaser';
 import { WIDTH, HEIGHT } from '../core/world';
+import { center, framing, worldPoint } from './framing';
+import { en } from './settings';
 
 const KEY = 'realms.zoom';
-let factor: number | null = null;
+let requested = 1;
 try {
   const saved = Number(localStorage.getItem(KEY));
-  if (saved >= 0.25 && saved <= 2) factor = saved;
+  if (saved > 0 && saved <= 2) requested = saved;
 } catch {
-  /* Stockage indisponible : zoom par défaut. */
+  /* La caméra fonctionne sans stockage. */
+}
+let frame = framing(WIDTH, HEIGHT, requested);
+let midX = WIDTH / 2,
+  midY = HEIGHT / 2;
+
+// Le canevas garde ses 640 × 360 pixels. On compense son étirement sur chaque axe.
+export function follow(scene: Phaser.Scene, x: number, y: number) {
+  const { zoomX, zoomY } = frame;
+  midX = center(x, WIDTH, zoomX);
+  midY = center(y, HEIGHT, zoomY);
+  const camera = scene.cameras.main;
+  if (camera.zoomX !== zoomX || camera.zoomY !== zoomY)
+    camera.setZoom(zoomX, zoomY);
+  camera.centerOn(midX, midY);
 }
 
-const limits = (w: number, h: number) => {
-  const cover = Math.max(w / WIDTH, h / HEIGHT);
-  return { cover, min: Math.min(w / WIDTH, h / HEIGHT) / cover, max: 2 };
-};
-const current = (w: number, h: number) => {
-  const l = limits(w, h);
-  return Math.min(l.max, Math.max(l.min, factor ?? (w >= h ? 1 : 0.75)));
-};
-const axis = (target: number, view: number, size: number) =>
-  view >= size
-    ? size / 2
-    : Math.min(size - view / 2, Math.max(view / 2, target));
-
-export function follow(scene: Phaser.Scene, x: number, y: number) {
-  const { width, height } = scene.scale;
-  if (!width || !height) return;
-  const zoom = limits(width, height).cover * current(width, height);
-  scene.cameras.main
-    .setZoom(zoom)
-    .centerOn(
-      axis(x, width / zoom, WIDTH),
-      axis(y, height / zoom, HEIGHT),
-    );
+// En ville, le doigt doit viser le PNJ visible même après un changement de format.
+export function townPoint(
+  canvas: HTMLCanvasElement,
+  event: MouseEvent | TouchEvent,
+) {
+  const point = 'changedTouches' in event ? event.changedTouches[0] : event;
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: worldPoint(
+      point.clientX - rect.left,
+      rect.width,
+      WIDTH,
+      frame.zoomX,
+      midX,
+    ),
+    y: worldPoint(
+      point.clientY - rect.top,
+      rect.height,
+      HEIGHT,
+      frame.zoomY,
+      midY,
+    ),
+  };
 }
 
 export function viewButtons() {
   const get = (id: string) => document.getElementById(id) as HTMLButtonElement;
-  const change = (step: number) => {
-    const game = get('game');
+  const game = get('game'),
+    plus = get('zoom-in'),
+    minus = get('zoom-out'),
+    reset = get('zoom-reset'),
+    full = get('fullscreen');
+  const refresh = () => {
     const w = game.clientWidth,
       h = game.clientHeight;
     if (!w || !h) return;
-    const l = limits(w, h);
-    factor = Math.min(l.max, Math.max(l.min, current(w, h) * step));
+    frame = framing(w, h, requested);
+    reset.textContent = 'Zoom ' + Math.round(frame.factor * 100) + ' %';
+    minus.disabled = frame.factor <= frame.min;
+    plus.disabled = frame.factor >= 2;
+  };
+  new ResizeObserver(refresh).observe(game);
+  const change = (value: number) => {
+    requested = Math.min(2, Math.max(frame.min, value));
+    refresh();
     try {
-      localStorage.setItem(KEY, String(factor));
+      localStorage.setItem(KEY, String(requested));
     } catch {
-      /* Le zoom reste actif pour cette partie. */
+      /* Réglage temporaire. */
     }
   };
-  get('zoom-in').onclick = () => change(1.25);
-  get('zoom-out').onclick = () => change(0.8);
-  const full = get('fullscreen');
+  plus.onclick = () => change(frame.factor * 1.25);
+  minus.onclick = () => change(frame.factor * 0.8);
+  reset.onclick = () => change(1);
+  plus.ariaLabel = en ? 'Zoom in' : 'Zoom avant';
+  minus.ariaLabel = en ? 'Zoom out' : 'Zoom arrière';
+  reset.title = en ? 'Reset zoom' : 'Réinitialiser le zoom';
   full.hidden = !document.fullscreenEnabled;
+  const label = () => {
+    full.ariaLabel = document.fullscreenElement
+      ? en
+        ? 'Exit fullscreen'
+        : 'Quitter le plein écran'
+      : en
+        ? 'Fullscreen'
+        : 'Plein écran';
+  };
+  label();
+  document.addEventListener('fullscreenchange', label);
   full.onclick = () => {
     const request = document.fullscreenElement
       ? document.exitFullscreen()
       : document.documentElement.requestFullscreen();
-    void request.catch(() => {});
+    void request.catch(() => {
+      full.textContent = '!';
+    });
   };
 }

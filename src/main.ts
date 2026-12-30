@@ -11,7 +11,7 @@ import { drink, refresh, tracked, complete, people } from './core/quests';
 import { interpolate } from './ui/motion';
 import { cfg, travel, commands } from './core/adventure';
 import { expedition } from './ui/expedition';
-import { viewButtons } from './ui/view';
+import { viewButtons, follow, townPoint } from './ui/view';
 import { bossBar } from './ui/bossbar';
 import Phaser from 'phaser';
 import './style.css';
@@ -213,6 +213,7 @@ quick.addEventListener('cancel', () => {
 quick.addEventListener(
   'click',
   (e) => {
+    if ((e.target as HTMLElement).closest('#view')) return;
     if ((e.target as HTMLElement).closest('button')) {
       quick.close();
       running = true;
@@ -690,11 +691,12 @@ class Arena extends Phaser.Scene {
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (!running || !state || state.travel.run || state.travel.zone !== 5)
         return;
+      const point = townPoint(this.game.canvas, pointer.event);
       const i = people.findIndex(
         (_, i) =>
-          Math.abs(pointer.x - (64 + i * 128)) < 59 &&
-          pointer.y > 45 &&
-          pointer.y < 145,
+          Math.abs(point.x - (64 + i * 128)) < 59 &&
+          point.y > 45 &&
+          point.y < 145,
       );
       if (i >= 0) openJournal(i);
     });
@@ -897,6 +899,7 @@ class Arena extends Phaser.Scene {
     const h = interpolate(state.hero, prev?.hero, alpha),
       c = character(h.characterId),
       g = this.g;
+    follow(this, h.x, h.y);
     g.clear();
     const t = state.travel,
       r = t.run;

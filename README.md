@@ -1,4 +1,6 @@
-# Eternal Realms — 0.8.2
+# Eternal Realms — 0.8.3
+
+Dans Menu, utilisez − et + pour régler la vue. Touchez le pourcentage pour revenir à 100 %. Le réglage est conservé sur cet appareil. Le bouton ⛶ apparaît si le navigateur accepte le plein écran.
 
 Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.

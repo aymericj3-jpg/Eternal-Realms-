@@ -586,7 +586,7 @@
   #play #actions button {
     min-width: 0;
     min-height: 48px;
-    font-size: clamp(9px, 2.8vw, 12px);
+    font-size: 12px;
     padding: 3px 1px;
     overflow-wrap: anywhere;
   }
@@ -609,22 +609,30 @@
   }
 }
 
-/* Boutons plein écran et zoom. */
+/* Réglages de vue accessibles en pause, sans masquer les bonus. */
 #play #view {
-  position: absolute;
-  z-index: 2;
+  grid-column: 1/-1;
   display: flex;
-  gap: 4px;
-  left: calc(var(--l) + 70px);
-  top: calc(var(--t) + 66px);
+  gap: 5px;
 }
 #play #view button {
-  font-size: 22px;
+  font-size: 20px;
+  padding: 4px;
 }
-@media (orientation: portrait) {
-  #play #view {
-    flex-direction: column;
-    left: var(--l);
-    top: 35%;
+#play #view #zoom-reset {
+  flex: 1;
+  font-size: 14px;
+}
+#play #view button:disabled {
+  opacity: 0.45;
+}
+@media (max-height: 380px) {
+  #play #quick {
+    padding: 8px;
+    gap: 4px;
+    max-height: calc(100dvh - var(--t) - var(--b));
+  }
+  #quick .hint {
+    margin: 0;
   }
 }
