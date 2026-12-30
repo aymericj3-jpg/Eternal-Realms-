@@ -11,6 +11,7 @@ import { drink, refresh, tracked, complete, people } from './core/quests';
 import { interpolate } from './ui/motion';
 import { cfg, travel, commands } from './core/adventure';
 import { expedition } from './ui/expedition';
+import { follow, viewButtons } from './ui/view';
 import Phaser from 'phaser';
 import './style.css';
 import './hud.css';
@@ -246,6 +247,7 @@ el('shop').onclick = () => {
   openJournal(0);
 };
 el('radar').onclick = () => openWorld();
+viewButtons();
 
 function hints() {
   document.body.classList.toggle('no-vfx', !prefs.visual);
@@ -334,7 +336,7 @@ function start(c: Character) {
       parent: 'game',
       width: WIDTH,
       height: HEIGHT,
-      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      scale: { mode: Phaser.Scale.RESIZE },
       scene: Arena,
       backgroundColor: '#31543b',
       pixelArt: true,
@@ -893,6 +895,7 @@ class Arena extends Phaser.Scene {
       openWorld();
       return;
     }
+    follow(this, h.x, h.y);
     const zone = r ? 4 : t.zone;
     if (zone !== this.surface) {
       this.surface = zone;
