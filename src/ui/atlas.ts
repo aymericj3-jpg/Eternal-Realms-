@@ -62,7 +62,7 @@ export class Atlas {
     if (zone === 5)
       for (let i = 0; i < 5; i++) {
         const x = 64 + 128 * i;
-        this.draw(base + 14, x, 56, 2.7);
+        this.draw(base + i, x, 51, 2.85);
         this.draw([4, 2, 8, 11, 1][i] * 16 + (tick % 2), x, 95, 1.6);
         this.draw(base + 8 + ((tick + i) % 4), x + 46, 87, 1.35);
       }

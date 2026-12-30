@@ -352,7 +352,68 @@ for (const [i, z] of zones.entries()) {
   const [base, tile, accent] = z.colors;
   for (frame = 0; frame < 16; frame++) {
     const wind = frame % 2;
-    if (frame < 4) {
+    if (i === 5 && frame < 5) {
+      // Port-Aube : colombages, vitrines éclairées et auvents aux couleurs des métiers.
+      const cloth = ['#338f87', '#b6453b', '#79539f', '#3676a5', '#aa663a'][
+        frame
+      ];
+      const oak = '#613639',
+        light = '#c58350';
+      box(oak, 3, 10, 26, 18);
+      rect('#d09863', 4, 13, 24, 13);
+      rect('#855047', 3, 24, 26, 3);
+      rect(ink, 12, 16, 8, 12);
+      rect('#342638', 13, 17, 6, 9);
+      rect('#50313a', 14, 17, 1, 9);
+      for (const x of [3, 10, 20, 27]) {
+        rect(oak, x, 11, 2, 16);
+        rect(light, x, 15, 1, 10);
+        rect(ink, x, 25, 2, 2);
+      }
+      for (const x of [5, 22]) {
+        box('#d57836', x, 17, 5, 6);
+        rect('#ffd677', x, 18, 5, 5);
+        rect('#fff6b8', x, 19, 4, 3);
+        rect(oak, x + 2, 17, 1, 6);
+        rect(oak, x, 20, 5, 1);
+        rect(light, x - 1, 23, 7, 1);
+        rect('#21413b', x, 23, 5, 2);
+        for (let j = 0; j < 3; j++)
+          rect(j === 1 ? red : '#7cb34c', x + 2 * j, 22 + (j % 2), 1, 2);
+      }
+      box(oak, 22, 2, 3, 6);
+      rect(light, 22, 2, 4, 1);
+      for (let j = 0; j < 9; j++) {
+        rect(ink, 5 - Math.floor(j / 2), 3 + j, 22 + 2 * Math.floor(j / 2), 2);
+        rect(
+          j % 2 ? '#373451' : '#5b5573',
+          6 - Math.floor(j / 2),
+          3 + j,
+          20 + 2 * Math.floor(j / 2),
+        );
+        for (let k = 6 + (j % 4); k < 26; k += 5) rect('#807390', k, 3 + j, 1);
+      }
+      rect(gold, 6, 3, 20, 1);
+      rect(ink, 1, 11, 30, 4);
+      for (let j = 0; j < 7; j++) {
+        const x = 2 + j * 4,
+          dy = j % 2;
+        const tint = dy ? '#ffe1aa' : cloth;
+        rect(shade(tint, 0.64), x, 11, 4, 5);
+        rect(tint, x, 11, 3, 4);
+        rect(shade(tint, 0.8), x, 14, 4, 1);
+        rect(ink, x + 1, 16, 2, 1);
+      }
+      box(oak, 13, 6, 6, 5);
+      rect('#39283e', 14, 6, 4, 5);
+      rect(gold, 15, 6, 2, 5);
+      rect(gold, 14, 7, 4, 3);
+      rect(cloth, 15, 7, 2, 2);
+      rect('#422733', 10, 27, 12, 2);
+      rect(light, 11, 27, 10);
+      rect('#42313c', 9, 29, 14);
+      rect('#907059', 10, 28, 12);
+    } else if (frame < 4) {
       shadow();
       box('#713f36', 13, 17, 5, 11);
       for (let n = 0; n < 3; n++) {

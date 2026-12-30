@@ -154,7 +154,20 @@ function choose(c: Character) {
     c.weakness +
     '</p><div class="stats">' +
     Object.entries(st.stats)
-      .map(([k, v]) => '<div class="stat"><b>' + v + '</b>' + k + '</div>')
+      .map(
+        ([k, v]) =>
+          '<div class="stat"><b>' +
+          v +
+          '</b>' +
+          (en
+            ? k
+            : k === 'agilite'
+              ? 'agilité'
+              : k === 'vitalite'
+                ? 'vitalité'
+                : k) +
+          '</div>',
+      )
       .join('') +
     '</div>' +
     '<p>PV ' +
@@ -720,7 +733,7 @@ class Arena extends Phaser.Scene {
   slowUntil = 0;
   art!: Atlas;
   preload() {
-    this.load.spritesheet('actors', 'atlas.png?v=091', {
+    this.load.spritesheet('actors', 'atlas.png?v=092', {
       frameWidth: 64,
       frameHeight: 64,
     });
@@ -1030,7 +1043,45 @@ class Arena extends Phaser.Scene {
             .fillTriangle(x - 3, y, x, y + 5, x + 3, y);
         }
       }
-      if (zone === 5) f.fillStyle(0x74f4d0, 0.4).fillCircle(320, 180, 55);
+      if (zone === 5) {
+        // Place centrale et mosaïque en étoile.
+        f.fillStyle(0x222033, 0.55).fillCircle(320, 180, 51);
+        f.fillStyle(0x277073, 0.7).fillCircle(320, 180, 46);
+        f.lineStyle(2, 0xecc88c, 0.8)
+          .strokeCircle(320, 180, 47)
+          .strokeCircle(320, 180, 36);
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4,
+            x = Math.cos(a),
+            y = Math.sin(a);
+          f.fillStyle(0xd2fff0, 0.65).fillTriangle(
+            320,
+            180,
+            320 + x * 34,
+            180 + y * 34,
+            320 + x * 12 - y * 6,
+            180 + y * 12 + x * 6,
+          );
+          f.fillStyle(0x6aeee4, 0.55).fillTriangle(
+            320,
+            180,
+            320 + x * 34,
+            180 + y * 34,
+            320 + x * 12 + y * 6,
+            180 + y * 12 - x * 6,
+          );
+          f.fillStyle(0xf6d289).fillRect(319 + x * 41, 179 + y * 41, 3, 3);
+        }
+        f.fillStyle(0xffdf98).fillCircle(320, 180, 6);
+        for (let i = 0; i < 5; i++) {
+          const x = 64 + i * 128;
+          f.fillStyle(0x241d2c, 0.45).fillEllipse(x, 91, 94, 15);
+          f.fillStyle(0x733744).fillRect(x - 18, 83, 36, 32);
+          f.fillStyle(0xffcc79, 0.7)
+            .fillRect(x - 16, 84, 1, 30)
+            .fillRect(x + 15, 84, 1, 30);
+        }
+      }
       // Murs du donjon, placés hors de la zone où l'on peut marcher.
       if (zone === 4) {
         const wall = (x: number, y: number, w: number, h: number) => {

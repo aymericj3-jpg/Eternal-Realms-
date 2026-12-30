@@ -350,3 +350,31 @@ body:has(#selection:not([hidden])) {
     border-radius: 6px;
   }
 }
+@media (min-width: 1101px) and (min-height: 680px) {
+  #selection .roster {
+    grid-template-rows: repeat(5, minmax(82px, 1fr));
+    align-content: stretch;
+    gap: 10px;
+  }
+  #selection .character-card {
+    padding: 8px;
+    gap: 5px;
+  }
+  #selection .character-card .portrait {
+    width: clamp(54px, 5.1vw, 68px);
+  }
+  #selection .character-card strong {
+    font-size: clamp(12px, 1vw, 14px);
+  }
+  #selection .detail {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #selection .skill-preview div {
+    padding-block: 12px;
+  }
+  #selection .detail-head .portrait {
+    width: clamp(116px, 17vh, 164px);
+  }
+}
