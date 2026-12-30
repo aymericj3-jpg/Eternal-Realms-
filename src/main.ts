@@ -950,6 +950,36 @@ class Arena extends Phaser.Scene {
         f.fillStyle(tile, 0.75).fillRect(x, y + ((b * 13) % 27) - 15, 7, 5);
       }
       if (zone === 5) f.fillStyle(0x74f4d0, 0.4).fillCircle(320, 180, 55);
+      // Murs du donjon, placés hors de la zone où l'on peut marcher.
+      if (zone === 4) {
+        const wall = (x: number, y: number, w: number, h: number) => {
+          f.fillStyle(0x17131f).fillRect(x, y, w, h);
+          for (let by = 0; by < h; by += 8)
+            for (let bx = by % 16 ? -8 : 0; bx < w; bx += 16) {
+              const left = Math.max(0, bx),
+                width = Math.min(w, bx + 15) - left;
+              if (width > 0)
+                f.fillStyle(0x514a5e).fillRect(
+                  x + left,
+                  y + by,
+                  width,
+                  Math.min(7, h - by),
+                );
+            }
+        };
+        wall(0, 0, 640, 30);
+        wall(0, 30, 14, 330);
+        wall(626, 30, 14, 330);
+        wall(14, 346, 612, 14);
+        f.fillStyle(0x8a7f99).fillRect(14, 30, 612, 3);
+        // Porte en bois au centre du mur nord.
+        f.fillStyle(0xb08a4c).fillRect(296, 2, 48, 31);
+        f.fillStyle(0x4a2e1d).fillRect(300, 6, 40, 27);
+        f.fillStyle(0x2a1a12).fillRect(319, 6, 2, 27);
+        f.fillStyle(0xf0c56a)
+          .fillRect(312, 19, 4, 4)
+          .fillRect(324, 19, 4, 4);
+      }
       // Une texture réutilisée pour toutes les zones, sans retracer les tuiles à chaque image.
       const first = !this.textures.exists('terrain');
       f.generateTexture('terrain', WIDTH, HEIGHT);
