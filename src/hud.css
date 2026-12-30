@@ -608,3 +608,23 @@
     min-width: 66px;
   }
 }
+
+/* Boutons plein écran et zoom. */
+#play #view {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  left: calc(var(--l) + 70px);
+  top: calc(var(--t) + 66px);
+}
+#play #view button {
+  font-size: 22px;
+}
+@media (orientation: portrait) {
+  #play #view {
+    flex-direction: column;
+    left: var(--l);
+    top: 35%;
+  }
+}
