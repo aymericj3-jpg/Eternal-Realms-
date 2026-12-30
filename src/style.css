@@ -1407,3 +1407,12 @@ body:not(.no-vfx) [style*='--rarity:#f6ba65'] {
     0 0 10px color-mix(in srgb, var(--rarity) 55%, transparent),
     inset 0 0 8px color-mix(in srgb, var(--rarity) 25%, transparent);
 }
+#expedition summary {
+  cursor:pointer;
+  padding:14px;
+  min-height:44px;
+  color:#efd293;
+  border:1px solid #aa8555;
+  margin-top:10px;
+}
+#expedition select {min-height:44px}

@@ -241,8 +241,8 @@ function hurtMonster(
       undefined,
       r ? cfg.difficulties[r.difficulty].bonus : 0,
     );
-    for (const a of r?.party ?? []) {
-      const b = (t.bonds[a.id] ??= { xp: 0, affinity: 0 });
+    for (const id of new Set(r?.party.map((a) => a.id))) {
+      const b = (t.bonds[id] ??= { xp: 0, affinity: 0 });
       b.xp += Math.ceil(result.xp * 0.3);
     }
     event(events, 'death', m, 'Vaincu');

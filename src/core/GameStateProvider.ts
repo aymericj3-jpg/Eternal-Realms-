@@ -58,6 +58,7 @@ export interface Monster extends Actor {
   boss?: number;
   temporary?: boolean;
   scale?: number;
+  raidHealth?: number;
   blast?: number;
 }
 export interface GameState {

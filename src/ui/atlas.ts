@@ -99,6 +99,7 @@ export class Atlas {
     boss = -1,
     phase = -1,
     alpha = 1,
+    compact = false,
   ) {
     const p = this.poses[index];
     if (!p) return;
@@ -106,8 +107,9 @@ export class Atlas {
     const f = p.sample(id, a, time, skill, phase);
     if (f < 0) return;
     const row = boss >= 0 ? 21 + boss : (rows.get(id) ?? 15);
-    const size =
-      boss >= 0
+    const size = compact
+      ? 0.79
+      : boss >= 0
         ? 2.2 * (0.55 + 0.45 * Math.min(1, (time - p.born) * 3))
         : index === 0
           ? 1.65
@@ -116,7 +118,7 @@ export class Atlas {
     if (rolling(a, time) && a.hp > 0) {
       const progress = 1 - ((a.rollUntil ?? time) - time) / roll.duration;
       const angle = (a.rollX ?? 1) < 0 ? -360 : 360;
-      if (!this.simple && prefs.visual)
+      if (!compact && !this.simple && prefs.visual)
         for (let k = 2; k > 0; k--)
           this.draw(
             row * 16 + 6,
@@ -139,6 +141,7 @@ export class Atlas {
       return;
     }
     this.draw(row * 16 + f, a.x, a.y, size, p.flip, alpha);
+    if (compact) return;
     const w = weapons.indexOf(weapon);
     if (w >= 0 && a.hp > 0) {
       const dir = p.flip ? -1 : 1;

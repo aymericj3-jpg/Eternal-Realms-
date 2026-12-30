@@ -1,4 +1,24 @@
 {
+  "raid": {
+    "sizes": [10, 20, 40, 60],
+    "squad": [
+      "Tank",
+      "Tank",
+      "Soutien",
+      "Soutien",
+      "Dégâts",
+      "Dégâts",
+      "Dégâts",
+      "Dégâts",
+      "Dégâts",
+      "Dégâts"
+    ],
+    "seal": 0.1,
+    "power": 1.65,
+    "health": [2.4, 3.2, 4.1],
+    "trioHealth": 0.52,
+    "reward": [1.25, 1.5, 1.75, 2]
+  },
   "sealDamage": 0.2,
   "zones": [
     {
@@ -57,7 +77,11 @@
     { "name": "Histoire · Le pont des veilleurs", "rooms": [0, 1, 3, 4] },
     { "name": "Procédural · Les galeries", "rooms": [0, 2, 1, 3, 4] },
     { "name": "Quotidien · La faille", "rooms": [1, 2, 3, 4] },
-    { "name": "Infini · La tour", "rooms": [0, 3, 4] }
+    { "name": "Infini · La tour", "rooms": [0, 3, 4] },
+    { "name": "Raid · Le Guetteur", "rooms": [3], "raid": [0] },
+    { "name": "Raid · Varkel", "rooms": [4], "raid": [1] },
+    { "name": "Raid · L’Ancien", "rooms": [5], "raid": [2] },
+    { "name": "Raid · Les trois souverains", "rooms": [6], "raid": [0, 1, 2] }
   ],
   "rooms": [
     { "name": "Le seuil", "wave": ["slime", "wolf"], "traps": [[345, 170]] },
@@ -78,7 +102,13 @@
       ]
     },
     { "name": "Sentinelle", "wave": ["golem"], "traps": [[370, 170]] },
-    { "name": "Le trône", "wave": ["golem"], "traps": [] }
+    { "name": "Le trône", "wave": ["golem"], "traps": [] },
+    { "name": "L’antre de l’Ancien", "wave": ["golem"], "traps": [] },
+    {
+      "name": "Les trois souverains",
+      "wave": ["golem", "golem", "golem"],
+      "traps": []
+    }
   ],
   "bosses": [
     { "name": "Le Guetteur", "hp": 2, "attack": 1.15 },

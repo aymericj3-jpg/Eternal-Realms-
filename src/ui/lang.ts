@@ -2,6 +2,10 @@ import catalog from '../data/en.json';
 import { en } from './settings';
 const words: Record<string, string> = {
   ...catalog,
+  'Les trois souverains': 'The Three Sovereigns',
+  'Le Guetteur': 'The Watcher',
+  'L’Ancien': 'The Elder',
+  'L’antre de l’Ancien': 'The Elder’s Lair',
   Utilisables: 'Usable',
   'Non équipables': 'Restricted',
   Équipés: 'Equipped',

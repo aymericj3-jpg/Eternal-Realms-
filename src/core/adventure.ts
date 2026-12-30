@@ -59,9 +59,31 @@ export function recruit(id: string, role: Role, level: number, i: number) {
 }
 export type Ally = ReturnType<typeof recruit>;
 export interface GroupProvider {
-  find(s: GameState, role: Role): Promise<Ally[]>;
+  find(s: GameState, role: Role, size?: number): Promise<Ally[]>;
 }
-export function compose(s: GameState, role: Role) {
+export const raidBosses = (kind: number) => cfg.dungeons[kind]?.raid;
+export function compose(s: GameState, role: Role, size = 4) {
+  if (cfg.raid.sizes.includes(size)) {
+    const slots = Array.from(
+      { length: size },
+      (_, i) => cfg.raid.squad[i % 10] as Role,
+    );
+    slots.splice(slots.indexOf(role), 1);
+    const counts: Record<Role, number> = { Tank: 0, Soutien: 0, Dégâts: 0 };
+    return slots.map((job, i) => {
+      const ids = cfg.profiles[job]
+        .slice()
+        .sort(
+          (a, b) =>
+            Number(s.travel.favorites.includes(b)) -
+            Number(s.travel.favorites.includes(a)),
+        );
+      const id = ids[counts[job]++ % ids.length];
+      const a = recruit(id, job, s.hero.level, i);
+      a.name += ' · ' + (i + 1);
+      return a;
+    });
+  }
   const missing = roles.slice();
   missing.splice(missing.indexOf(role), 1);
   const used = new Set<string>();
@@ -157,7 +179,8 @@ export function stats(m: Monster) {
       base.hp *
         (1 + n * progression.monsterHealthPerLevel) *
         (b?.hp ?? 1) *
-        (m.scale ?? 1),
+        (m.scale ?? 1) *
+        (m.raidHealth ?? 1),
     ),
     attack:
       base.attack *
@@ -233,6 +256,27 @@ export function room(s: GameState) {
   t.warnings = [];
   t.trapTime = 1;
   Object.assign(s.hero, { x: 110, y: 180, trap: null });
+  const bosses = raidBosses(r.kind);
+  if (bosses) {
+    s.hero.x = 195;
+    r.party.forEach((a, i) =>
+      Object.assign(a, {
+        x: 40 + 23 * Math.floor(i / 10),
+        y: 45 + 30 * (i % 10),
+      }),
+    );
+    bosses.forEach((boss, i) => {
+      spawn(s, 'golem', 450, bosses.length === 1 ? 180 : 80 + i * 100, boss);
+      const m = s.monsters[i];
+      m.scale = cfg.difficulties[r.difficulty].power * cfg.raid.power;
+      m.raidHealth =
+        ((cfg.raid.health[boss] * (1 + r.party.length)) / cfg.bosses[boss].hp) *
+        (bosses.length > 1 ? cfg.raid.trioHealth : 1);
+      m.hp = stats(m).hp;
+      m.blast = 2 + i * 1.35;
+    });
+    return;
+  }
   r.party.forEach((a, i) => Object.assign(a, { x: 120, y: 105 + i * 75 }));
   cfg.rooms[id].wave.forEach((type, i) =>
     spawn(
@@ -259,7 +303,11 @@ export function enter(
     !t.tickets ||
     t.spent >= cfg.dailyLimit ||
     (kind === 2 && t.daily === t.day) ||
-    party.length !== 3
+    !cfg.dungeons[kind] ||
+    !cfg.difficulties[difficulty] ||
+    (raidBosses(kind)
+      ? !cfg.raid.sizes.includes(party.length + 1)
+      : party.length !== 3)
   )
     return false;
   if (kind === 2) t.daily = t.day;
@@ -335,21 +383,26 @@ export function finish(s: GameState) {
   const grade =
       cfg.rewards.find((g) => r.elapsed <= g.seconds) ?? cfg.rewards[3],
     d = cfg.difficulties[r.difficulty];
-  const gold = Math.round(grade.gold * d.reward * r.floor);
+  const raid = raidBosses(r.kind);
+  const multiplier = raid
+    ? cfg.raid.reward[cfg.raid.sizes.indexOf(r.party.length + 1)] *
+      (raid.length > 1 ? 1.5 : 1)
+    : 1;
+  const gold = Math.round(grade.gold * d.reward * r.floor * multiplier);
   copyRewards(s);
   record(s, r.kind === 0 ? 'story' : 'win');
   const drop = reward(
     s,
     true,
     r.level,
-    d.reward,
+    d.reward * multiplier,
     undefined,
-    grade.rarity as Rarity,
+    raid && grade.grade !== 'S' ? 'rare' : (grade.rarity as Rarity),
     d.bonus + r.floor - 1,
   );
   s.progress.gold += gold;
-  for (const a of r.party) {
-    const b = (t.bonds[a.id] ??= { xp: 0, affinity: 0 });
+  for (const id of new Set(r.party.map((a) => a.id))) {
+    const b = (t.bonds[id] ??= { xp: 0, affinity: 0 });
     b.affinity++;
     b.xp += drop.xp;
   }
@@ -407,7 +460,8 @@ export function tickAdventure(
     h = s.hero,
     ai = cfg.ai[t.ai],
     party = r?.party ?? [],
-    members = [h, ...party];
+    members = [h, ...party],
+    raid = r && raidBosses(r.kind);
   const max = (a: (typeof members)[number]) =>
     'max' in a ? a.max : heroStats(s).hp;
   const injure = (a: (typeof members)[number], fraction: number) => {
@@ -466,7 +520,8 @@ export function tickAdventure(
     }
     if ((r.pressure -= dt) <= 0) {
       r.pressure = 4;
-      for (const a of members) if (a.hp > 0) injure(a, cfg.sealDamage);
+      for (const a of members)
+        if (a.hp > 0) injure(a, raid ? cfg.raid.seal : cfg.sealDamage);
     }
     if ((t.trapTime -= dt) <= 0) {
       t.trapTime = 3;
@@ -481,13 +536,25 @@ export function tickAdventure(
         .pop()!;
       if ((m.blast = (m.blast ?? 2) - dt) <= 0) {
         m.blast = phase.interval;
-        t.warnings.push({
-          x: h.x,
-          y: h.y,
-          radius: phase.radius,
-          time: 1.45,
-          power: 0.34,
-        });
+        const warn = (x: number, y: number, radius: number, time = 1.45) =>
+          t.warnings.push({ x, y, radius, time, power: 0.34 });
+        if (!raid) warn(h.x, h.y, phase.radius);
+        else {
+          // Guetteur : salve en ligne. Varkel : onde au contact. Ancien : météores.
+          const radius = Math.round(phase.radius * 0.72);
+          warn(h.x, h.y, radius);
+          if (m.boss === 0) {
+            warn(h.x, h.y - radius * 1.8, radius, 1.65);
+            warn(h.x, h.y + radius * 1.8, radius, 1.65);
+          }
+          if (m.boss === 1) warn(m.x, m.y, phase.radius + 12, 1.8);
+          const live = party.filter((a) => a.hp > 0);
+          const count = Math.ceil(members.length / (m.boss === 2 ? 10 : 20));
+          for (let i = 0; i < count && live.length; i++) {
+            const [a] = live.splice(Math.floor(random(s) * live.length), 1);
+            warn(a.x, a.y, radius, 1.55);
+          }
+        }
       }
     }
   // L’esquive précède la résolution des zones dangereuses.
@@ -504,7 +571,8 @@ export function tickAdventure(
         if (a.hp > 0 && dist(a, w) < w.radius) injure(a, w.power);
   t.warnings = t.warnings.filter((w) => w.time > 0);
   if (!r) return;
-  for (const a of party) {
+  for (let slot = 0; slot < party.length; slot++) {
+    const a = party[slot];
     if (a.hp <= 0) continue;
     a.cooldown -= dt;
     a.skill -= dt;
@@ -526,13 +594,19 @@ export function tickAdventure(
       target = chooseTarget(a, s);
     if (!target) continue;
     if (h.hp <= 0) continue;
+    // En raid les soins restent dans une escouade de dix.
+    const groupStart = 10 * Math.floor((slot + 1) / 10);
+    const patients =
+      raid && a.role === 'Soutien'
+        ? members.slice(groupStart, groupStart + 10)
+        : members;
     const ultimate = a.charge >= 100 && (a.order || r.command !== 0);
     if (ultimate) {
       a.charge = 0;
       a.order = false;
       show(a, c.ultimate.name);
       if (a.role === 'Soutien')
-        for (const b of members) {
+        for (const b of patients) {
           if (b.hp > 0)
             b.hp = Math.min(
               max(b),
@@ -544,16 +618,19 @@ export function tickAdventure(
       continue;
     }
     // Seul le soigneur disponible a besoin de comparer les PV.
-    let weak: (typeof members)[number] = h;
+    let weak: (typeof members)[number] = patients.includes(h) ? h : a;
     if (a.role === 'Soutien' && a.skill <= 0) {
-      let ratio = h.hp / max(h);
-      for (const b of party) {
-        if (b.hp > 0 && b.hp / b.max < ratio) {
+      let ratio = weak.hp / max(weak);
+      for (const b of patients) {
+        if (b.hp > 0 && b.hp / max(b) < ratio) {
           weak = b;
-          ratio = b.hp / b.max;
+          ratio = b.hp / max(b);
         }
       }
-      if (weak.hp < max(weak) * 0.92 || h.effects.length) {
+      if (
+        weak.hp < max(weak) * 0.92 ||
+        (patients.includes(h) && h.effects.length)
+      ) {
         const spell = c.skills[1];
         a.action = spell.name;
         a.skill = spell.cooldown * 0.32;
@@ -561,11 +638,11 @@ export function tickAdventure(
           max(weak),
           weak.hp + Math.round(max(weak) * ai.heal),
         );
-        for (const b of members)
+        for (const b of patients)
           if (b.hp > 0 && b !== weak)
             b.hp = Math.min(max(b), b.hp + Math.round(max(b) * ai.heal * 0.45));
         weak.shield = Math.round(max(weak) * 0.1);
-        h.effects = [];
+        if (patients.includes(h)) h.effects = [];
         a.charge += 20;
         show(weak, '+' + spell.name);
         continue;
@@ -579,7 +656,15 @@ export function tickAdventure(
     const dir =
       d > reach ? 1 : !follow && reach > 95 && d < reach * 0.55 ? -1 : 0;
     a.action = follow ? 'Suivre' : 'Attaque';
-    if (dir) move(a, (goal.x - a.x) * dir, (goal.y - a.y) * dir, ai.speed * dt);
+    if (raid && !follow) {
+      // Répartir les alliés autour de leur cible sans bloquer leur portée.
+      const angle = slot * 2.39996;
+      const radius = c.range * (0.62 + 0.1 * (slot % 4));
+      const x = target.x + Math.cos(angle) * radius - a.x,
+        y = target.y + Math.sin(angle) * radius - a.y;
+      if (Math.hypot(x, y) > 4) move(a, x, y, ai.speed * dt);
+    } else if (dir)
+      move(a, (goal.x - a.x) * dir, (goal.y - a.y) * dir, ai.speed * dt);
     if (a.role === 'Tank' && dist(a, target) < 115 && !follow && a.skill <= 0) {
       a.guard = 4;
       a.skill = 6;

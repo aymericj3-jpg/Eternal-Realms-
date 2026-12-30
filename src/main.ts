@@ -588,33 +588,60 @@ function updateHud(s: GameState) {
   writeText(el('atlas'), r ? 'Groupe' : 'Monde');
   writeText(el('auto'), t.auto ? 'Auto ✓' : 'Auto');
   el('auto').setAttribute('aria-pressed', String(t.auto));
+  const raid = r && cfg.dungeons[r.kind].raid;
   const boss = s.monsters.find((m) => m.boss !== undefined && m.hp > 0);
   writeText(
     el('location'),
-    (r
-      ? 'Étage ' +
-        r.floor +
-        ' · ' +
-        cfg.rooms[r.rooms[r.index]].name +
-        ' · ' +
-        Math.floor(r.elapsed) +
-        ' s · ' +
-        commands[r.command]
-      : cfg.zones[t.zone].name +
-        (t.event ? ' · ' + t.event + ' ' + Math.ceil(t.delay) + ' s' : '')) +
-      (boss
-        ? ' · ' +
-          cfg.bosses[boss.boss!].name +
-          ' P' +
-          cfg.phases.filter((p) => boss.hp / monsterStats(boss).hp <= p.below)
-            .length
-        : ''),
+    raid && r
+      ? 'Raid · ' +
+          (r.party.filter((a) => a.hp > 0).length + Number(h.hp > 0)) +
+          '/' +
+          (r.party.length + 1) +
+          ' · ' +
+          Math.floor(r.elapsed) +
+          ' s'
+      : (r
+          ? 'Étage ' +
+            r.floor +
+            ' · ' +
+            cfg.rooms[r.rooms[r.index]].name +
+            ' · ' +
+            Math.floor(r.elapsed) +
+            ' s · ' +
+            commands[r.command]
+          : cfg.zones[t.zone].name +
+            (t.event
+              ? ' · ' + t.event + ' ' + Math.ceil(t.delay) + ' s'
+              : '')) +
+          (boss
+            ? ' · ' +
+              cfg.bosses[boss.boss!].name +
+              ' P' +
+              cfg.phases.filter(
+                (p) => boss.hp / monsterStats(boss).hp <= p.below,
+              ).length
+            : ''),
   );
 
-  if (boss) {
+  if (raid && raid.length > 1) {
+    const live = s.monsters.filter((m) => m.hp > 0);
+    bossBar(
+      '',
+      0,
+      1,
+      live.map((m) => {
+        const ratio = m.hp / monsterStats(m).hp;
+        return {
+          name: tr(cfg.bosses[m.boss!].name),
+          ratio,
+          phase: cfg.phases.filter((p) => ratio <= p.below).length,
+        };
+      }),
+    );
+  } else if (boss) {
     const ratio = boss.hp / monsterStats(boss).hp;
     bossBar(
-      cfg.bosses[boss.boss!].name,
+      tr(cfg.bosses[boss.boss!].name),
       ratio,
       cfg.phases.filter((p) => ratio <= p.below).length,
     );
@@ -728,7 +755,11 @@ class Arena extends Phaser.Scene {
   slow = 0;
   emit(e: Event) {
     sound(e.kind);
-    if ((e.kind === 'damage' || e.kind === 'poison' || e.kind === 'burn') && !visibleAt(e.x, e.y, 72)) return;
+    if (
+      (e.kind === 'damage' || e.kind === 'poison' || e.kind === 'burn') &&
+      !visibleAt(e.x, e.y, 72)
+    )
+      return;
     this.ambience.emit(e, state!.time, this.low);
     if (!prefs.visual) return;
     if (e.kind === 'critical' && !this.low && prefs.impact) {
@@ -836,7 +867,8 @@ class Arena extends Phaser.Scene {
       }
       this.frameCount++;
       if (now - this.sampledAt >= 1000) {
-        writeText(this.fpsLabel,
+        writeText(
+          this.fpsLabel,
           Math.round((this.frameCount * 1000) / (now - this.sampledAt)) +
             ' FPS',
         );
@@ -988,9 +1020,7 @@ class Arena extends Phaser.Scene {
         f.fillStyle(0xb08a4c).fillRect(296, 2, 48, 31);
         f.fillStyle(0x4a2e1d).fillRect(300, 6, 40, 27);
         f.fillStyle(0x2a1a12).fillRect(319, 6, 2, 27);
-        f.fillStyle(0xf0c56a)
-          .fillRect(312, 19, 4, 4)
-          .fillRect(324, 19, 4, 4);
+        f.fillStyle(0xf0c56a).fillRect(312, 19, 4, 4).fillRect(324, 19, 4, 4);
       }
       // Une texture réutilisée pour toutes les zones, sans retracer les tuiles à chaque image.
       const first = !this.textures.exists('terrain');
@@ -998,7 +1028,18 @@ class Arena extends Phaser.Scene {
       if (first) this.add.image(0, 0, 'terrain').setOrigin(0).setDepth(-1);
     }
     this.art.begin(zone, state.time, this.low || !prefs.visual);
-    for (const e of events) this.emit(e);
+    let budget = 5;
+    for (const e of events) {
+      if (
+        r &&
+        r.party.length > 3 &&
+        (e.kind === 'damage' || e.kind === 'skill') &&
+        !e.text.startsWith('−') &&
+        budget-- <= 0
+      )
+        continue;
+      this.emit(e);
+    }
     this.ambience.draw(zone, state.time, h.x, h.y, this.low);
     for (const w of t.warnings)
       g.fillStyle(
@@ -1018,9 +1059,21 @@ class Arena extends Phaser.Scene {
         .fillRect(t.chest.x - 12, t.chest.y - 8, 24, 16)
         .lineStyle(3, 0xffcf54)
         .strokeRect(t.chest.x - 12, t.chest.y - 8, 24, 16);
+    const compact = !!r && r.party.length > 3;
     for (let i = 0; r && i < r.party.length; i++) {
       const a = interpolate(r.party[i], prev?.travel.run?.party[i], alpha);
-      this.art.actor(i + 1, a.id, a, state.time, a.skill, a.gear[0]?.type);
+      this.art.actor(
+        i + 1,
+        a.id,
+        a,
+        state.time,
+        a.skill,
+        a.gear[0]?.type,
+        -1,
+        -1,
+        compact ? 0.82 : 1,
+        compact,
+      );
       if (a.hp > 0) {
         const color =
           a.role === 'Tank'
@@ -1028,6 +1081,16 @@ class Arena extends Phaser.Scene {
             : a.role === 'Soutien'
               ? 0x76eea2
               : 0xffb779;
+        if (compact) {
+          if (visibleAt(a.x, a.y))
+            g.fillStyle(color).fillRect(
+              a.x - 5,
+              a.y - 13,
+              (10 * a.hp) / a.max,
+              2,
+            );
+          continue;
+        }
         g.lineStyle(2, color).strokeCircle(a.x, a.y, 17);
         this.bar(a.x, a.y, a.hp, a.max, true);
       }
@@ -1039,7 +1102,7 @@ class Arena extends Phaser.Scene {
         prior = prev?.monsters[i];
       if (current.hp <= 0) {
         this.art.actor(
-          i + 4,
+          i + (r?.party.length ?? 3) + 1,
           current.type,
           current,
           state.time,
@@ -1066,7 +1129,7 @@ class Arena extends Phaser.Scene {
               ? 1
               : 0;
       this.art.actor(
-        i + 4,
+        i + (r?.party.length ?? 3) + 1,
         m.type,
         m,
         state.time,
@@ -1096,6 +1159,7 @@ class Arena extends Phaser.Scene {
         .strokeCircle(h.trap.x, h.trap.y, 12)
         .strokeRect(h.trap.x - 6, h.trap.y - 6, 12, 12);
     }
+    if (compact) g.lineStyle(2, 0xffe177).strokeCircle(h.x, h.y, 19);
     const weapon = itemForSlot(state, 'weapon');
     this.art.actor(
       0,

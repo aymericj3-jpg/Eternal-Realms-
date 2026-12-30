@@ -1,7 +1,9 @@
+import { en } from './settings';
 import { tr } from './lang';
 import { tracked, complete } from '../core/quests';
 import {
   cfg,
+  raidBosses,
   commands,
   compose,
   enter,
@@ -16,11 +18,11 @@ import {
 import { character } from '../core/characters';
 import type { GameState } from '../core/GameStateProvider';
 const provider: GroupProvider = {
-  async find(s, role) {
+  async find(s, role, size) {
     await new Promise((resolve) =>
       setTimeout(resolve, 2000 + Math.random() * 3000),
     );
-    return compose(s, role);
+    return compose(s, role, size);
   },
 };
 const options = (names: string[], selected: number) =>
@@ -39,7 +41,8 @@ const options = (names: string[], selected: number) =>
 const roles: Role[] = ['Tank', 'Dégâts', 'Soutien'];
 export function expedition(root: HTMLElement, s: GameState, close: () => void) {
   const t = s.travel;
-  let kind = 0,
+  let sizeIndex = 0,
+    kind = 0,
     difficulty = 0,
     role = 1,
     party: Ally[] = [],
@@ -56,6 +59,43 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
     const e = document.createElement(tag);
     e.textContent = tr(msg);
     root.append(e);
+  }
+  function roster(list: Ally[], active: boolean) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent =
+      (en ? 'AI companions' : 'Compagnons IA') +
+      ' · ' +
+      list.filter((a) => a.hp > 0).length +
+      '/' +
+      list.length;
+    details.append(summary);
+    for (const a of list) {
+      const p = document.createElement('p');
+      p.textContent = tr(
+        a.name +
+          ' · ' +
+          character(a.id).name +
+          ' · ' +
+          a.role +
+          ' · ' +
+          (active
+            ? Math.ceil(a.hp) +
+              '/' +
+              a.max +
+              ' PV · ' +
+              a.action +
+              ' · Rage ' +
+              Math.min(100, a.charge) +
+              ' %'
+            : 'niv. ' +
+              a.level +
+              ' · ' +
+              a.gear.map((i) => i.name).join(' / ')),
+      );
+      details.append(p);
+    }
+    root.append(details);
   }
   function select(
     label: string,
@@ -86,6 +126,21 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
         search++;
         close();
       });
+    const raid = raidBosses(r?.kind ?? kind);
+    const size = raid ? cfg.raid.sizes[sizeIndex] : 4;
+    if (!r)
+      button(
+        raid
+          ? en
+            ? 'World & dungeons'
+            : 'Monde et donjons'
+          : 'Raids · 10 / 20 / 40 / 60',
+        () => {
+          kind = raid ? 0 : cfg.dungeons.findIndex((d) => d.raid);
+          party = [];
+          render();
+        },
+      ).className = 'primary';
     select(
       'Niveau de l’IA',
       cfg.ai.map((x) => x.name),
@@ -94,21 +149,23 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
     );
     if (r) {
       line(r.result || cfg.rooms[r.rooms[r.index]].name, 'h2');
-      for (const a of r.party)
-        line(
-          a.name +
-            ' · ' +
-            a.role +
-            ' · ' +
-            a.hp +
-            '/' +
-            a.max +
-            ' PV · ' +
-            a.action +
-            ' · Rage ' +
-            Math.min(100, a.charge) +
-            ' %',
-        );
+      if (raid) line(cfg.dungeons[r.kind].name + ' · ' + (r.party.length + 1));
+      if (!raid)
+        for (const a of r.party)
+          line(
+            a.name +
+              ' · ' +
+              a.role +
+              ' · ' +
+              a.hp +
+              '/' +
+              a.max +
+              ' PV · ' +
+              a.action +
+              ' · Rage ' +
+              Math.min(100, a.charge) +
+              ' %',
+          );
       if (!r.result)
         commands.forEach((name, i) =>
           button(
@@ -135,30 +192,33 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
         travel(s, 5);
         close();
       });
+      if (raid) roster(r.party, true);
       return;
     }
-    line('Téléportation · ' + cfg.zones[t.zone].name, 'h2');
-    const mission = tracked(s.progress.journal);
-    cfg.zones.forEach((z, i) =>
-      button(
-        (mission?.zone === i && !complete(s.progress.journal, mission)
-          ? '◆ '
-          : '') +
-          z.name +
-          (i === 5
-            ? ''
-            : ' · niv. ' +
-              z.level +
-              ' · XP ×' +
-              xpRate(i, s.hero.level).toFixed(2)),
-        () => {
-          travel(s, i);
-          close();
-        },
-        i === t.zone,
-      ),
-    );
-    line('Recherche de donjon', 'h2');
+    if (!raid) {
+      line('Téléportation · ' + cfg.zones[t.zone].name, 'h2');
+      const mission = tracked(s.progress.journal);
+      cfg.zones.forEach((z, i) =>
+        button(
+          (mission?.zone === i && !complete(s.progress.journal, mission)
+            ? '◆ '
+            : '') +
+            z.name +
+            (i === 5
+              ? ''
+              : ' · niv. ' +
+                z.level +
+                ' · XP ×' +
+                xpRate(i, s.hero.level).toFixed(2)),
+          () => {
+            travel(s, i);
+            close();
+          },
+          i === t.zone,
+        ),
+      );
+      line('Recherche de donjon', 'h2');
+    } else line(en ? 'Choose your raid' : 'Choisis ton raid', 'h2');
     line(
       t.tickets +
         '/' +
@@ -169,12 +229,23 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
         (cfg.dailyLimit - t.spent) +
         ' départs restants aujourd’hui (UTC)',
     );
+    const choices = cfg.dungeons
+      .map((d, i) => ({ ...d, i }))
+      .filter((d) => !!d.raid === !!raid);
     select(
-      'Donjon',
-      cfg.dungeons.map((d) => d.name),
-      kind,
-      (i) => (kind = i),
+      raid ? 'Boss' : 'Donjon',
+      choices.map((d) => d.name),
+      choices.findIndex((d) => d.i === kind),
+      (i) => (kind = choices[i].i),
     );
+    if (raid) {
+      select(
+        en ? 'Group size' : 'Effectif',
+        cfg.raid.sizes.map((n) => n + (en ? ' fighters' : ' combattants')),
+        sizeIndex,
+        (i) => (sizeIndex = i),
+      );
+    }
     select(
       'Difficulté',
       cfg.difficulties.map((d) => d.name + ' · équipement +' + d.bonus),
@@ -182,20 +253,54 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
       (i) => (difficulty = i),
     );
     select('Mon rôle', roles, role, (i) => (role = i));
-    line(
-      'Les sceaux infligent ' +
-        Math.round(cfg.sealDamage * 100) +
-        ' % de PV toutes les 4 s. Évite les cercles rouges. Si tu choisis Soutien, prends un héros soigneur.',
-    );
+    if (raid) {
+      line(
+        (en ? 'You + ' : 'Toi + ') +
+          (size - 1) +
+          (en ? ' AI · ' : ' IA · ') +
+          size / 5 +
+          ' tanks · ' +
+          size / 5 +
+          (en ? ' healers · ' : ' soutiens · ') +
+          size * 0.6 +
+          (en ? ' damage dealers' : ' dégâts'),
+      );
+      const hints = en
+        ? [
+            'Watcher · dodge the line',
+            'Varkel · leave the shockwave',
+            'Elder · spread out for meteors',
+          ]
+        : [
+            'Guetteur · évite la ligne',
+            'Varkel · sors de l’onde de choc',
+            'Ancien · dispersez-vous sous les météores',
+          ];
+      line(raid.map((i) => hints[i]).join('   /   '));
+      line(
+        en
+          ? 'Three phases per boss. Lose 10% HP every 4 s. Rare or better chest on victory.'
+          : 'Trois phases par boss. Perte de 10 % des PV toutes les 4 s. Coffre rare ou supérieur en cas de victoire.',
+      );
+    } else
+      line(
+        'Les sceaux infligent ' +
+          Math.round(cfg.sealDamage * 100) +
+          ' % de PV toutes les 4 s. Évite les cercles rouges. Si tu choisis Soutien, prends un héros soigneur.',
+      );
     const daily = kind === 2 && t.daily === t.day;
     if (!party.length) {
       const b = button(
-        daily ? 'Déjà joué aujourd’hui' : 'Rechercher 3 compagnons IA',
+        daily
+          ? 'Déjà joué aujourd’hui'
+          : en
+            ? 'Find ' + (size - 1) + ' AI companions'
+            : 'Rechercher ' + (size - 1) + ' compagnons IA',
         async () => {
           const token = ++search;
           b.disabled = true;
           b.textContent = tr('Recherche en cours…');
-          const result = await provider.find(s, roles[role]);
+          const result = await provider.find(s, roles[role], size);
           if (token !== search) return;
           party = result;
           render();
@@ -203,24 +308,34 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
         daily || !t.tickets || t.spent >= cfg.dailyLimit,
       );
     } else {
-      for (const a of party)
-        line(
-          a.name +
-            ' · ' +
-            character(a.id).name +
-            ' niv. ' +
-            a.level +
-            ' · ' +
-            a.role +
-            ' · ' +
-            a.gear.map((i) => i.name).join(' / '),
-        );
-      button('Entrer · 1 entrée', () => {
-        if (enter(s, kind, difficulty, roles[role], party, Date.now())) close();
-        else render();
-      }).className = 'primary';
+      if (!raid)
+        for (const a of party)
+          line(
+            a.name +
+              ' · ' +
+              character(a.id).name +
+              ' niv. ' +
+              a.level +
+              ' · ' +
+              a.role +
+              ' · ' +
+              a.gear.map((i) => i.name).join(' / '),
+          );
+      button(
+        raid
+          ? en
+            ? 'Launch raid · 1 ticket'
+            : 'Lancer le raid · 1 entrée'
+          : 'Entrer · 1 entrée',
+        () => {
+          if (enter(s, kind, difficulty, roles[role], party, Date.now()))
+            close();
+          else render();
+        },
+      ).className = 'primary';
+      if (raid) roster(party, false);
     }
-    if (t.zone === 5) {
+    if (!raid && t.zone === 5) {
       line('Auberge · recrutement', 'h2');
       line('Les recrues sont prioritaires pour les places de leur rôle.');
       for (const role of roles)

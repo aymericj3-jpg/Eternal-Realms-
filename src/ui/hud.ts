@@ -58,7 +58,9 @@ export function radar(s: GameState, canvas: HTMLCanvasElement) {
       point(64 + i * 128, 90, active && q.npc === i ? '#ffcd42' : '#a3dac8', 4);
   if (t.chest) point(t.chest.x, t.chest.y, '#ffcd42', 6);
   if (t.run)
-    for (const a of t.run.party) if (a.hp > 0) point(a.x, a.y, '#46ffb7', 4);
+    for (const a of t.run.party)
+      if (a.hp > 0)
+        point(a.x, a.y, '#46ffb7', t.run.party.length > 3 ? 1.5 : 4);
   point(s.hero.x, s.hero.y, '#122434', 8);
   point(s.hero.x, s.hero.y, 'white', 5);
 }

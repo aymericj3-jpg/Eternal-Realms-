@@ -1,4 +1,4 @@
-# Eternal Realms — 0.8.4
+# Eternal Realms — 0.9.0
 
 Dans Menu, utilisez − et + pour régler la vue. Touchez le pourcentage pour revenir à 100 %. Le réglage est conservé sur cet appareil. Le bouton ⛶ apparaît si le navigateur accepte le plein écran.
 
@@ -102,3 +102,12 @@ Dans Options, choisis Haute pour observer la météo, le cycle lumineux, les lue
 Le bouton Attaque désigne la cible la plus proche et en approche pendant trois secondes au maximum. Le joystick ou la roulade interrompt cette approche. Les frappes automatiques conservent leur cadence habituelle. La mini-carte ouvre Monde. Boutique propose un trajet à Port-Aube hors donjon. Le menu regroupe le camp, le changement de personnage, les options et l’export JSON.
 
 Dans Inventaire, touche une pièce équipée ou un objet de la réserve pour ouvrir sa fiche. Les filtres sont en bas. Les panneaux de gauche et de droite défilent indépendamment en paysage pour accéder aux bonus d’ensemble et à la fusion.
+
+## Raids à 10, 20, 40 et 60
+
+Depuis la mini-carte ou Menu → Monde, touchez Raids. Choisissez un boss ou Les trois souverains pour les affronter simultanément, puis l’effectif, la difficulté et votre rôle. Recherchez les compagnons IA et lancez le raid. Le joueur est compris dans l’effectif. Chaque départ consomme une entrée de donjon. Les raids fonctionnent hors ligne sans matchmaking réseau.
+
+- Le Guetteur cible une ligne, Varkel déclenche une onde autour de lui et l’Ancien vise plusieurs positions.
+- Les soins des compagnons sont répartis par escouade de dix. Ouvrez la mini-carte pour consulter l’équipe ou donner un ordre.
+- Chaque boss passe en phase 2 à 65 % de PV et en phase 3 à 30 %. Il faut vaincre tous les boss avant de recevoir le coffre final.
+- Les tailles, les rôles, la vie et les récompenses se règlent dans src/data/adventure.json.

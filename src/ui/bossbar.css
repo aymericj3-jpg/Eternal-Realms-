@@ -13,11 +13,13 @@
 }
 #bossbar b {
   display: block;
-  font: bold 13px Georgia, serif;
+  font:
+    bold 13px Georgia,
+    serif;
   color: #ffdf8a;
   text-shadow: 0 1px 3px #000;
 }
-#bossbar div {
+#bossbar div div {
   height: 10px;
   background: #1b0d12;
   border: 2px solid #d5ab67;
@@ -52,4 +54,30 @@
   #bossbar.enter b {
     animation: none;
   }
+}
+#bossbar.trio {
+  display: flex;
+  gap: 5px;
+  width: min(54vw, 550px);
+}
+#bossbar.trio > div {
+  flex: 1;
+}
+#bossbar.trio b {
+  font-size: 12px;
+}
+#bossbar.trio div div {
+  height: 7px;
+}
+#bossbar.trio > div:nth-child(2) span {
+  background: #eeb151;
+}
+#bossbar.trio > div:nth-child(3) span {
+  background: #c490ff;
+}
+#bossbar.trio.enter b {
+  animation: none;
+}
+#bossbar.trio[hidden] {
+  display: none;
 }
