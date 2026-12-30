@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import {
   active,
   claim,
@@ -39,7 +40,7 @@ export function journal(
     label = '',
   ) {
     const e = document.createElement(tag);
-    e.textContent = label;
+    e.textContent = tr(label);
     parent.append(e);
     return e;
   }

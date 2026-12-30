@@ -1,3 +1,4 @@
+import { localize } from './lang';
 import { character, type Stats } from '../core/characters';
 import type { GameState } from '../core/GameStateProvider';
 import {
@@ -370,6 +371,7 @@ export function management(
           .join('') +
         '</div></section></div>';
     }
+    localize(root);
   }
   function itemDetail(s: GameState, item: Item) {
     const c = character(s.hero.characterId),

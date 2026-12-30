@@ -37,7 +37,7 @@ Ville, marchand, forgeron, alchimiste, guérisseur, maître de classe, dialogues
 
 Auto-combat, gains hors ligne plafonnés à 8 h, résumé, connexion quotidienne, succès, familiers, sauvegardes toutes les 30 s, migrations.
 
-## Étape 7 — interface, son, langues
+## Étape 7 — interface, son, langues (0.7.0, anglais en bêta)
 
 HUD, menus responsives paysage, français/anglais, volume, qualité, touches, audio original ou libre déclaré dans CREDITS, debug.
 

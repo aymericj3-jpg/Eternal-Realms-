@@ -1,4 +1,4 @@
-# Eternal Realms — 0.6.0
+# Eternal Realms — 0.7.0
 
 Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.
@@ -68,3 +68,13 @@ En mode Auto, la consommation d’une potion sous 30 % de PV nécessite de coche
 Après une minute complète d’absence, les gains du dernier héros sont crédités automatiquement au retour, jusqu’à huit heures. Le bilan indique XP, niveaux, or et matériaux. Aucun combat, chapitre ou donjon n’est validé hors ligne. Les paramètres sont dans src/data/camp.json.
 
 La sauvegarde v4 est écrite toutes les 30 secondes, lors des actions importantes et à la mise en arrière-plan. Les copies v2 et v3 restent disponibles. La première migration initialise l’horodatage sans attribuer de gains antérieurs. Utiliser un seul onglet de jeu pour éviter les conflits de sauvegarde. Les données et l’horloge sont locales.
+
+## Étape 7 — options
+
+Sur la sélection ou en jeu, ouvre Options. Le choix de langue recharge la page. Reprends ensuite la partie. Le français reste la langue initiale. La version anglaise couvre les héros, les dialogues, les quêtes et les commandes principales. Certains libellés, notamment les objets et messages de combat, restent en français.
+
+La musique est initialement coupée. Monte le volume puis enregistre. Les effets ont leur propre volume. Les neuf raccourcis correspondent à haut, gauche, bas, droite, puis aux cinq compétences. Les flèches restent disponibles.
+
+En paysage, teste le joystick et les compétences avec deux doigts. Compare Auto et Basse avec `?fps=1`. Auto simplifie les effets sous 42 FPS et rétablit les détails après une remontée durable au-dessus de 55 FPS. Les avertissements des boss restent visibles.
+
+Sur une partie de test uniquement, ajoute `?debug=1&fps=1` et ouvre Options pendant le jeu. Les trois boutons de test changent définitivement la sauvegarde locale.

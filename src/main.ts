@@ -1,3 +1,6 @@
+import { prefs, settings, sound, key, en } from './ui/settings';
+import { tr, localize } from './ui/lang';
+import { debugReward } from './core/debug';
 import { journal } from './ui/journal';
 import { drink, refresh, tracked, complete, people } from './core/quests';
 import { interpolate } from './ui/motion';
@@ -182,6 +185,7 @@ function choose(c: Character) {
     '</small></div></div><button class="primary" id="start">Jouer : ' +
     c.name +
     '</button>';
+  localize(el('detail'));
   el('start').onclick = () => start(c);
 }
 for (const c of characters) {
@@ -198,6 +202,45 @@ for (const c of characters) {
   b.onclick = () => choose(c);
   el('roster').append(b);
 }
+localize(el('roster'));
+localize(el('selection').querySelector('header')!);
+localize(el('play').querySelector('header')!);
+function hints() {
+  el('play').querySelector('.hint')!.textContent =
+    (en ? 'Move' : 'Déplacement') +
+    ' · ' +
+    prefs.keys.slice(0, 4).join(' ').toUpperCase() +
+    ' / ↕ ↔ · ' +
+    (en ? 'Skills' : 'Compétences') +
+    ' · ' +
+    prefs.keys.slice(4).join(' ');
+}
+hints();
+el('prefs').onclick = () => settings(hints);
+el('settings').onclick = () => {
+  if (!state || !running) return;
+  resetInput();
+  pending = undefined;
+  running = false;
+  settings(
+    () => {
+      hints();
+      if (state) {
+        running = true;
+        updateHud(state);
+      }
+    },
+    (a) => {
+      if (!state) return false;
+      const ok = debugReward(state, a);
+      if (ok) {
+        save(state);
+        updateHud(state);
+      }
+      return ok;
+    },
+  );
+};
 choose(selected);
 el('resume').hidden = !state;
 el('resume').onclick = () => {
@@ -227,8 +270,8 @@ function start(c: Character) {
     const b = document.createElement('button');
     b.className = 'skill-button' + (i === 4 ? ' ultimate' : '');
     b.id = 'skill-' + i;
-    b.title = s.name + ' · ' + effectNames[s.effect];
-    b.innerHTML = '<b>' + s.name + '</b><span></span>';
+    b.title = tr(s.name + ' · ' + effectNames[s.effect]);
+    b.innerHTML = '<b>' + tr(s.name) + '</b><span></span>';
     b.onclick = () => {
       pending = i;
     };
@@ -348,13 +391,13 @@ el('inventory-open').onclick = () => {
 };
 window.addEventListener('keydown', (e) => {
   if (!running) return;
-  const k = e.key.toLowerCase();
+  const k = key(e.key);
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k))
     e.preventDefault();
   keys.add(k);
   if (/^[1-5]$/.test(k) && !e.repeat) pending = Number(k) - 1;
 });
-window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+window.addEventListener('keyup', (e) => keys.delete(key(e.key)));
 function resetInput() {
   pointer = null;
   keys.clear();
@@ -410,11 +453,13 @@ joystick.onpointerup = release;
 joystick.onpointercancel = release;
 joystick.onlostpointercapture = release;
 function writeText(node: HTMLElement, text: string) {
+  text = tr(text);
   if (node.textContent !== text) node.textContent = text;
 }
 function meter(id: string, value: number, max: number, label: string) {
-  el(id + '-fill').style.width =
-    Math.max(0, Math.min(100, (value / max) * 100)) + '%';
+  const width = Math.max(0, Math.min(100, (value / max) * 100)) + '%';
+  const bar = el(id + '-fill');
+  if (bar.style.width !== width) bar.style.width = width;
   writeText(el(id + '-label'), label);
 }
 function updateHud(s: GameState) {
@@ -562,7 +607,13 @@ class Arena extends Phaser.Scene {
     for (let i = 0; i < 12; i++)
       this.fx.push(this.add.graphics().setDepth(2).setVisible(false));
   }
+  maxHpLevel = 0;
+  low = false;
+  slow = 0;
   emit(e: Event) {
+    sound(e.kind);
+    if (this.low && (e.kind === 'damage' || e.kind === 'skill')) return;
+
     const t = this.float[this.cursor++ % this.float.length];
     this.tweens.killTweensOf(t);
     const color =
@@ -591,7 +642,7 @@ class Arena extends Phaser.Scene {
       duration: 740,
       onComplete: () => t.setVisible(false),
     });
-    if (e.kind === 'skill') {
+    if (e.kind === 'skill' && prefs.quality !== 'medium') {
       const fx = this.fx[this.fxCursor++ % this.fx.length];
       this.tweens.killTweensOf(fx);
       fx.clear()
@@ -608,6 +659,14 @@ class Arena extends Phaser.Scene {
     }
   }
   bar(x: number, y: number, hp: number, max: number, hero = false) {
+    if (this.low) {
+      this.g
+        .fillStyle(0x172326)
+        .fillRect(x - 18, y - 25, 36, 5)
+        .fillStyle(hero ? 0x9be394 : 0xe98b76)
+        .fillRect(x - 18, y - 25, 36 * Math.max(0, hp / max), 5);
+      return;
+    }
     this.g.fillStyle(0x172326).fillRoundedRect(x - 18, y - 25, 36, 5, 2);
     this.g
       .fillStyle(hero ? 0x9be394 : 0xe98b76)
@@ -623,7 +682,17 @@ class Arena extends Phaser.Scene {
   accumulator = 0;
   update(_time: number, delta: number) {
     if (!running || !state || document.hidden) return;
-    refresh(state.progress.journal, Date.now());
+    if (this.hudElapsed === 0) {
+      refresh(state.progress.journal, Date.now());
+      const fps = this.game.loop.actualFps;
+      this.slow = Math.min(
+        24,
+        Math.max(0, this.slow + (fps < 42 ? 2 : fps > 55 ? -1 : 0)),
+      );
+      this.low =
+        prefs.quality === 'low' ||
+        (prefs.quality === 'auto' && this.slow >= 12);
+    }
     if (this.fpsLabel) {
       const now = performance.now();
       if (!this.sampledAt || now - this.sampledAt > 2000) {
@@ -673,7 +742,11 @@ class Arena extends Phaser.Scene {
     this.lastFrame = state;
     const prev = this.previous,
       alpha = this.accumulator / 25;
-    if (this.profile !== state.progress) {
+    if (
+      this.profile !== state.progress ||
+      this.maxHpLevel !== state.hero.level
+    ) {
+      this.maxHpLevel = state.hero.level;
       this.profile = state.progress;
       this.maxHp = heroStats(state).hp;
     }
@@ -693,7 +766,7 @@ class Arena extends Phaser.Scene {
       if (zone === 5 && !this.labels.length)
         this.labels = people.map((p, i) =>
           this.add
-            .text(64 + 128 * i, 121, p.role, {
+            .text(64 + 128 * i, 121, tr(p.role), {
               fontSize: '12px',
               fontFamily: 'system-ui',
               backgroundColor: '#152428',
@@ -754,10 +827,11 @@ class Arena extends Phaser.Scene {
       f.generateTexture('terrain', WIDTH, HEIGHT);
       if (first) this.add.image(0, 0, 'terrain').setOrigin(0).setDepth(-1);
     }
-    g.fillStyle(
-      0x0b102b,
-      0.26 * (1 - Math.cos(state.time / 45)) * 0.5,
-    ).fillRect(0, 0, 640, 360);
+    if (!this.low)
+      g.fillStyle(
+        0x0b102b,
+        0.26 * (1 - Math.cos(state.time / 45)) * 0.5,
+      ).fillRect(0, 0, 640, 360);
     for (const w of t.warnings)
       g.fillStyle(0xff3030, 0.22)
         .fillCircle(w.x, w.y, w.radius)
@@ -831,10 +905,13 @@ class Arena extends Phaser.Scene {
         alpha,
       );
       const md = monsterStats(m),
-        col = Phaser.Display.Color.HexStringToColor(md.color).color;
-      g.fillStyle(0x101b19, 0.4).fillEllipse(m.x, m.y + 11, 31, 10);
+        col = parseInt(md.color.slice(1), 16);
+      if (!this.low && prefs.quality !== 'medium')
+        g.fillStyle(0x101b19, 0.4).fillEllipse(m.x, m.y + 11, 31, 10);
       g.fillStyle(col);
-      if (m.type === 'slime') g.fillRoundedRect(m.x - 15, m.y - 9, 30, 22, 10);
+      if (this.low) g.fillRect(m.x - 11, m.y - 10, 22, 22);
+      else if (m.type === 'slime')
+        g.fillRoundedRect(m.x - 15, m.y - 9, 30, 22, 10);
       else if (m.type === 'wisp') g.fillCircle(m.x, m.y, 10);
       else if (m.type === 'golem')
         g.fillRoundedRect(m.x - 15, m.y - 15, 30, 30, 5);
@@ -873,7 +950,7 @@ class Arena extends Phaser.Scene {
               .color
           : fallback;
       };
-      const original = Phaser.Display.Color.HexStringToColor(c.color).color;
+      const original = parseInt(c.color.slice(1), 16);
       const col = colorOf('chest', original);
       const equippedWeapon = itemForSlot(state, 'weapon'),
         weaponType = equippedWeapon?.type ?? c.allowedWeapons[0];
@@ -971,7 +1048,7 @@ class Arena extends Phaser.Scene {
     }
     for (const e of events) this.emit(e);
     this.hudElapsed += delta;
-    if (this.hudElapsed > 100) {
+    if (this.hudElapsed > (this.low ? 160 : 100)) {
       this.hudElapsed = 0;
       updateHud(state);
       if (Date.now() - lastFeedback > 2400)

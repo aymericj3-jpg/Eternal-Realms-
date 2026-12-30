@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import { tracked, complete } from '../core/quests';
 import {
   cfg,
@@ -31,7 +32,7 @@ const options = (names: string[], selected: number) =>
         '" ' +
         (i === selected ? 'selected' : '') +
         '>' +
-        n +
+        tr(n) +
         '</option>',
     )
     .join('');
@@ -45,7 +46,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
     search = 0;
   function button(label: string, fn: () => void, disabled = false) {
     const b = document.createElement('button');
-    b.textContent = label;
+    b.textContent = tr(label);
     b.onclick = fn;
     b.disabled = disabled;
     root.append(b);
@@ -53,7 +54,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
   }
   function line(msg: string, tag = 'p') {
     const e = document.createElement(tag);
-    e.textContent = msg;
+    e.textContent = tr(msg);
     root.append(e);
   }
   function select(
@@ -63,7 +64,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
     update: (i: number) => void,
   ) {
     const l = document.createElement('label');
-    l.textContent = label;
+    l.textContent = tr(label);
     const e = document.createElement('select');
     e.innerHTML = options(values, value);
     e.onchange = () => {
@@ -193,7 +194,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
         async () => {
           const token = ++search;
           b.disabled = true;
-          b.textContent = 'Recherche en cours…';
+          b.textContent = tr('Recherche en cours…');
           const result = await provider.find(s, roles[role]);
           if (token !== search) return;
           party = result;

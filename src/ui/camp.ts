@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import type { GameState } from '../core/GameStateProvider';
 import {
   config,
@@ -25,7 +26,7 @@ export function showCamp(
     text = '',
   ) {
     const node = document.createElement(tag);
-    node.textContent = text;
+    node.textContent = tr(text);
     parent.append(node);
     return node;
   }
