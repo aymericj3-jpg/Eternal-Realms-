@@ -12,6 +12,7 @@ import { interpolate } from './ui/motion';
 import { cfg, travel, commands } from './core/adventure';
 import { expedition } from './ui/expedition';
 import { follow, viewButtons } from './ui/view';
+import { bossBar } from './ui/bossbar';
 import Phaser from 'phaser';
 import './style.css';
 import './hud.css';
@@ -609,6 +610,14 @@ function updateHud(s: GameState) {
         : ''),
   );
 
+  if (boss) {
+    const ratio = boss.hp / monsterStats(boss).hp;
+    bossBar(
+      cfg.bosses[boss.boss!].name,
+      ratio,
+      cfg.phases.filter((p) => ratio <= p.below).length,
+    );
+  } else bossBar();
   el('location').classList.toggle(
     'long',
     !!r || !!t.event || !!boss || el('location').textContent!.length > 12,
