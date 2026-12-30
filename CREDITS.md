@@ -11,3 +11,7 @@ Thème de Port-Aube, instrumental original généré pour ce projet avec OpenAI 
 ## Graphismes — 0.8.0
 
 Atlas pixel art original généré avec scripts/atlas.mjs pour Eternal Realms. Dessins de personnages, armes, familiers, ennemis, décors et glyphes sans ressource graphique tierce. Aucune licence externe requise pour ces dessins.
+
+## Graphismes — 0.9.1
+
+Costumes, coiffes et animations des 15 héros en 64 × 64 créés dans scripts/figures.mjs. Symboles des effets originaux dans src/ui/skillIcon.ts. L’atlas est reconstruit avec `node scripts/atlas.mjs` depuis la racine du dépôt.

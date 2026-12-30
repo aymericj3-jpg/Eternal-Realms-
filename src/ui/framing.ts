@@ -42,3 +42,10 @@ export function inFrame(
     Math.abs(y - midY) <= HEIGHT / (2 * zoomY) + margin
   );
 }
+
+// La densité de rendu ne modifie ni les distances ni les coordonnées tactiles.
+export function density(quality: string, low: boolean) {
+  if (quality === 'high') return 2;
+  if (quality === 'low' || (quality === 'auto' && low)) return 1;
+  return 1.5;
+}

@@ -1,5 +1,11 @@
 import { it, expect } from 'vitest';
-import { center, framing, worldPoint, inFrame } from '../src/ui/framing';
+import {
+  density,
+  center,
+  framing,
+  worldPoint,
+  inFrame,
+} from '../src/ui/framing';
 import { WIDTH, HEIGHT } from '../src/core/world';
 
 it.each([
@@ -39,4 +45,19 @@ it('préserve les silhouettes en bord de caméra et écarte les ennemis hors cha
   expect(inFrame(120, 180, 320, 180, 2, 2)).toBe(true);
   expect(inFrame(320, 25, 320, 180, 2, 2)).toBe(false);
   expect(inFrame(0, 0, 320, 180, 1, 1)).toBe(true);
+});
+it('conserve le même champ et le même point tactile en haute définition', () => {
+  const f = framing(844, 390, 1.25);
+  for (const ratio of [
+    density('low', false),
+    density('medium', false),
+    density('high', false),
+  ]) {
+    expect((WIDTH * ratio) / (f.zoomX * ratio)).toBeCloseTo(WIDTH / f.zoomX);
+    expect(
+      worldPoint(675.2, 844, WIDTH * ratio, f.zoomX * ratio, 320),
+    ).toBeCloseTo(worldPoint(675.2, 844, WIDTH, f.zoomX, 320));
+  }
+  expect(density('auto', true)).toBe(1);
+  expect(density('high', true)).toBe(2);
 });

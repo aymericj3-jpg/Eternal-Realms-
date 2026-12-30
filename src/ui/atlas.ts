@@ -82,8 +82,8 @@ export class Atlas {
     this.used++;
     if (Number(img.frame.name) !== frame) img.setFrame(frame);
     img
-      .setPosition(Math.round(x), Math.round(y))
-      .setScale(scale)
+      .setPosition(Math.round(x * 2) / 2, Math.round(y * 2) / 2)
+      .setScale(scale / 2)
       .setFlipX(flip)
       .setAlpha(alpha)
       .setAngle(angle)

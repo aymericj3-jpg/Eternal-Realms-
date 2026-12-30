@@ -1,3 +1,5 @@
+import { density } from './ui/framing';
+import { skillIcon } from './ui/skillIcon';
 import { icons, radar, bonuses } from './ui/hud';
 import { digitSkill } from './ui/shortcuts';
 import { Effects } from './ui/effects';
@@ -16,6 +18,7 @@ import { bossBar } from './ui/bossbar';
 import Phaser from 'phaser';
 import './style.css';
 import './hud.css';
+import './ui/clarity.css';
 import {
   characters,
   character,
@@ -102,7 +105,9 @@ const keys = new Set<string>();
 let lastFeedback = 0;
 function detailSkill(s: Skill) {
   return (
-    '<div><strong>' +
+    '<div>' +
+    skillIcon(s.effect) +
+    '<strong>' +
     s.name +
     '</strong><small>' +
     effectNames[s.effect] +
@@ -116,6 +121,8 @@ function detailSkill(s: Skill) {
 }
 function choose(c: Character) {
   selected = c;
+  el('detail').style.setProperty('--tone', c.color);
+  el('detail').scrollTop = 0;
   for (const button of Array.from(
     el('roster').querySelectorAll<HTMLButtonElement>('button'),
   )) {
@@ -175,6 +182,7 @@ for (const c of characters) {
   const b = document.createElement('button');
   b.className = 'character-card';
   b.dataset.id = c.id;
+  b.style.setProperty('--tone', c.color);
   b.innerHTML =
     portrait(c.id, c.color) +
     '<span><strong>' +
@@ -318,10 +326,11 @@ function start(c: Character) {
     const b = document.createElement('button');
     b.className = 'skill-button' + (i === 4 ? ' ultimate' : '');
     b.id = 'skill-' + i;
-    b.style.setProperty('--glyph', ((i + 3) * 100) / 15 + '%');
+
     b.setAttribute('aria-label', tr(s.name));
     b.title = tr(s.name + ' · ' + effectNames[s.effect]);
-    b.innerHTML = '<b>' + tr(s.name) + '</b><span></span>';
+    b.innerHTML =
+      '<b>' + skillIcon(s.effect) + tr(s.name) + '</b><span></span>';
     // pointerdown répond même si un autre doigt tient le joystick.
     b.onpointerdown = (e) => {
       if (running && !b.disabled && e.button === 0) pending = i;
@@ -680,6 +689,11 @@ function updateHud(s: GameState) {
       (i === 4 ? h.rage < 100 : h.resource < skill.cost);
     if (b.disabled !== disabled) b.disabled = disabled;
     b.classList.toggle('cooling', cd > 0);
+    if (cd > 0)
+      b.style.setProperty(
+        '--ready',
+        Math.max(0, 100 - (100 * cd) / skill.cooldown) + '%',
+      );
     writeText(
       b.querySelector('span')!,
       cd > 0
@@ -706,9 +720,9 @@ class Arena extends Phaser.Scene {
   slowUntil = 0;
   art!: Atlas;
   preload() {
-    this.load.spritesheet('actors', 'atlas.png', {
-      frameWidth: 32,
-      frameHeight: 32,
+    this.load.spritesheet('actors', 'atlas.png?v=091', {
+      frameWidth: 64,
+      frameHeight: 64,
     });
   }
   create() {
@@ -738,6 +752,7 @@ class Arena extends Phaser.Scene {
         this.add
           .text(0, 0, '', {
             fontFamily: 'system-ui',
+            resolution: 2,
             fontSize: '14px',
             fontStyle: 'bold',
             stroke: '#18201e',
@@ -753,6 +768,7 @@ class Arena extends Phaser.Scene {
   maxHpLevel = 0;
   low = false;
   slow = 0;
+  resolution = 1;
   emit(e: Event) {
     sound(e.kind);
     if (
@@ -852,6 +868,12 @@ class Arena extends Phaser.Scene {
       this.low =
         prefs.quality === 'low' ||
         (prefs.quality === 'auto' && this.slow >= (this.low ? 4 : 12));
+      const nextDensity = density(prefs.quality, this.low);
+      if (nextDensity !== this.resolution) {
+        this.resolution = nextDensity;
+        this.scale.setGameSize(WIDTH * nextDensity, HEIGHT * nextDensity);
+        this.game.canvas.getContext('2d')!.imageSmoothingEnabled = false;
+      }
     }
     const showFPS = this.forceFPS || prefs.fps;
     if (this.fpsLabel.hidden === showFPS) {
@@ -948,6 +970,7 @@ class Arena extends Phaser.Scene {
           this.add
             .text(64 + 128 * i, 121, tr(p.role), {
               fontSize: '12px',
+              resolution: 2,
               fontFamily: 'system-ui',
               backgroundColor: '#152428',
               padding: { x: 4, y: 3 },
@@ -992,6 +1015,20 @@ class Arena extends Phaser.Scene {
           y = 176 + Math.round(Math.sin(b / 11) * 25);
         f.fillStyle(accent, 0.11).fillRect(x, y - 20, 8, 42);
         f.fillStyle(tile, 0.75).fillRect(x, y + ((b * 13) % 27) - 15, 7, 5);
+      }
+      if (zone === 4) {
+        // Sceau gravé dans la pierre, mis en cache avec le sol.
+        f.lineStyle(2, 0xd4b68b, 0.22)
+          .strokeCircle(320, 180, 118)
+          .strokeCircle(320, 180, 112);
+        for (let i = 0; i < 16; i++) {
+          const a = (i * Math.PI) / 8;
+          const x = 320 + Math.cos(a) * 115,
+            y = 180 + Math.sin(a) * 115;
+          f.fillStyle(0xffcb76, 0.55)
+            .fillTriangle(x - 3, y, x, y - 5, x + 3, y)
+            .fillTriangle(x - 3, y, x, y + 5, x + 3, y);
+        }
       }
       if (zone === 5) f.fillStyle(0x74f4d0, 0.4).fillCircle(320, 180, 55);
       // Murs du donjon, placés hors de la zone où l'on peut marcher.
@@ -1159,7 +1196,16 @@ class Arena extends Phaser.Scene {
         .strokeCircle(h.trap.x, h.trap.y, 12)
         .strokeRect(h.trap.x - 6, h.trap.y - 6, 12, 12);
     }
-    if (compact) g.lineStyle(2, 0xffe177).strokeCircle(h.x, h.y, 19);
+    if (compact && h.hp > 0) {
+      g.lineStyle(3, 0x211831)
+        .strokeCircle(h.x, h.y, 20)
+        .lineStyle(1.5, 0xffe177)
+        .strokeCircle(h.x, h.y, 20);
+      g.fillStyle(0x171323)
+        .fillTriangle(h.x - 7, h.y - 43, h.x + 7, h.y - 43, h.x, h.y - 33)
+        .fillStyle(0xffe086)
+        .fillTriangle(h.x - 5, h.y - 42, h.x + 5, h.y - 42, h.x, h.y - 35);
+    }
     const weapon = itemForSlot(state, 'weapon');
     this.art.actor(
       0,
@@ -1188,9 +1234,9 @@ class Arena extends Phaser.Scene {
       const col = colorOf('chest', original);
       // Les garnitures prennent la couleur de rareté de chaque pièce.
       if (itemForSlot(state, 'chest'))
-        g.fillStyle(col).fillRect(h.x - 5, h.y, 10, 3);
+        g.fillStyle(col).fillRect(h.x - 4, h.y + 5, 8, 1.5);
       if (itemForSlot(state, 'head'))
-        g.fillStyle(colorOf('head', col)).fillRect(h.x - 6, h.y - 14, 12, 2);
+        g.fillStyle(colorOf('head', col)).fillRect(h.x - 2, h.y - 14, 4, 2);
       if (itemForSlot(state, 'legs'))
         g.fillStyle(colorOf('legs', col)).fillRect(h.x - 6, h.y + 8, 12, 2);
       if (itemForSlot(state, 'feet'))
@@ -1200,11 +1246,11 @@ class Arena extends Phaser.Scene {
       if (itemForSlot(state, 'hands'))
         g.fillStyle(colorOf('hands', col)).fillRect(h.x - 12, h.y + 3, 4, 4);
       if (itemForSlot(state, 'amulet'))
-        g.fillStyle(colorOf('amulet', col)).fillRect(h.x - 2, h.y - 1, 4, 4);
+        g.fillStyle(colorOf('amulet', col)).fillRect(h.x - 1, h.y + 1, 2, 2);
       if (itemForSlot(state, 'ring'))
         g.fillStyle(colorOf('ring', col)).fillRect(h.x + 9, h.y + 4, 3, 3);
       if (weapon)
-        g.fillStyle(colorOf('weapon', col)).fillRect(h.x - 2, h.y + 5, 4, 3);
+        g.fillStyle(colorOf('weapon', col)).fillRect(h.x + 11, h.y + 4, 3, 2);
       if (h.effects.length)
         g.lineStyle(
           2,

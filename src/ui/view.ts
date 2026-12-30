@@ -15,14 +15,15 @@ let frame = framing(WIDTH, HEIGHT, requested);
 let midX = WIDTH / 2,
   midY = HEIGHT / 2;
 
-// Le canevas garde ses 640 × 360 pixels. On compense son étirement sur chaque axe.
+// Les coordonnées du monde restent en 640 × 360, quelle que soit la résolution.
 export function follow(scene: Phaser.Scene, x: number, y: number) {
   const { zoomX, zoomY } = frame;
   midX = center(x, WIDTH, zoomX);
   midY = center(y, HEIGHT, zoomY);
   const camera = scene.cameras.main;
-  if (camera.zoomX !== zoomX || camera.zoomY !== zoomY)
-    camera.setZoom(zoomX, zoomY);
+  const sx = zoomX * (scene.scale.width / WIDTH),
+    sy = zoomY * (scene.scale.height / HEIGHT);
+  if (camera.zoomX !== sx || camera.zoomY !== sy) camera.setZoom(sx, sy);
   camera.centerOn(midX, midY);
 }
 

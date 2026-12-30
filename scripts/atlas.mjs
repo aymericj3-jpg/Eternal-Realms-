@@ -1,4 +1,5 @@
 // Dessin pixel par pixel, sans dépendance graphique. Chaque ligne contient 16 poses.
+import { figure } from './figures.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 const data = (name) =>
@@ -6,8 +7,8 @@ const data = (name) =>
 const heroes = data('characters'),
   mobs = data('monsters'),
   zones = data('adventure').zones;
-const W = 512,
-  H = 1024,
+const W = 1024,
+  H = 2048,
   buf = Buffer.alloc((4 * W + 1) * H);
 const ink = '#141726',
   snow = '#fff6d8',
@@ -24,8 +25,12 @@ function rect(c, x, y, w = 1, h = 1, a = 255) {
   for (let j = y + dy; j < y + dy + h; j++)
     for (let i = x + dx; i < x + dx + w; i++) {
       if (i < 0 || j < 0 || i > 31 || j > 31) continue;
-      const p = (row * 32 + j) * (4 * W + 1) + 1 + 4 * (frame * 32 + i);
-      buf.writeUInt32BE(rgb * 256 + a, p);
+      for (let k = 0; k < 2; k++) {
+        const p =
+          (row * 64 + 2 * j + k) * (4 * W + 1) + 1 + 4 * (frame * 64 + 2 * i);
+        buf.writeUInt32BE(rgb * 256 + a, p);
+        buf.writeUInt32BE(rgb * 256 + a, p + 4);
+      }
     }
 }
 function oval(c, x, y, w, h, a = 255) {
@@ -75,6 +80,16 @@ for (row = 0; row < 24; row++)
       step = walk ? [1, 0, -1, 0][frame - 2] : 0;
     dx = dy = 0;
     shadow();
+    if (hero) {
+      figure(row, frame, (hex, x, y) => {
+        if (x < 0 || x >= 64 || y < 0 || y >= 64) return;
+        buf.writeUInt32BE(
+          parseInt(hex, 16) * 256 + 255,
+          (row * 64 + y) * (4 * W + 1) + 1 + 4 * (frame * 64 + x),
+        );
+      });
+      continue;
+    }
     dx = hit ? -2 : strike ? 2 : frame === 6 ? -1 : 0;
     dy = frame === 1 || step || frame === 6 ? 1 : frame === 9 ? -2 : 0;
     if (frame === 11) dy = 4;
@@ -86,7 +101,7 @@ for (row = 0; row < 24; row++)
       continue;
     }
     const eye = hit ? red : boss ? gold : snow;
-    if (hero || row === 17 || row === 18) {
+    if (row === 17 || row === 18) {
       const bone = row === 18,
         hood = [4, 5, 12, 14, 17].includes(row),
         plate = [0, 1, 3, 6].includes(row),

@@ -1,4 +1,6 @@
-# Eternal Realms — 0.9.0
+# Eternal Realms — 0.9.1
+
+Dans Menu → Options, la qualité Haute active un rendu interne de 1280 × 720, Moyenne de 960 × 540 et Basse de 640 × 360. Auto alterne entre Moyenne et Basse selon la fluidité. Les portraits restent identiques.
 
 Dans Menu, utilisez − et + pour régler la vue. Touchez le pourcentage pour revenir à 100 %. Le réglage est conservé sur cet appareil. Le bouton ⛶ apparaît si le navigateur accepte le plein écran.
 
