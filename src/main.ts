@@ -1,3 +1,5 @@
+import { journal } from './ui/journal';
+import { drink, refresh, tracked, complete, people } from './core/quests';
 import { interpolate } from './ui/motion';
 import { cfg, travel, commands } from './core/adventure';
 import { expedition } from './ui/expedition';
@@ -232,6 +234,37 @@ function openWorld() {
   });
 }
 el('atlas').onclick = openWorld;
+el('book').onclick = () => openJournal();
+function openJournal(npc = -1) {
+  if (!state) return;
+  running = false;
+  pending = undefined;
+  resetInput();
+  el('play').hidden = true;
+  el('journal').hidden = false;
+  journal(
+    el('journal'),
+    state,
+    () => save(state!),
+    () => {
+      el('journal').hidden = true;
+      el('play').hidden = false;
+      running = true;
+      game?.scale.refresh();
+      updateHud(state!);
+      save(state!);
+    },
+    openWorld,
+    npc,
+  );
+}
+el('potion').onclick = () => {
+  if (state && drink(state)) {
+    updateHud(state);
+    save(state);
+  }
+};
+
 el('auto').onclick = () => {
   if (state) {
     state.travel.auto = !state.travel.auto;
@@ -345,7 +378,19 @@ function updateHud(s: GameState) {
   const h = s.hero,
     c = character(h.characterId),
     st = heroStats(s);
-  const p = activeProfile(s);
+  const p = activeProfile(s),
+    j = s.progress.journal,
+    q = tracked(j);
+  const wait = Math.ceil(j.readyAt - s.time);
+  const potion = el<HTMLButtonElement>('potion');
+  potion.disabled = wait > 0 || !j.potions || h.hp <= 0 || h.hp >= st.hp;
+  writeText(potion, wait > 0 ? 'Soin ' + wait + ' s' : 'Potion ×' + j.potions);
+  writeText(
+    el('book'),
+    (s.travel.zone === 5 && !s.travel.run ? 'Ville / Journal' : 'Journal') +
+      (q && complete(j, q) ? ' ✓' : ''),
+  );
+
   const t = s.travel,
     r = t.run;
   el('choose').toggleAttribute('disabled', !!r);
@@ -426,7 +471,20 @@ class Arena extends Phaser.Scene {
   elapsed = 0;
   hudElapsed = 0;
   surface = -1;
+  labels: Phaser.GameObjects.Text[] = [];
+
   create() {
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (!running || !state || state.travel.run || state.travel.zone !== 5)
+        return;
+      const i = people.findIndex(
+        (_, i) =>
+          Math.abs(pointer.x - (64 + i * 128)) < 59 &&
+          pointer.y > 45 &&
+          pointer.y < 145,
+      );
+      if (i >= 0) openJournal(i);
+    });
     this.floor = this.add.graphics().setVisible(false);
     this.g = this.add.graphics();
     if (new URLSearchParams(location.search).get('fps') === '1') {
@@ -518,6 +576,7 @@ class Arena extends Phaser.Scene {
   accumulator = 0;
   update(_time: number, delta: number) {
     if (!running || !state) return;
+    refresh(state.progress.journal, Date.now());
     if (this.fpsLabel) {
       const now = performance.now();
       if (!this.sampledAt || now - this.sampledAt > 2000) {
@@ -584,6 +643,20 @@ class Arena extends Phaser.Scene {
     const zone = r ? 4 : t.zone;
     if (zone !== this.surface) {
       this.surface = zone;
+      if (zone === 5 && !this.labels.length)
+        this.labels = people.map((p, i) =>
+          this.add
+            .text(64 + 128 * i, 121, p.role, {
+              fontSize: '12px',
+              fontFamily: 'system-ui',
+              backgroundColor: '#152428',
+              padding: { x: 4, y: 3 },
+            })
+            .setOrigin(0.5)
+            .setDepth(3),
+        );
+      for (const label of this.labels) label.setVisible(zone === 5);
+
       const [base, tile, accent] = cfg.zones[zone].colors.map((c) =>
           parseInt(c.slice(1), 16),
         ),
@@ -621,6 +694,14 @@ class Arena extends Phaser.Scene {
         .strokeCircle(320, 180, 69)
         .strokeCircle(320, 180, 75);
       if (zone === 5) f.fillStyle(0x74f4d0, 0.4).fillCircle(320, 180, 55);
+      if (zone === 5)
+        people.forEach((_, i) => {
+          const x = 64 + 128 * i;
+          f.fillStyle([0xdeb574, 0xde785a, 0x93d584, 0x8bc4e7, 0xba96ed][i])
+            .fillRoundedRect(x - 9, 88, 18, 21, 5)
+            .fillStyle(0xf1c795)
+            .fillCircle(x, 85, 7);
+        });
       // Une texture réutilisée pour toutes les zones, sans retracer les tuiles à chaque image.
       const first = !this.textures.exists('terrain');
       f.generateTexture('terrain', WIDTH, HEIGHT);
@@ -665,6 +746,32 @@ class Arena extends Phaser.Scene {
           a === h ? 0xffffff : 'mode' in a ? 0xff7762 : 0x84f5b2,
         ).fillCircle(536 + a.x * 0.15, 295 + a.y * 0.16, a === h ? 3 : 2);
 
+    const mission = tracked(state.progress.journal);
+    if (
+      mission &&
+      !complete(state.progress.journal, mission) &&
+      (mission.zone === -1 || mission.zone === (r ? -2 : zone))
+    ) {
+      if (zone === 5)
+        g.lineStyle(2, 0xffcf53).strokeCircle(
+          536 + (64 + 128 * mission.npc) * 0.15,
+          302,
+          5,
+        );
+      else
+        for (const m of state.monsters)
+          if (
+            m.hp > 0 &&
+            (mission.goal === m.type ||
+              mission.goal === 'kill' ||
+              mission.zone === -2)
+          )
+            g.lineStyle(1, 0xffcf53).strokeCircle(
+              536 + m.x * 0.15,
+              295 + m.y * 0.16,
+              4,
+            );
+    }
     for (let i = 0; i < state.monsters.length; i++) {
       const current = state.monsters[i],
         prior = prev?.monsters[i];

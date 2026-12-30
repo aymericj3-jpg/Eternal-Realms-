@@ -1060,3 +1060,103 @@ button:disabled {
     max-width: none;
   }
 }
+#journal {
+  max-width: 980px;
+  margin: auto;
+  padding: clamp(10px, 3vw, 26px);
+  color: #e9ede9;
+}
+#journal header,
+#journal nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+#journal header {
+  justify-content: space-between;
+}
+#journal h1,
+#journal h2 {
+  margin: 4px 0;
+}
+#journal h1 {
+  font-size: clamp(20px, 4vw, 30px);
+}
+#journal h2 {
+  font-size: 19px;
+}
+#journal p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #bfd0d2;
+}
+#journal small,
+#journal strong,
+#journal b {
+  color: var(--gold);
+  font-size: 13px;
+}
+#journal article {
+  border: 1px solid #405155;
+  padding: 16px;
+  border-radius: 12px;
+  background: #1a262c;
+  margin: 8px 0;
+}
+#journal progress {
+  width: 100%;
+  height: 8px;
+  display: block;
+  margin-top: 8px;
+  accent-color: #e4c17e;
+}
+#journal button {
+  font-size: 14px;
+  margin: 2px;
+}
+#journal .service {
+  display: block;
+  color: #ffdfa3;
+  margin-top: 12px;
+}
+.missions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  column-gap: 12px;
+}
+#book,
+#potion {
+  min-height: 34px;
+  font-size: 12px;
+  padding: 4px 7px;
+  color: #ffe1a0;
+}
+#potion {
+  color: #bef3ba;
+}
+@media (max-width: 540px) {
+  .xp-strip {
+    padding: 3px;
+    gap: 3px;
+  }
+  .xp-strip .xp {
+    min-width: 76px;
+  }
+  #gold-label {
+    max-width: 72px;
+  }
+  #book,
+  #potion {
+    font-size: 11px;
+    padding: 3px;
+  }
+}
+@media (max-height: 500px) {
+  #book,
+  #potion {
+    min-height: 28px;
+    padding: 3px;
+  }
+}

@@ -29,7 +29,7 @@ Prairie, Forêt, Désert, Montagne glacée, Donjon final ; ville et téléportat
 - Tank, dégâts et soutien avec décisions séparées du rendu, compétences, esquive et butin sans vol ; commandes suivre, cible, défendre, ultime ; difficulté IA, XP, affinité et recrutement en ville ; récompenses joueur et XP/or compagnons. Tests de composition, décisions et simulations de donjon avec/sans soins.
 - Donjons, salles, boss, récompenses et profils en JSON.
 
-## Étape 5 — quêtes, PNJ, économie
+## Étape 5 — quêtes, PNJ, économie (0.5.0, à tester)
 
 Ville, marchand, forgeron, alchimiste, guérisseur, maître de classe, dialogues, campagne de 10 chapitres, secondaires et quotidiennes/hebdomadaires, journal, carte, or, gemmes et matériaux, craft/potions/boutique.
 

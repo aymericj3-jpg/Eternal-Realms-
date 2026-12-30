@@ -1,4 +1,4 @@
-# Eternal Realms — 0.4.2
+# Eternal Realms — 0.5.0
 
 Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.
@@ -50,3 +50,11 @@ Dans **Monde**, choisis une zone ou rejoins Port-Aube pour recruter tes compagno
 Pour un premier essai, active Auto avec un Guerrier, sélectionne Histoire, Normal et Dégâts. Recherche les trois IA puis confirme le groupe. **Groupe** permet de donner des ordres et de régler l’IA. Les sceaux infligent 20 % de PV toutes les quatre secondes de combat. Se déclarer soutien remplace le soigneur IA, privilégier un Prêtre ou un Paladin. La mort du joueur termine la tentative. Le coffre est attribué automatiquement. Dans la tour, choisir entre continuer et sortir à chaque étage.
 
 La réserve commune contient cinq entrées, récupère une entrée toutes les quatre heures et autorise huit départs par journée UTC dont un quotidien. Horloge locale, aucun serveur. Les paramètres du monde, salles, profils, récompenses et phases sont dans src/data/adventure.json. Le format v3 est étendu à la lecture par un champ travel. Les parties antérieures conservent leur rencontre jusqu’au premier voyage.
+
+## Port-Aube et les missions
+
+Dans **Journal**, suis une mission puis touche **Aller sur place**. Le losange indique la destination sur la carte du monde et les cercles dorés signalent les cibles sur la mini-carte. Les objectifs commencent automatiquement. Réclame la récompense pour ouvrir le chapitre suivant. Les dix chapitres, trois quêtes secondaires, deux quotidiennes et deux hebdomadaires sont communs aux héros. Le héros actif reçoit l’XP. Les missions périodiques et leurs récompenses non réclamées expirent à minuit UTC, le lundi pour les hebdomadaires.
+
+**Journal → Aller à Port-Aube** donne accès aux cinq habitants. Sur la place, touche aussi un personnage pour ouvrir son dialogue. La marchande vend des potions et armes. Le forgeron et l’alchimiste utilisent les matériaux des combats. Le guérisseur restaure les PV en ville et le maître de classe restitue les points de talents. Les gemmes proviennent des missions. Chaque sauvegarde reçoit deux potions au premier chargement de cette version. Une potion rend 40 % des PV maximum, avec huit secondes de recharge en jeu.
+
+Les données sont dans src/data/quests.json. Le stockage v3 est enrichi du journal à la lecture. Les anciennes victoires ne comptent pas rétroactivement.

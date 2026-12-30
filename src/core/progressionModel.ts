@@ -37,7 +37,19 @@ export interface CharacterProgress {
   talents: Record<string, number>;
   equipped: Partial<Record<Slot, string>>;
 }
+export const newJournal = () => ({
+  gems: 0,
+  potions: 2,
+  readyAt: 0,
+  day: -1,
+  week: -1,
+  tracked: 'c1',
+  counts: {} as Record<string, number>,
+  claimed: {} as Record<string, boolean>,
+});
+export type Journal = ReturnType<typeof newJournal>;
 export interface Progression {
+  journal: Journal;
   gold: number;
   materials: number;
   inventory: Item[];
@@ -62,6 +74,7 @@ export const newProfile = (): CharacterProgress => ({
   equipped: {},
 });
 export const newProgression = (id: string): Progression => ({
+  journal: newJournal(),
   gold: 0,
   materials: 0,
   inventory: [],

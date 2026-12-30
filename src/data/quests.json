@@ -1,0 +1,320 @@
+{
+  "people": [
+    {
+      "name": "Lise",
+      "role": "Marchande",
+      "greeting": "Les caravanes reviennent enfin. Tu cherches des provisions ?",
+      "question": "D’où viennent ces gemmes ?",
+      "answer": "Le conseil paie en gemmes les missions du journal. Je les échange contre des armes rares."
+    },
+    {
+      "name": "Bram",
+      "role": "Forgeron",
+      "greeting": "Apporte-moi les fragments de tes combats. Je forgerai une pièce pour ton héros.",
+      "question": "Comment améliorer mon arme ?",
+      "answer": "Ouvre Équipement, choisis l’arme puis Améliorer. Tu peux aussi fusionner trois pièces de même rareté."
+    },
+    {
+      "name": "Nell",
+      "role": "Alchimiste",
+      "greeting": "Une fiole de sève peut te sauver pendant une attaque de boss.",
+      "question": "Quand boire une potion ?",
+      "answer": "En combat, touche Potion pour récupérer 40 % de tes PV maximum. Attends huit secondes avant la suivante."
+    },
+    {
+      "name": "Oren",
+      "role": "Guérisseur",
+      "greeting": "Le port accueille tous les blessés. Je soigne gratuitement les voyageurs.",
+      "question": "Comment protéger le groupe ?",
+      "answer": "Un Prêtre ou un Paladin inscrit en soutien peut soigner ses compagnons. Sors aussi des cercles rouges."
+    },
+    {
+      "name": "Sira",
+      "role": "Maître de classe",
+      "greeting": "Tes talents peuvent changer avec ta façon de combattre.",
+      "question": "Que deviennent mes points ?",
+      "answer": "Je rends tous les points de talents du héros actif. Tes statistiques, équipements et niveaux restent acquis."
+    }
+  ],
+  "offers": [
+    {
+      "npc": 0,
+      "name": "Acheter une potion",
+      "gold": 24,
+      "gems": 0,
+      "materials": 0,
+      "kind": "potion"
+    },
+    {
+      "npc": 0,
+      "name": "Acheter une arme rare",
+      "gold": 0,
+      "gems": 6,
+      "materials": 0,
+      "kind": "weapon"
+    },
+    {
+      "npc": 1,
+      "name": "Forger un plastron rare",
+      "gold": 45,
+      "gems": 0,
+      "materials": 8,
+      "kind": "chest"
+    },
+    {
+      "npc": 1,
+      "name": "Forger une arme épique",
+      "gold": 120,
+      "gems": 3,
+      "materials": 20,
+      "kind": "epic"
+    },
+    {
+      "npc": 2,
+      "name": "Préparer deux potions",
+      "gold": 0,
+      "gems": 0,
+      "materials": 4,
+      "kind": "brew"
+    },
+    {
+      "npc": 3,
+      "name": "Recevoir des soins",
+      "gold": 0,
+      "gems": 0,
+      "materials": 0,
+      "kind": "heal"
+    },
+    {
+      "npc": 4,
+      "name": "Réinitialiser les talents",
+      "gold": 80,
+      "gems": 0,
+      "materials": 0,
+      "kind": "reset"
+    }
+  ],
+  "quests": [
+    {
+      "id": "c1",
+      "type": "Histoire",
+      "npc": 0,
+      "title": "Les roues dans la mousse",
+      "story": "Des gelées bloquent ma charrette. Dégage le sentier et je pourrai livrer le port.",
+      "zone": 0,
+      "goal": "slime",
+      "count": 2,
+      "gold": 35,
+      "xp": 45,
+      "gems": 1
+    },
+    {
+      "id": "c2",
+      "type": "Histoire",
+      "npc": 1,
+      "title": "La piste des crocs",
+      "story": "Sur le timon brisé, je reconnais des morsures. Repousse la meute avant le prochain convoi.",
+      "zone": 0,
+      "goal": "wolf",
+      "count": 4,
+      "gold": 60,
+      "xp": 110,
+      "gems": 1
+    },
+    {
+      "id": "c3",
+      "type": "Histoire",
+      "npc": 2,
+      "title": "Feux sans chaleur",
+      "story": "Des lueurs attirent les voyageurs sous les branches. Rapporte leur poussière.",
+      "zone": 1,
+      "goal": "wisp",
+      "count": 3,
+      "gold": 90,
+      "xp": 280,
+      "gems": 2
+    },
+    {
+      "id": "c4",
+      "type": "Histoire",
+      "npc": 0,
+      "title": "La carte dérobée",
+      "story": "Les éclaireurs ont volé la carte des puits. Récupère-la avant la traversée.",
+      "zone": 1,
+      "goal": "bandit",
+      "count": 4,
+      "gold": 120,
+      "xp": 430,
+      "gems": 2
+    },
+    {
+      "id": "c5",
+      "type": "Histoire",
+      "npc": 3,
+      "title": "Le puits silencieux",
+      "story": "Les gardiens du puits marchent encore après leur mort. Rends-leur le repos.",
+      "zone": 2,
+      "goal": "skeleton",
+      "count": 6,
+      "gold": 160,
+      "xp": 750,
+      "gems": 2
+    },
+    {
+      "id": "c6",
+      "type": "Histoire",
+      "npc": 1,
+      "title": "Les pierres gravées",
+      "story": "Les golems portent les runes du col. Brise leurs carapaces pour lire le chemin.",
+      "zone": 2,
+      "goal": "golem",
+      "count": 3,
+      "gold": 200,
+      "xp": 950,
+      "gems": 3
+    },
+    {
+      "id": "c7",
+      "type": "Histoire",
+      "npc": 4,
+      "title": "Le passage blanc",
+      "story": "Ouvre un passage aux porteurs de torches sur la crête.",
+      "zone": 3,
+      "goal": "kill",
+      "count": 9,
+      "gold": 240,
+      "xp": 1300,
+      "gems": 3
+    },
+    {
+      "id": "c8",
+      "type": "Histoire",
+      "npc": 2,
+      "title": "Le dernier brasier",
+      "story": "Il faut une flamme spectrale pour dégeler la porte de la citadelle.",
+      "zone": 3,
+      "goal": "wisp",
+      "count": 4,
+      "gold": 290,
+      "xp": 1650,
+      "gems": 3
+    },
+    {
+      "id": "c9",
+      "type": "Histoire",
+      "npc": 3,
+      "title": "Le sceau des veilleurs",
+      "story": "La garnison maudite retient le sceau du pont. Libère les veilleurs.",
+      "zone": 4,
+      "goal": "skeleton",
+      "count": 8,
+      "gold": 360,
+      "xp": 2200,
+      "gems": 4
+    },
+    {
+      "id": "c10",
+      "type": "Histoire",
+      "npc": 4,
+      "title": "La cloche de Port-Aube",
+      "story": "Varkel tient le pont. Bats-le dans le donjon d’histoire pour que la cloche du port résonne à nouveau.",
+      "zone": -2,
+      "goal": "story",
+      "count": 1,
+      "gold": 600,
+      "xp": 3500,
+      "gems": 10
+    },
+    {
+      "id": "s1",
+      "type": "Secondaire",
+      "npc": 2,
+      "title": "La première infusion",
+      "story": "Prépare une paire de fioles à mon atelier.",
+      "zone": 5,
+      "goal": "brew",
+      "count": 1,
+      "gold": 30,
+      "xp": 50,
+      "gems": 1
+    },
+    {
+      "id": "s2",
+      "type": "Secondaire",
+      "npc": 1,
+      "title": "Une pièce à ta mesure",
+      "story": "Forge une pièce dans mon atelier.",
+      "zone": 5,
+      "goal": "forge",
+      "count": 1,
+      "gold": 55,
+      "xp": 90,
+      "gems": 2
+    },
+    {
+      "id": "s3",
+      "type": "Secondaire",
+      "npc": 3,
+      "title": "Les sentiers sûrs",
+      "story": "Délivre la forêt des prédateurs.",
+      "zone": 1,
+      "goal": "wolf",
+      "count": 5,
+      "gold": 70,
+      "xp": 200,
+      "gems": 1
+    },
+    {
+      "id": "d1",
+      "type": "Quotidienne",
+      "npc": 0,
+      "title": "Escorte des caravanes",
+      "story": "Écarte les menaces sur les routes ou en donjon.",
+      "zone": -1,
+      "goal": "kill",
+      "count": 10,
+      "gold": 65,
+      "xp": 100,
+      "gems": 1
+    },
+    {
+      "id": "d2",
+      "type": "Quotidienne",
+      "npc": 4,
+      "title": "Une équipe solide",
+      "story": "Termine un donjon ou un étage de la tour.",
+      "zone": -2,
+      "goal": "win",
+      "count": 1,
+      "gold": 100,
+      "xp": 180,
+      "gems": 2
+    },
+    {
+      "id": "w1",
+      "type": "Hebdomadaire",
+      "npc": 4,
+      "title": "La garde du port",
+      "story": "Remporte trois victoires en donjon ou dans la tour.",
+      "zone": -2,
+      "goal": "win",
+      "count": 3,
+      "gold": 300,
+      "xp": 600,
+      "gems": 5
+    },
+    {
+      "id": "w2",
+      "type": "Hebdomadaire",
+      "npc": 1,
+      "title": "La longue patrouille",
+      "story": "Élimine les menaces dans toutes les régions de ton choix.",
+      "zone": -1,
+      "goal": "kill",
+      "count": 75,
+      "gold": 280,
+      "xp": 500,
+      "gems": 4
+    }
+  ]
+}

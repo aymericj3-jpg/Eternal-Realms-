@@ -1,7 +1,7 @@
 import { newTravel } from './adventure';
 import { characters } from './characters';
 import type { GameState } from './GameStateProvider';
-import { newProgression } from './progressionModel';
+import { newProgression, newJournal } from './progressionModel';
 import { heroStats, progressionConfig, grantStarter } from './progression';
 
 // Conversion d'une sauvegarde 0.2.0 sans écraser sa copie d'origine.
@@ -30,10 +30,10 @@ export function migrate(raw: unknown): GameState | null {
       !raw.progress.heroes?.[raw.hero.characterId]
     )
       return null;
-    return {
-      ...structuredClone(raw),
-      travel: structuredClone(raw.travel ?? newTravel()),
-    };
+    const copy = structuredClone(raw);
+    copy.travel ??= newTravel();
+    copy.progress.journal ??= newJournal();
+    return copy;
   }
   const old = structuredClone(raw);
   const progress = newProgression(old.hero.characterId),

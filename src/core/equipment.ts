@@ -92,6 +92,7 @@ export function generateLoot(
   forcedRarity?: Rarity,
   forceUsable?: boolean,
   forcedSlot?: Slot,
+  allowSet = true,
 ): Item {
   level = Math.max(1, Math.min(60, Math.floor(level)));
   const usable = forceUsable ?? rng() < data.loot.usableChance;
@@ -130,7 +131,7 @@ export function generateLoot(
     classId = target.id;
     legendary = true;
     name = legendaryFor(target.id).name;
-  } else if (r === 'epique' && rng() < data.loot.setChanceEpic) {
+  } else if (r === 'epique' && allowSet && rng() < data.loot.setChanceEpic) {
     slot = pick(setFor(target.id).slots as Slot[], rng);
     classId = target.id;
     setId = setFor(target.id).id;

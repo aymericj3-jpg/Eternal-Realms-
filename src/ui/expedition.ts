@@ -1,3 +1,4 @@
+import { tracked, complete } from '../core/quests';
 import {
   cfg,
   commands,
@@ -136,9 +137,13 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
       return;
     }
     line('Téléportation · ' + cfg.zones[t.zone].name, 'h2');
+    const mission = tracked(s.progress.journal);
     cfg.zones.forEach((z, i) =>
       button(
-        z.name +
+        (mission?.zone === i && !complete(s.progress.journal, mission)
+          ? '◆ '
+          : '') +
+          z.name +
           (i === 5
             ? ''
             : ' · niv. ' +

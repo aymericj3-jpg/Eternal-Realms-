@@ -1,3 +1,4 @@
+import { record } from './quests';
 import cfg from '../data/adventure.json';
 import { character, characters, derived } from './characters';
 import type { GameState, Actor, Monster } from './GameStateProvider';
@@ -211,7 +212,7 @@ export function travel(s: GameState, zone: number) {
     effects: [],
     trap: null,
     respawn: 0,
-    hp: heroStats(s).hp,
+    hp: zone === 5 && s.hero.hp > 0 ? s.hero.hp : heroStats(s).hp,
   });
   s.monsters = [];
   cfg.zones[zone].monsters.forEach((type, i) =>
@@ -307,6 +308,11 @@ export function copyRewards(s: GameState) {
     id = s.hero.characterId;
   s.progress = {
     ...p,
+    journal: {
+      ...p.journal,
+      claimed: { ...p.journal.claimed },
+      counts: { ...p.journal.counts },
+    },
     inventory: p.inventory.slice(),
     heroes: { ...p.heroes, [id]: { ...p.heroes[id] } },
   };
@@ -324,6 +330,7 @@ export function finish(s: GameState) {
     d = cfg.difficulties[r.difficulty];
   const gold = Math.round(grade.gold * d.reward * r.floor);
   copyRewards(s);
+  record(s, r.kind === 0 ? 'story' : 'win');
   const drop = reward(
     s,
     true,

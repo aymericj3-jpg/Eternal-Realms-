@@ -1,3 +1,4 @@
+import { record } from './quests';
 import {
   cfg,
   newTravel,
@@ -204,6 +205,7 @@ function hurtMonster(
     m.effects = [];
     s.kills++;
     copyRewards(s);
+    record(s, m.type, true);
     const t = s.travel,
       r = t.run,
       slots = cfg.zones[t.zone].loot;
