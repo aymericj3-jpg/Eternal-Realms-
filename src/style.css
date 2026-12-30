@@ -1333,3 +1333,39 @@ button:disabled {
     min-height: 34px;
   }
 }
+.portrait {
+  background-image: url('/atlas.png');
+  background-size: 1600% 3200%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  border-radius: 3px;
+}
+.character-card,
+.skill-button,
+.detail,
+.selection button,
+.hud button {
+  border-radius: 4px;
+  box-shadow:
+    inset 0 -3px #0003,
+    inset 0 2px #ffffff10;
+}
+.character-card.active {
+  box-shadow:
+    inset 0 -3px #996532,
+    inset 0 0 0 2px var(--gold);
+}
+#game canvas {
+  image-rendering: pixelated;
+}
+@media (min-height: 520px) {
+  .skill-button b::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    background: url('/atlas.png') var(--glyph) 100% / 1600% 3200% no-repeat;
+    image-rendering: pixelated;
+  }
+}

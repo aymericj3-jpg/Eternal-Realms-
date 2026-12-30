@@ -1,4 +1,4 @@
-# Eternal Realms — 0.7.0
+# Eternal Realms — 0.8.0
 
 Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.
@@ -78,3 +78,9 @@ La musique est initialement coupée. Monte le volume puis enregistre. Les effets
 En paysage, teste le joystick et les compétences avec deux doigts. Compare Auto et Basse avec `?fps=1`. Auto simplifie les effets sous 42 FPS et rétablit les détails après une remontée durable au-dessus de 55 FPS. Les avertissements des boss restent visibles.
 
 Sur une partie de test uniquement, ajoute `?debug=1&fps=1` et ouvre Options pendant le jeu. Les trois boutons de test changent définitivement la sauvegarde locale.
+
+## Étape 8A — pixel art
+
+Les portraits et le combat partagent public/atlas.png. Pour le reconstruire après un changement de palette ou de personnage, exécuter `node scripts/atlas.mjs` avec Node 22. Les couleurs des zones sont dans src/data/adventure.json. Chaque ligne de 16 cases de 32 pixels correspond à une famille de dessins. Les 15 héros précèdent les 6 ennemis, les 3 boss, les armes, les 6 décors puis les familiers et glyphes.
+
+Pour tester, choisir un héros, rejoindre la Prairie par Monde et alterner marche, attaque et compétence. La troisième attaque des monstres ordinaires prend une pose spéciale sans bonus de dégâts. Tester le cri des boss avec les effets sonores activés. La qualité basse fige le décor.

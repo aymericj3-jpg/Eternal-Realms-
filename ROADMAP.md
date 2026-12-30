@@ -43,7 +43,7 @@ HUD, menus responsives paysage, français/anglais, volume, qualité, touches, au
 
 ## Étape 8 — finition visuelle (validation A puis B puis C)
 
-A. Style pixel art 16 bits ou vectoriel cohérent, palettes JSON, crédits/licences libres, atlas, animations personnages/monstres/boss/décor et ombres.
+A. Version 0.8.0 en validation — pixel art 16 bits, palettes JSON, crédits/licences libres, atlas, animations personnages/monstres/boss/décor et ombres.
 B. Lumières dynamiques, obscurité, cycle, météo par zone, vignette/bloom, VFX par compétence, pools, secousse/ralenti critique 80 ms, flash, chiffres différenciés, zones boss. Roulade tactile, invincibilité 0,3 s, recharge 2 s, endurance, traînée, esquive IA.
 C. Cadres rareté et halos, coffre animé, victoire donjon, transitions et haptique, icônes ; tutoriel JSON rejouable ; qualité Basse/Moyenne/Haute/Auto, daltonisme, taille texte, réduire secousses/flashs, batterie 30 FPS. Compteur, 50 monstres, profils d'écran 5–7 pouces, mémoire, chargement progressif, objectif 60 FPS ordinateur et 30 FPS Android milieu de gamme. Tests et documentation GDD/ROADMAP/CREDITS. Vérifier Pages.
 

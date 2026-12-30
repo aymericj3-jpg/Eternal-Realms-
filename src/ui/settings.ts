@@ -50,10 +50,12 @@ document.addEventListener('click', () => {
 export function sound(kind: string) {
   if (!context || !prefs.effects || document.hidden) return;
   const now = context.currentTime;
-  if (now < last) return;
+  if (now < last && kind !== 'roar') return;
   last = now + 0.09;
   const o = context.createOscillator(),
     gain = context.createGain();
+  const roar = kind === 'roar';
+  if (roar) o.type = 'sawtooth';
   const high = ['loot', 'heal', 'level'].includes(kind);
   o.frequency.value = high
     ? 520
@@ -62,12 +64,15 @@ export function sound(kind: string) {
       : kind === 'skill'
         ? 320
         : 130;
-  o.frequency.exponentialRampToValueAtTime(high ? 880 : 65, now + 0.11);
+  o.frequency.exponentialRampToValueAtTime(
+    high ? 880 : roar ? 32 : 65,
+    now + (roar ? 0.48 : 0.11),
+  );
   gain.gain.value = prefs.effects * 0.0016;
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + (roar ? 0.49 : 0.14));
   o.connect(gain).connect(context.destination);
   o.start();
-  o.stop(now + 0.15);
+  o.stop(now + (roar ? 0.5 : 0.15));
 }
 export function key(k: string) {
   const i = prefs.keys.indexOf(k.toLowerCase());

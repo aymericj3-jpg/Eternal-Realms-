@@ -1,3 +1,4 @@
+import { Atlas, portrait } from './ui/atlas';
 import { prefs, settings, sound, key, en } from './ui/settings';
 import { tr, localize } from './ui/lang';
 import { debugReward } from './core/debug';
@@ -37,23 +38,6 @@ import { management } from './ui/management';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
-const icons: Record<string, string> = {
-  guerrier: '⚔',
-  chevalier: '🛡',
-  berserker: '🪓',
-  paladin: '✦',
-  archer: '➶',
-  chasseur: '⌖',
-  arbaletrier: '➹',
-  mage: '✧',
-  pyromancien: '♨',
-  cryomancien: '❄',
-  invocateur: '☉',
-  pretre: '✚',
-  assassin: '†',
-  moine: '✊',
-  necromancien: '☠',
-};
 const effectNames: Record<string, string> = {
   hit: 'Dégâts',
   area: 'Zone',
@@ -108,15 +92,6 @@ function openCamp(summary?: Summary) {
 el('camp-open').onclick = () => openCamp();
 const keys = new Set<string>();
 let lastFeedback = 0;
-function portrait(c: Character) {
-  return (
-    '<span class="portrait" style="--accent:' +
-    c.color +
-    '">' +
-    icons[c.id] +
-    '</span>'
-  );
-}
 function detailSkill(s: Skill) {
   return (
     '<div><strong>' +
@@ -144,7 +119,7 @@ function choose(c: Character) {
   const st = derived(c, level);
   el('detail').innerHTML =
     '<div class="detail-head">' +
-    portrait(c) +
+    portrait(c.id, c.color) +
     '<div><div class="details-sub">' +
     c.role +
     ' · ' +
@@ -193,7 +168,7 @@ for (const c of characters) {
   b.className = 'character-card';
   b.dataset.id = c.id;
   b.innerHTML =
-    portrait(c) +
+    portrait(c.id, c.color) +
     '<span><strong>' +
     c.name +
     '</strong><small>' +
@@ -270,6 +245,7 @@ function start(c: Character) {
     const b = document.createElement('button');
     b.className = 'skill-button' + (i === 4 ? ' ultimate' : '');
     b.id = 'skill-' + i;
+    b.style.setProperty('--glyph', ((i + 3) * 100) / 15 + '%');
     b.title = tr(s.name + ' · ' + effectNames[s.effect]);
     b.innerHTML = '<b>' + tr(s.name) + '</b><span></span>';
     b.onclick = () => {
@@ -286,7 +262,8 @@ function start(c: Character) {
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       scene: Arena,
       backgroundColor: '#31543b',
-      render: { antialias: true },
+      pixelArt: true,
+      render: { antialias: false, roundPixels: true },
     });
   else game.scale.refresh();
   updateHud(state);
@@ -565,7 +542,16 @@ class Arena extends Phaser.Scene {
   surface = -1;
   labels: Phaser.GameObjects.Text[] = [];
 
+  art!: Atlas;
+  preload() {
+    this.load.spritesheet('actors', 'atlas.png', {
+      frameWidth: 32,
+      frameHeight: 32,
+    });
+  }
   create() {
+    this.art = new Atlas(this);
+
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (!running || !state || state.travel.run || state.travel.zone !== 5)
         return;
@@ -793,40 +779,33 @@ class Arena extends Phaser.Scene {
             f.lineStyle(2, accent, 0.4)
               .lineBetween(x + 7, y + 16, x + 4, y + 11)
               .lineBetween(x + 7, y + 16, x + 11, y + 9);
-          if (zone === 1 && k < 4)
-            f.fillStyle(0x102e2a, 0.7).fillTriangle(
-              x,
-              y + 24,
-              x + 15,
-              y - 14,
-              x + 30,
-              y + 24,
-            );
-          if (zone === 5 && j === 1 && i % 4 === 1)
-            f.fillStyle(0x392d29)
-              .fillRect(x, y, 66, 48)
-              .fillStyle(0xab5740)
-              .fillTriangle(x - 6, y + 4, x + 33, y - 24, x + 72, y + 4)
-              .fillStyle(accent)
-              .fillRect(x + 22, y + 17, 18, 31);
+          if (zone >= 4) {
+            for (let b = 0; b < 4; b++)
+              f.fillStyle(base, 0.55)
+                .fillRect(x, y + 8 * b, 32, 1)
+                .fillRect(x + 8 * (b % 2), y + b * 8, 1, 8)
+                .fillRect(x + 16 + 8 * (b % 2), y + b * 8, 1, 8);
+          } else if (k === 6 || k === 9) {
+            f.fillStyle(accent, 0.55)
+              .fillRect(x + 10, y + 6, 3, 3)
+              .fillRect(x + 14, y + 11, 4, 2)
+              .fillRect(x + 3, y + 10, 2, 2);
+          }
         }
-      f.lineStyle(2, accent, 0.35)
-        .strokeCircle(320, 180, 69)
-        .strokeCircle(320, 180, 75);
+      // Chemin de pierres usées, calculé une fois par zone.
+      for (let b = 0; b < 80; b++) {
+        const x = b * 8,
+          y = 176 + Math.round(Math.sin(b / 11) * 25);
+        f.fillStyle(accent, 0.11).fillRect(x, y - 20, 8, 42);
+        f.fillStyle(tile, 0.75).fillRect(x, y + ((b * 13) % 27) - 15, 7, 5);
+      }
       if (zone === 5) f.fillStyle(0x74f4d0, 0.4).fillCircle(320, 180, 55);
-      if (zone === 5)
-        people.forEach((_, i) => {
-          const x = 64 + 128 * i;
-          f.fillStyle([0xdeb574, 0xde785a, 0x93d584, 0x8bc4e7, 0xba96ed][i])
-            .fillRoundedRect(x - 9, 88, 18, 21, 5)
-            .fillStyle(0xf1c795)
-            .fillCircle(x, 85, 7);
-        });
       // Une texture réutilisée pour toutes les zones, sans retracer les tuiles à chaque image.
       const first = !this.textures.exists('terrain');
       f.generateTexture('terrain', WIDTH, HEIGHT);
       if (first) this.add.image(0, 0, 'terrain').setOrigin(0).setDepth(-1);
     }
+    this.art.begin(zone, state.time, this.low);
     if (!this.low)
       g.fillStyle(
         0x0b102b,
@@ -845,6 +824,7 @@ class Arena extends Phaser.Scene {
         .strokeRect(t.chest.x - 12, t.chest.y - 8, 24, 16);
     for (let i = 0; r && i < r.party.length; i++) {
       const a = interpolate(r.party[i], prev?.travel.run?.party[i], alpha);
+      this.art.actor(i + 1, a.id, a, state.time, a.skill, a.gear[0]?.type);
       if (a.hp > 0) {
         const color =
           a.role === 'Tank'
@@ -852,10 +832,6 @@ class Arena extends Phaser.Scene {
             : a.role === 'Soutien'
               ? 0x76eea2
               : 0xffb779;
-        g.fillStyle(color)
-          .fillRoundedRect(a.x - 8, a.y - 7, 16, 20, 4)
-          .fillStyle(0xffd0a6)
-          .fillCircle(a.x, a.y - 10, 7);
         g.lineStyle(2, color).strokeCircle(a.x, a.y, 17);
         this.bar(a.x, a.y, a.hp, a.max, true);
       }
@@ -896,7 +872,18 @@ class Arena extends Phaser.Scene {
     for (let i = 0; i < state.monsters.length; i++) {
       const current = state.monsters[i],
         prior = prev?.monsters[i];
-      if (current.hp <= 0) continue;
+      if (current.hp <= 0) {
+        this.art.actor(
+          i + 4,
+          current.type,
+          current,
+          state.time,
+          0,
+          '',
+          current.boss,
+        );
+        continue;
+      }
       const m = interpolate(
         current,
         prior?.id === current.id && prior.type === current.type
@@ -904,21 +891,25 @@ class Arena extends Phaser.Scene {
           : undefined,
         alpha,
       );
-      const md = monsterStats(m),
-        col = parseInt(md.color.slice(1), 16);
-      if (!this.low && prefs.quality !== 'medium')
-        g.fillStyle(0x101b19, 0.4).fillEllipse(m.x, m.y + 11, 31, 10);
-      g.fillStyle(col);
-      if (this.low) g.fillRect(m.x - 11, m.y - 10, 22, 22);
-      else if (m.type === 'slime')
-        g.fillRoundedRect(m.x - 15, m.y - 9, 30, 22, 10);
-      else if (m.type === 'wisp') g.fillCircle(m.x, m.y, 10);
-      else if (m.type === 'golem')
-        g.fillRoundedRect(m.x - 15, m.y - 15, 30, 30, 5);
-      else g.fillRoundedRect(m.x - 10, m.y - 13, 20, 26, 6);
-      g.fillStyle(0x25312e)
-        .fillCircle(m.x - 5, m.y - 3, 2)
-        .fillCircle(m.x + 5, m.y - 3, 2);
+      const md = monsterStats(m);
+      const phase =
+        m.boss === undefined
+          ? -1
+          : m.hp / md.hp <= cfg.phases[2].below
+            ? 2
+            : m.hp / md.hp <= cfg.phases[1].below
+              ? 1
+              : 0;
+      this.art.actor(
+        i + 4,
+        m.type,
+        m,
+        state.time,
+        m.boss !== undefined ? (m.blast ?? 0) : 0,
+        '',
+        m.boss,
+        phase,
+      );
       if (m.effects.length) {
         g.lineStyle(
           2,
@@ -932,13 +923,26 @@ class Arena extends Phaser.Scene {
       }
       if (m.boss !== undefined)
         g.lineStyle(3, 0xffb746).strokeCircle(m.x, m.y, 21);
-      this.bar(m.x, m.y, m.hp, md.hp);
+      this.bar(m.x, m.y - (m.boss === undefined ? 0 : 8), m.hp, md.hp);
     }
     if (h.trap) {
       g.lineStyle(2, 0xe5c27e, 0.85)
         .strokeCircle(h.trap.x, h.trap.y, 12)
         .strokeRect(h.trap.x - 6, h.trap.y - 6, 12, 12);
     }
+    const weapon = itemForSlot(state, 'weapon');
+    this.art.actor(
+      0,
+      c.id,
+      h,
+      state.time,
+      h.skillLock,
+      weapon?.type ?? c.allowedWeapons[0],
+      -1,
+      -1,
+      h.stealth > 0 ? 0.4 : 1,
+    );
+    if (h.hp <= 0) this.art.end();
     if (h.hp > 0) {
       const colorOf = (
         slot: import('./core/progressionModel').Slot,
@@ -952,70 +956,25 @@ class Arena extends Phaser.Scene {
       };
       const original = parseInt(c.color.slice(1), 16);
       const col = colorOf('chest', original);
-      const equippedWeapon = itemForSlot(state, 'weapon'),
-        weaponType = equippedWeapon?.type ?? c.allowedWeapons[0];
-      g.fillStyle(0x121c20, 0.45).fillEllipse(h.x, h.y + 12, 29, 9);
-      g.fillStyle(col, h.stealth > 0 ? 0.4 : 1).fillRoundedRect(
-        h.x - 9,
-        h.y - 9,
-        18,
-        23,
-        5,
-      );
-      g.fillStyle(0xe4c6a2, h.stealth > 0 ? 0.4 : 1).fillCircle(
-        h.x,
-        h.y - 10,
-        7,
-      );
+      // Les garnitures prennent la couleur de rareté de chaque pièce.
+      if (itemForSlot(state, 'chest'))
+        g.fillStyle(col).fillRect(h.x - 5, h.y, 10, 3);
       if (itemForSlot(state, 'head'))
-        g.fillStyle(colorOf('head', col)).fillRoundedRect(
-          h.x - 7,
-          h.y - 16,
-          14,
-          7,
-          3,
-        );
+        g.fillStyle(colorOf('head', col)).fillRect(h.x - 6, h.y - 14, 12, 2);
       if (itemForSlot(state, 'legs'))
-        g.fillStyle(colorOf('legs', col)).fillRect(h.x - 7, h.y + 5, 14, 7);
+        g.fillStyle(colorOf('legs', col)).fillRect(h.x - 6, h.y + 8, 12, 2);
       if (itemForSlot(state, 'feet'))
         g.fillStyle(colorOf('feet', col))
-          .fillRect(h.x - 9, h.y + 12, 7, 4)
-          .fillRect(h.x + 2, h.y + 12, 7, 4);
+          .fillRect(h.x - 9, h.y + 13, 6, 3)
+          .fillRect(h.x + 2, h.y + 13, 6, 3);
       if (itemForSlot(state, 'hands'))
-        g.fillStyle(colorOf('hands', col))
-          .fillCircle(h.x - 11, h.y + 3, 4)
-          .fillCircle(h.x + 11, h.y + 3, 4);
+        g.fillStyle(colorOf('hands', col)).fillRect(h.x - 12, h.y + 3, 4, 4);
       if (itemForSlot(state, 'amulet'))
-        g.fillStyle(colorOf('amulet', col)).fillCircle(h.x, h.y - 1, 3);
+        g.fillStyle(colorOf('amulet', col)).fillRect(h.x - 2, h.y - 1, 4, 4);
       if (itemForSlot(state, 'ring'))
-        g.lineStyle(2, colorOf('ring', col), 1).strokeCircle(
-          h.x + 11,
-          h.y + 3,
-          4,
-        );
-      g.lineStyle(equippedWeapon ? 4 : 3, colorOf('weapon', 0xe6e1d4), 0.9);
-      if (weaponType === 'arc' || weaponType === 'arbalète')
-        g.strokeCircle(h.x + 13, h.y, 8);
-      else if (weaponType === 'grimoire') g.strokeRect(h.x + 9, h.y - 6, 9, 13);
-      else if (weaponType === 'gants de combat')
-        g.strokeCircle(h.x + 14, h.y, 4).strokeCircle(h.x - 14, h.y, 4);
-      else if (weaponType === 'hache')
-        g.lineBetween(h.x + 11, h.y + 9, h.x + 18, h.y - 14).strokeRect(
-          h.x + 13,
-          h.y - 16,
-          10,
-          7,
-        );
-      else if (weaponType === 'dagues')
-        g.lineBetween(h.x + 11, h.y + 7, h.x + 17, h.y - 6).lineBetween(
-          h.x - 11,
-          h.y + 7,
-          h.x - 17,
-          h.y - 6,
-        );
-      else g.lineBetween(h.x + 11, h.y + 9, h.x + 18, h.y - 14);
-      if (c.allowedArmor[0] === 'lourde' || c.id === 'guerrier')
-        g.fillStyle(0x667c93).fillRoundedRect(h.x - 17, h.y - 5, 10, 15, 3);
+        g.fillStyle(colorOf('ring', col)).fillRect(h.x + 9, h.y + 4, 3, 3);
+      if (weapon)
+        g.fillStyle(colorOf('weapon', col)).fillRect(h.x - 2, h.y + 5, 4, 3);
       if (h.effects.length)
         g.lineStyle(
           2,
@@ -1031,20 +990,10 @@ class Arena extends Phaser.Scene {
       if (h.summon > 0 || c.id === 'chasseur')
         g.fillStyle(col, 0.9).fillCircle(h.x - 23, h.y + 9, 6);
       const pet = petFor(state);
-      if (pet) {
-        const x = h.x + 23,
-          y = h.y + 14 + Math.sin(state.time * 4) * 2,
-          color = parseInt(pet.color.slice(1), 16);
-        g.fillStyle(0x102027, 0.35).fillEllipse(x, h.y + 22, 16, 6);
-        g.fillStyle(color)
-          .fillCircle(x, y, 7)
-          .fillTriangle(x - 6, y - 2, x - 6, y - 11, x, y - 5)
-          .fillTriangle(x + 6, y - 2, x + 6, y - 11, x, y - 5);
-        g.fillStyle(0x15222e)
-          .fillCircle(x - 3, y - 1, 1.3)
-          .fillCircle(x + 3, y - 1, 1.3);
-      }
-      this.bar(h.x, h.y, h.hp, this.maxHp, true);
+      if (pet)
+        this.art.pet(pet.id, h.x + 23, h.y + 12 + Math.sin(state.time * 4) * 2);
+      this.art.end();
+      this.bar(h.x, h.y - 4, h.hp, this.maxHp, true);
     }
     for (const e of events) this.emit(e);
     this.hudElapsed += delta;
