@@ -83,9 +83,21 @@ export function management(
     ring: 'M9 10L6 6L9 3H15L18 6L15 10M12 9A6 6 0 1 1 11.99 9',
     amulet: 'M3 3L12 12L21 3M12 9L17 15L12 22L7 15ZM12 13V17',
   };
-  const icon = (i: { slot: Slot }) =>
+  // Une silhouette par famille d’arme.
+  const weaponGlyphs: Record<string, string> = {
+    épée: 'M20 3L14 4L6 13L11 18L20 9ZM4 13L11 20M7 17L3 21',
+    hache: 'M5 21L16 7M12 4C18 1 23 7 20 14C17 12 15 10 12 4Z',
+    arc: 'M6 3C22 6 22 18 6 21M6 3V21M3 12H16M13 9L16 12L13 15',
+    arbalète: 'M4 8C9 2 16 2 21 8M4 8L12 11L21 8M12 3V21M9 18H15',
+    bâton: 'M6 21L15 9M17 3A3.5 3.5 0 1 0 17 10A3.5 3.5 0 1 0 17 3Z',
+    sceptre: 'M6 21L14 11M17 2L21 7L17 12L13 7ZM11 11L16 15',
+    dagues: 'M4 3L15 14M20 3L9 14M13 17L18 12M6 12L11 17M16 15L21 20M8 15L3 20',
+    'gants de combat': 'M5 11V6H9V4H13V5H17V7H20V14L16 18V21H7V16L4 13ZM9 6V11M13 5V11M17 7V11',
+    grimoire: 'M5 4H19V21H7C4 21 4 17 7 17H19M5 4V19M12 7L15 10.5L12 14L9 10.5Z',
+  };
+  const icon = (i: { slot: Slot; type?: string }) =>
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="' +
-    glyphs[i.slot] +
+    ((i.slot === 'weapon' && weaponGlyphs[i.type ?? '']) || glyphs[i.slot]) +
     '"/></svg>';
 
   const itemName = (i: Item) =>
@@ -189,7 +201,7 @@ export function management(
                   '"'
                 : 'disabled') +
               '><span class="slot-icon">' +
-              icon({ slot: slot.id }) +
+              icon(i ?? { slot: slot.id }) +
               '</span><span><small>' +
               slot.name +
               '</small><b>' +
