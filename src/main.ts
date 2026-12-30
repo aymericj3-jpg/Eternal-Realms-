@@ -1,3 +1,4 @@
+import { danger } from './ui/danger';
 import { density } from './ui/framing';
 import { skillIcon } from './ui/skillIcon';
 import { icons, radar, bonuses } from './ui/hud';
@@ -645,27 +646,21 @@ function updateHud(s: GameState) {
             : ''),
   );
 
-  if (raid && raid.length > 1) {
-    const live = s.monsters.filter((m) => m.hp > 0);
+  if (boss) {
+    const live =
+      raid && raid.length > 1
+        ? s.monsters.filter((m) => m.boss !== undefined && m.hp > 0)
+        : [boss];
     bossBar(
-      '',
-      0,
-      1,
       live.map((m) => {
         const ratio = m.hp / monsterStats(m).hp;
         return {
+          id: m.boss!,
           name: tr(cfg.bosses[m.boss!].name),
           ratio,
           phase: cfg.phases.filter((p) => ratio <= p.below).length,
         };
       }),
-    );
-  } else if (boss) {
-    const ratio = boss.hp / monsterStats(boss).hp;
-    bossBar(
-      tr(cfg.bosses[boss.boss!].name),
-      ratio,
-      cfg.phases.filter((p) => ratio <= p.below).length,
     );
   } else bossBar();
   el('location').classList.toggle(
@@ -733,7 +728,7 @@ class Arena extends Phaser.Scene {
   slowUntil = 0;
   art!: Atlas;
   preload() {
-    this.load.spritesheet('actors', 'atlas.png?v=092', {
+    this.load.spritesheet('actors', 'atlas.png?v=093', {
       frameWidth: 64,
       frameHeight: 64,
     });
@@ -1129,19 +1124,7 @@ class Arena extends Phaser.Scene {
       this.emit(e);
     }
     this.ambience.draw(zone, state.time, h.x, h.y, this.low);
-    for (const w of t.warnings)
-      g.fillStyle(
-        0xff3030,
-        prefs.visual ? 0.25 + 0.09 * Math.sin(w.time * 12) : 0.28,
-      )
-        .fillCircle(w.x, w.y, w.radius)
-        .lineStyle(3, 0xff7668)
-        .strokeCircle(w.x, w.y, w.radius)
-        .strokeCircle(
-          w.x,
-          w.y,
-          w.radius * (prefs.visual ? Math.min(1, w.time / 1.45) : 1),
-        );
+    for (const w of t.warnings) danger(g, w, prefs.visual);
     if (t.chest)
       g.fillStyle(0x66371c)
         .fillRect(t.chest.x - 12, t.chest.y - 8, 24, 16)

@@ -1,12 +1,13 @@
+import { signs } from './danger';
 import './bossbar.css';
 
-type Gauge = { name: string; ratio: number; phase: number };
+type Gauge = { id: number; name: string; ratio: number; phase: number };
 let root: HTMLDivElement | undefined;
 let shown = '';
 const bars: HTMLDivElement[] = [];
 
 // Trois jauges réutilisables pour les combats simultanés.
-export function bossBar(name = '', ratio = 0, phase = 1, group?: Gauge[]) {
+export function bossBar(entries: Gauge[] = []) {
   const play = document.getElementById('play');
   if (!play) return;
   if (!root) {
@@ -20,7 +21,7 @@ export function bossBar(name = '', ratio = 0, phase = 1, group?: Gauge[]) {
     }
     play.append(root);
   }
-  const entries = group ?? (name ? [{ name, ratio, phase }] : []);
+
   root.hidden = !entries.length;
   const key = entries.map((e) => e.name).join('/');
   if (!key) {
@@ -39,7 +40,12 @@ export function bossBar(name = '', ratio = 0, phase = 1, group?: Gauge[]) {
     bar.hidden = !e;
     if (!e) return;
     const title = bar.querySelector('b')!;
-    const text = e.name + (entries.length > 1 ? ' · P' : ' · Phase ') + e.phase;
+    const sign = signs[e.id];
+    const text = sign.mark + ' ' + e.name + ' · P' + e.phase;
+    if (bar.dataset.boss !== String(e.id)) {
+      bar.dataset.boss = String(e.id);
+      bar.style.setProperty('--sign', '#' + sign.color.toString(16));
+    }
     if (title.textContent !== text) title.textContent = text;
     bar.querySelector('span')!.style.width =
       Math.max(0, Math.min(1, e.ratio)) * 100 + '%';

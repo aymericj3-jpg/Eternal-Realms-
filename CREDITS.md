@@ -15,3 +15,7 @@ Atlas pixel art original généré avec scripts/atlas.mjs pour Eternal Realms. D
 ## Graphismes — 0.9.1
 
 Costumes, coiffes et animations des 15 héros en 64 × 64 créés dans scripts/figures.mjs. Symboles des effets originaux dans src/ui/skillIcon.ts. L’atlas est reconstruit avec `node scripts/atlas.mjs` depuis la racine du dépôt.
+
+## Graphismes — 0.9.3
+
+Monstres et souverains originaux en 64 × 64 pixels dessinés par scripts/enemies.mjs, avec les primitives de scripts/figures.mjs. Les symboles d’alerte sont tracés en jeu sans image externe.

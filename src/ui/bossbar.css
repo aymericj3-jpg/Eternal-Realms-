@@ -69,11 +69,43 @@
 #bossbar.trio div div {
   height: 7px;
 }
-#bossbar.trio > div:nth-child(2) span {
-  background: #eeb151;
+#bossbar > div {
+  padding: 3px 4px;
+  background: #0b0f1ee6;
+  border-radius: 5px;
 }
-#bossbar.trio > div:nth-child(3) span {
-  background: #c490ff;
+#bossbar b {
+  color: var(--sign);
+}
+#bossbar span {
+  background: linear-gradient(
+    to bottom,
+    var(--sign),
+    color-mix(in srgb, var(--sign) 68%, #180f29)
+  );
+}
+#bossbar div div {
+  border: 1px solid #6f6471;
+  background: #341c30;
+}
+@media (orientation: landscape) and (max-width: 900px) {
+  #bossbar.trio {
+    width: 56vw;
+    left: 45%;
+    gap: 2px;
+  }
+  #bossbar.trio > div {
+    padding: 2px;
+  }
+  #bossbar.trio b {
+    font-family: system-ui;
+    letter-spacing: -0.3px;
+  }
+  #play:has(#bossbar.trio:not([hidden])) #location.long {
+    top: 100%;
+    right: 0;
+    max-width: 18vw;
+  }
 }
 #bossbar.trio.enter b {
   animation: none;

@@ -1,3 +1,4 @@
+import { signs } from './danger';
 import { en } from './settings';
 import { tr } from './lang';
 import { tracked, complete } from '../core/quests';
@@ -266,17 +267,27 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
           (en ? ' damage dealers' : ' dégâts'),
       );
       const hints = en
-        ? [
-            'Watcher · dodge the line',
-            'Varkel · leave the shockwave',
-            'Elder · spread out for meteors',
-          ]
+        ? ['Dodge the line', 'Leave the shockwave', 'Spread out for meteors']
         : [
-            'Guetteur · évite la ligne',
-            'Varkel · sors de l’onde de choc',
-            'Ancien · dispersez-vous sous les météores',
+            'Évite la ligne',
+            'Sors de l’onde de choc',
+            'Écarte-toi des météores',
           ];
-      line(raid.map((i) => hints[i]).join('   /   '));
+      const panel = document.createElement('div');
+      panel.className = 'boss-preview';
+      for (const id of raid) {
+        const card = document.createElement('article');
+        const art = document.createElement('i');
+        art.style.backgroundPosition = '0 ' + ((21 + id) * 100) / 31 + '%';
+        const title = document.createElement('strong');
+        title.textContent = signs[id].mark + ' ' + tr(cfg.bosses[id].name);
+        card.style.setProperty('--sign', '#' + signs[id].color.toString(16));
+        const subtitle = document.createElement('span');
+        subtitle.textContent = hints[id];
+        card.append(art, title, subtitle);
+        panel.append(card);
+      }
+      root.append(panel);
       line(
         en
           ? 'Three phases per boss. Lose 10% HP every 4 s. Rare or better chest on victory.'

@@ -1,4 +1,5 @@
 // Dessin pixel par pixel, sans dépendance graphique. Chaque ligne contient 16 poses.
+import { enemy } from './enemies.mjs';
 import { figure } from './figures.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
@@ -7,6 +8,8 @@ const data = (name) =>
 const heroes = data('characters'),
   mobs = data('monsters'),
   zones = data('adventure').zones;
+if (heroes.length !== 15 || mobs.length !== 6)
+  throw Error('Vérifier la disposition des lignes de l’atlas');
 const W = 1024,
   H = 2048,
   buf = Buffer.alloc((4 * W + 1) * H);
@@ -14,7 +17,6 @@ const ink = '#141726',
   snow = '#fff6d8',
   gold = '#ffd276',
   steel = '#a7c7db',
-  skin = '#ffbf86',
   red = '#ff6352';
 let row = 0,
   frame = 0,
@@ -64,251 +66,16 @@ function shadow() {
 }
 for (row = 0; row < 24; row++)
   for (frame = 0; frame < 16; frame++) {
-    const hero = heroes[row],
-      mob = mobs[row - 15],
-      boss = row >= 21;
-    const c =
-        hero?.color ??
-        mob?.color ??
-        ['#eca047', '#f25362', '#58d6ce'][row - 21],
-      dark = shade(c, 0.46),
-      mid = shade(c, 0.72);
-    const hit = frame === 10,
-      cast = frame === 8 || frame === 9,
-      strike = frame === 7,
-      walk = frame >= 2 && frame <= 5,
-      step = walk ? [1, 0, -1, 0][frame - 2] : 0;
     dx = dy = 0;
     shadow();
-    if (hero) {
-      figure(row, frame, (hex, x, y) => {
-        if (x < 0 || x >= 64 || y < 0 || y >= 64) return;
-        buf.writeUInt32BE(
-          parseInt(hex, 16) * 256 + 255,
-          (row * 64 + y) * (4 * W + 1) + 1 + 4 * (frame * 64 + x),
-        );
-      });
-      continue;
-    }
-    dx = hit ? -2 : strike ? 2 : frame === 6 ? -1 : 0;
-    dy = frame === 1 || step || frame === 6 ? 1 : frame === 9 ? -2 : 0;
-    if (frame === 11) dy = 4;
-    if (frame === 12) {
-      oval(ink, 15, 24, 10, 3);
-      rect(dark, 7, 22, 17, 3);
-      rect(c, 9, 22, 8);
-      rect(gold, 18, 23, 2, 2);
-      continue;
-    }
-    const eye = hit ? red : boss ? gold : snow;
-    if (row === 17 || row === 18) {
-      const bone = row === 18,
-        hood = [4, 5, 12, 14, 17].includes(row),
-        plate = [0, 1, 3, 6].includes(row),
-        robe = [7, 8, 9, 10, 11, 14].includes(row);
-      const face = bone ? snow : hood ? ink : skin;
-      // Cape, bottes, plastron et ceinture.
-      box(dark, 9, 14, 13, 10);
-      rect(mid, 9, 14, 2, 8);
-      for (const side of [-1, 1]) {
-        const x = side < 0 ? 10 : 17;
-        box('#473343', x, 22 + step * side, 4, 4);
-        rect('#ad7654', x, 24 + step * side, 4);
-      }
-      box(robe ? mid : dark, 11, 14, 9, 8);
-      rect(c, 11, 14, 7, 5);
-      rect(snow, 12, 15, 4);
-      if (robe) {
-        rect(mid, 10, 19, 11, 5);
-        rect(gold, 10, 23, 11);
-        rect(dark, 14, 19, 2, 4);
-      }
-      rect(ink, 10, 19, 11, 2);
-      rect(gold, 14, 19, 3, 2);
-      for (const x of [7, 20]) {
-        box(plate ? steel : mid, x, 14, 4, 4);
-        rect(c, x, 14, 4);
-        box(skin, x + 1, 18, 2, 2);
-      }
-      // Tête et coiffure propres à chaque silhouette.
-      oval(ink, 15, 10, 7, 6);
-      rect(face, 10, 8, 11, 6);
-      rect(face, 12, 13, 7, 2);
-      rect(hood || bone ? eye : ink, 12, 11, 2, 2);
-      rect(hood || bone ? eye : ink, 18, 11, 2, 2);
-      if (bone) {
-        rect(ink, 11, 10, 3, 3);
-        rect(ink, 17, 10, 3, 3);
-        rect(ink, 15, 13);
-      } else {
-        const hair = plate
-          ? steel
-          : hood
-            ? mid
-            : ['#722f36', '#623549', '#bc5530', '#fff3ba', '#76433f'][row % 5];
-        oval(hair, 15, 8, 6, 3);
-        rect(hair, 9, 9, 2, 5);
-        rect(hair, 20, 9, 2, 4);
-        rect(c, 10, 8, 11);
-        rect(snow, 12, 6, 4);
-        if (plate) {
-          rect(ink, 10, 10, 11, 3);
-          rect(eye, 12, 11, 2);
-          rect(eye, 17, 11, 2);
-          rect(steel, 15, 8, 1, 6);
-          rect(c, 14, 2, 3, 5);
-          rect(mid, 11, 2, 4, 2);
-        }
-        if (hood) {
-          rect(mid, 12, 4, 7, 3);
-          rect(c, 14, 3, 3, 3);
-          rect(c, 11, 13, 9, 2);
-        }
-        if (robe && row !== 11) {
-          for (let j = 0; j < 7; j++)
-            rect(j === 6 ? gold : mid, 17 - j, 2 + j, 2 + j * 2);
-          box(c, 7, 8, 17, 2);
-          rect(snow, 9, 8, 7);
-        }
-        if (row === 11 || row === 3) {
-          rect(gold, 8, 6, 15);
-          rect(gold, 15, 4, 1, 5);
-        }
-        if (row === 2 || row === 5) {
-          for (const x of [8, 21]) {
-            box(gold, x, 5, 2, 4);
-            rect(snow, x, 3, 2, 3);
-          }
-        }
-        if (row === 13) {
-          rect(red, 9, 9, 12, 2);
-          rect(red, 4, 10, 6, 2);
-        }
-      }
-      if (row === 0 || row === 1 || row === 3) {
-        box('#566486', 5, 15, 7, 7);
-        rect(gold, 5, 15, 7);
-        rect(gold, 8, 16, 1, 6);
-        rect(steel, 6, 17, 5);
-      }
-      if (row === 0) {
-        rect(red, 14, 2, 3, 5);
-        rect(red, 10, 2, 5, 2);
-        rect(red, 9, 3, 2, 4);
-      }
-      if (row === 1) {
-        rect(steel, 10, 12, 11, 3);
-        for (let i = 12; i < 20; i += 2) rect(ink, i, 13, 1, 2);
-      }
-      if (row === 4) {
-        rect(gold, 8, 4, 2, 5);
-        rect(snow, 7, 3, 2, 3);
-      }
-      if (row === 6) {
-        box('#815033', 10, 7, 10, 2);
-        rect(gold, 12, 7, 2, 2);
-        rect(gold, 17, 7, 2, 2);
-      }
-      if (row === 8) {
-        oval(red, 15, 5, 4, 3);
-        rect(gold, 14, 2, 2, 5);
-        rect(snow, 15, 4, 2, 3);
-      }
-      if (row === 9) {
-        for (const x of [9, 14, 19]) {
-          rect(c, x, 3, 2, 5);
-          rect(snow, x, 2, 1, 4);
-        }
-      }
-      if (row === 10) {
-        rect(gold, 20, 4, 2, 5);
-        rect(gold, 22, 3, 2, 3);
-        rect(snow, 23, 2, 2, 2);
-      }
-      if (row === 12) {
-        rect(ink, 10, 13, 10, 3);
-        rect(c, 3, 14, 8, 2);
-      }
-      if (row === 14) {
-        box(snow, 12, 6, 6, 4);
-        rect(ink, 13, 8, 2);
-        rect(ink, 17, 8, 2);
-      }
-      if (row === 12 || bone) box(steel, 6, 11, 1, 7);
-    } else if (row === 15) {
-      oval(ink, 15, 19, 11, 7);
-      oval(mid, 15, 19, 10, 6);
-      oval(c, 14, 17, 8, 5);
-      rect(snow, 10, 14, 4, 2);
-      rect(ink, 13, 18, 2, 3);
-      rect(ink, 19, 18, 2, 3);
-    } else if (row === 16) {
-      oval(ink, 14, 19, 11, 6);
-      oval(mid, 13, 18, 10, 4);
-      for (const x of [7, 19])
-        box(dark, x, 21 + (x === 7 ? step : -step), 3, 5);
-      for (let i = 0; i < 5; i++) {
-        rect(c, 2 + i, 11 + i, 2, 5);
-        rect(c, 14 + i, 8 + i, 2, 6);
-        rect(c, 23 - i, 8 + i, 2, 6);
-      }
-      box(c, 14, 13, 10, 8);
-      rect(ink, 16, 15, 2, 2);
-      rect(ink, 22, 15, 2, 2);
-      rect(snow, 19, 18, 7, 3);
-      rect(ink, 24, 17, 3, 2);
-      rect(snow, 21, 21, 1, 2);
-    } else if (row === 19) {
-      oval(dark, 15, 15, 9, 9, 135);
-      oval(c, 15, 15, 6, 7);
-      oval(ink, 15, 16, 5, 4);
-      rect(eye, 12, 15, 2, 2);
-      rect(eye, 17, 15, 2, 2);
-      for (let i = 0; i < 4; i++)
-        rect(c, 10 + 3 * i, 6 + ((i + frame) % 4), 2, 6);
-    } else {
-      for (const x of [8, 17])
-        box(dark, x, 21 + (x === 8 ? step : -step), 5, 5);
-      box(dark, 7, 10, 16, 12);
-      rect(mid, 8, 11, 13, 8);
-      rect(c, 9, 11, 9, 2);
-      for (const x of [3, 22]) {
-        box(mid, x, 12, 5, 9);
-        rect(c, x, 12, 5, 3);
-        rect(dark, x, 17, 5, 2);
-      }
-      box(ink, 10, 6, 10, 7);
-      rect(c, 10, 6, 10, 2);
-      rect(eye, 11, 10, 3, 2);
-      rect(eye, 16, 10, 3, 2);
-      oval(gold, 15, 17, 2, 2);
-      rect(snow, 15, 16, 1, 3);
-      if (boss) {
-        const phase = Math.max(0, frame - 13);
-        for (const x of [6, 21]) {
-          box(gold, x, 3, 2, 7);
-          rect(snow, x, 2, 2, 2);
-          rect(c, x - 2, 7, 6, 2);
-        }
-        rect(gold, 10, 5, 10);
-        rect(c, 14, 2, 2, 4);
-        if (frame === 9) {
-          rect(ink, 11, 13, 9, 5);
-          rect(snow, 12, 13, 7);
-          rect(red, 13, 16, 5);
-        }
-        for (let j = 0; j <= phase; j++) {
-          rect(eye, 4 + j * 4, 4 - j * 2, 2, 2);
-          rect(eye, 25 - j * 4, 4 - j * 2, 2, 2);
-        }
-      }
-    }
-    if (strike || cast) {
-      for (let j = 0; j < 7; j++)
-        rect(j % 2 ? snow : c, 22 + j, cast ? 8 - j : 11 + j, 2, 2);
-    }
-    if (hit) rect(red, 6, 13, 18, 2, 130);
-    if (frame === 11) rect(ink, 6, 18, 19, 4);
+    const draw = row < heroes.length ? figure : enemy;
+    draw(row, frame, (hex, x, y) => {
+      if (x < 0 || x >= 64 || y < 0 || y >= 64) return;
+      buf.writeUInt32BE(
+        parseInt(hex, 16) * 256 + 255,
+        (row * 64 + y) * (4 * W + 1) + 1 + 4 * (frame * 64 + x),
+      );
+    });
   }
 // Armes sur une ligne séparée pour permettre les changements en jeu.
 row = 24;

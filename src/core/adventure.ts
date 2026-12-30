@@ -20,7 +20,13 @@ export const commands = [
 ];
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 type Point = { x: number; y: number };
-type Warning = Point & { radius: number; time: number; power: number };
+type Warning = Point & {
+  source?: number;
+  duration?: number;
+  radius: number;
+  time: number;
+  power: number;
+};
 type Bond = { xp: number; affinity: number };
 export function recruit(id: string, role: Role, level: number, i: number) {
   const c = character(id),
@@ -537,7 +543,15 @@ export function tickAdventure(
       if ((m.blast = (m.blast ?? 2) - dt) <= 0) {
         m.blast = phase.interval;
         const warn = (x: number, y: number, radius: number, time = 1.45) =>
-          t.warnings.push({ x, y, radius, time, power: 0.34 });
+          t.warnings.push({
+            x,
+            y,
+            radius,
+            time,
+            duration: time,
+            source: m.boss,
+            power: 0.34,
+          });
         if (!raid) warn(h.x, h.y, phase.radius);
         else {
           // Guetteur : salve en ligne. Varkel : onde au contact. Ancien : météores.

@@ -1,4 +1,4 @@
-# Eternal Realms — 0.9.2
+# Eternal Realms — 0.9.3
 
 Dans Menu → Options, la qualité Haute active un rendu interne de 1280 × 720, Moyenne de 960 × 540 et Basse de 640 × 360. Auto alterne entre Moyenne et Basse selon la fluidité. Les portraits restent identiques.
 
@@ -113,3 +113,5 @@ Depuis la mini-carte ou Menu → Monde, touchez Raids. Choisissez un boss ou Les
 - Les soins des compagnons sont répartis par escouade de dix. Ouvrez la mini-carte pour consulter l’équipe ou donner un ordre.
 - Chaque boss passe en phase 2 à 65 % de PV et en phase 3 à 30 %. Il faut vaincre tous les boss avant de recevoir le coffre final.
 - Les tailles, les rôles, la vie et les récompenses se règlent dans src/data/adventure.json.
+
+En raid, le losange doré identifie le Guetteur, le triangle rouge Varkel et le disque turquoise l’Ancien. Le cercle rouge marque la zone dangereuse. Le cercle intérieur se contracte jusqu’à l’impact lorsque les effets sont activés.

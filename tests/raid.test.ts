@@ -55,3 +55,14 @@ it('vient à bout des trois souverains à 60 en mode Auto', () => {
   expect(s.travel.run!.result).toContain('Victoire');
   expect(s.monsters.every((m) => m.hp === 0)).toBe(true);
 }, 30000);
+
+it('identifie chaque attaque de boss et conserve son délai initial en sauvegarde', () => {
+  const s = initial();
+  enter(s, 7, 0, 'Tank', compose(s, 'Tank', 10), 100);
+  for (const m of s.monsters) m.blast = 0;
+  const next = step(s, { x: 0, y: 0 }, 0.025).state;
+  const warnings = migrate(JSON.parse(JSON.stringify(next)))!.travel.warnings;
+  expect(new Set(warnings.map((w) => w.source))).toEqual(new Set([0, 1, 2]));
+  expect(warnings.every((w) => w.duration! > w.time && w.time > 0)).toBe(true);
+  expect(s.travel.warnings).toHaveLength(0);
+});

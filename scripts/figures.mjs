@@ -50,8 +50,72 @@ function tone(hex, k) {
     )
     .join('');
 }
-export function figure(id, f, put) {
+// Les monstres et les héros partagent le tracé entier et le contour.
+export function brush(gem) {
   const pixels = new Array(4096);
+  const dot = (c, x, y) => {
+    if (x >= 0 && x < 64 && y >= 0 && y < 64) pixels[y * 64 + x] = c;
+  };
+  const rect = (c, x, y, w = 1, h = 1) => {
+    for (let i = 0; i < h; i++)
+      for (let j = 0; j < w; j++) dot(c, x + j, y + i);
+  };
+  const line = (c, x, y, u, v, w = 1) => {
+    const n = Math.max(Math.abs(x - u), Math.abs(y - v), 1);
+    for (let i = 0; i <= n; i++)
+      rect(
+        c,
+        Math.round(x + ((u - x) * i) / n),
+        Math.round(y + ((v - y) * i) / n),
+        w,
+        w,
+      );
+  };
+  const poly = (c, ...p) => {
+    const ys = p.filter((_, i) => i % 2);
+    for (let y = Math.min(...ys); y < Math.max(...ys); y++) {
+      const cuts = [];
+      for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+        if (p[i + 1] > y !== p[j + 1] > y)
+          cuts.push(
+            Math.round(
+              p[i] + ((y - p[i + 1]) * (p[j] - p[i])) / (p[j + 1] - p[i + 1]),
+            ),
+          );
+      }
+      cuts.sort((a, b) => a - b);
+      for (let i = 0; i < cuts.length; i += 2)
+        rect(c, cuts[i], y, cuts[i + 1] - cuts[i]);
+    }
+  };
+  const jewel = (x, y, n = 3, c = gem) => {
+    poly(edge, x, y - n - 1, x + n + 1, y, x, y + n + 2, x - n - 1, y);
+    poly(c, x, y - n, x + n, y, x, y + n + 1, x - n, y);
+    rect(white, x - 1, y - 1, 2, 2);
+  };
+  const mirrored =
+    (side) =>
+    (c, ...p) =>
+      poly(c, ...p.map((a, i) => (i % 2 ? a : 32 + side * (a - 32))));
+  const paint = (put, f, ox, oy) => {
+    for (let y = 0; y < 64; y++)
+      for (let x = 0; x < 64; x++) {
+        const i = y * 64 + x,
+          c = pixels[i];
+        if (c) put(f === 10 ? tone(c, 1.35) : c, x + ox, y + oy);
+        else if (
+          pixels[i - 1] ||
+          pixels[i + 1] ||
+          pixels[i - 64] ||
+          pixels[i + 64]
+        )
+          put(edge, x + ox, y + oy);
+      }
+  };
+
+  return { rect, line, poly, mirrored, jewel, paint };
+}
+export function figure(id, f, put) {
   const fabric = fabrics[id],
     lit = tone(fabric, 1.35),
     fold = tone(fabric, 0.58),
@@ -100,50 +164,7 @@ export function figure(id, f, put) {
   const robe = [7, 8, 9, 10, 11, 14].includes(id),
     knight = [0, 1, 3].includes(id),
     hood = [4, 5, 12, 14].includes(id);
-  const dot = (c, x, y) => {
-    if (x >= 0 && x < 64 && y >= 0 && y < 64) pixels[y * 64 + x] = c;
-  };
-  const rect = (c, x, y, w = 1, h = 1) => {
-    for (let i = 0; i < h; i++)
-      for (let j = 0; j < w; j++) dot(c, x + j, y + i);
-  };
-  const line = (c, x, y, u, v, w = 1) => {
-    const n = Math.max(Math.abs(x - u), Math.abs(y - v), 1);
-    for (let i = 0; i <= n; i++)
-      rect(
-        c,
-        Math.round(x + ((u - x) * i) / n),
-        Math.round(y + ((v - y) * i) / n),
-        w,
-        w,
-      );
-  };
-  const poly = (c, ...p) => {
-    const ys = p.filter((_, i) => i % 2);
-    for (let y = Math.min(...ys); y < Math.max(...ys); y++) {
-      const cuts = [];
-      for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
-        if (p[i + 1] > y !== p[j + 1] > y)
-          cuts.push(
-            Math.round(
-              p[i] + ((y - p[i + 1]) * (p[j] - p[i])) / (p[j + 1] - p[i + 1]),
-            ),
-          );
-      }
-      cuts.sort((a, b) => a - b);
-      for (let i = 0; i < cuts.length; i += 2)
-        rect(c, cuts[i], y, cuts[i + 1] - cuts[i]);
-    }
-  };
-  const jewel = (x, y, n = 3, c = gem) => {
-    poly(edge, x, y - n - 1, x + n + 1, y, x, y + n + 2, x - n - 1, y);
-    poly(c, x, y - n, x + n, y, x, y + n + 1, x - n, y);
-    rect(white, x - 1, y - 1, 2, 2);
-  };
-  const mirrored =
-    (side) =>
-    (c, ...p) =>
-      poly(c, ...p.map((a, i) => (i % 2 ? a : 32 + side * (a - 32))));
+  const { rect, line, poly, mirrored, jewel, paint } = brush(gem);
   if (f === 12) {
     poly(fold, 10, 53, 24, 44, 43, 46, 54, 55, 18, 57);
     rect(gold, 21, 49, 12, 2);
@@ -486,17 +507,5 @@ export function figure(id, f, put) {
     jewel(32, 35, 2);
     if (cast) jewel(49, 22, 5);
   }
-  for (let y = 0; y < 64; y++)
-    for (let x = 0; x < 64; x++) {
-      const i = y * 64 + x,
-        c = pixels[i];
-      if (c) put(f === 10 ? tone(c, 1.35) : c, x + ox, y + oy);
-      else if (
-        pixels[i - 1] ||
-        pixels[i + 1] ||
-        pixels[i - 64] ||
-        pixels[i + 64]
-      )
-        put(edge, x + ox, y + oy);
-    }
+  paint(put, f, ox, oy);
 }
