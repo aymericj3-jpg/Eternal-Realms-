@@ -1,0 +1,460 @@
+/* Le héros et la réserve défilent indépendamment sur les écrans courts. */
+#management.armory {
+  --brass: #b4945e;
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  max-width: none;
+  overflow: hidden;
+  padding: max(5px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 4px 10px;
+  background: radial-gradient(
+    ellipse at 27% 28%,
+    #31334a,
+    #131824 55%,
+    #090f16
+  );
+  color: #ede4cf;
+}
+#management :is(button, select) {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 12px;
+}
+#management
+  :is(
+    label,
+    small,
+    b,
+    em,
+    p,
+    .compare-list div,
+    .talent-node span,
+    .fusion-panel,
+    .fusion-panel span
+  ) {
+  font-size: 12px;
+}
+#management.armory button {
+  background: linear-gradient(#2c3141, #171a26);
+  border: 1px solid var(--rarity, #927a53);
+  border-radius: 5px;
+  color: #faeacb;
+}
+#management.armory .management-header {
+  grid-column: 1/-1;
+  grid-row: 1;
+  gap: 5px;
+}
+#management.armory .management-header h1,
+#management.armory .management-header .eyebrow {
+  display: none;
+}
+#management.armory .management-header p {
+  margin: 0;
+  color: #e4ca94;
+  font-variant-numeric: tabular-nums;
+  max-width: 39vw;
+}
+#management.armory .manage-tabs {
+  margin: 0;
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  margin-right: 112px;
+}
+#management.armory .management-header button {
+  width: 106px;
+}
+#management.armory .manage-tabs button {
+  padding: 4px;
+}
+#management.armory
+  button:is(
+    .active,
+    [aria-pressed='true'],
+    [data-click='best'],
+    [data-click='equip']
+  ) {
+  background: linear-gradient(#60482e, #372a1f);
+  color: #ffe0a2;
+  border-color: #efc77a;
+}
+#management.armory .manage-message {
+  grid-column: 1/-1;
+  grid-row: 2;
+  min-height: 0;
+  padding: 0;
+  text-align: center;
+}
+#management.armory .inventory-layout {
+  grid-column: 1/-1;
+  grid-row: 3;
+  min-height: 0;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  align-items: stretch;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+}
+#management.armory :is(.equipment-panel, .bag-panel, .item-panel) {
+  background: linear-gradient(140deg, #202736f7, #0d101bf7);
+  border: 1px solid var(--brass);
+  box-shadow:
+    inset 0 0 0 3px #10121e,
+    inset 0 0 0 4px #ba93533d;
+  padding: 9px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 6px;
+  min-height: 0;
+}
+#management.armory .equipment-panel {
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #4c4652,
+    #202334 45%,
+    #10141e
+  );
+  text-align: center;
+}
+#management.armory .equipment-panel h2 {
+  display: none;
+}
+#management.armory .power-line {
+  margin: 0 0 5px;
+}
+#management.armory .equip-slots {
+  grid-template-columns: minmax(64px, 1fr) minmax(80px, 1.5fr) minmax(64px, 1fr);
+  grid-template-rows: repeat(4, clamp(44px, 14dvh, 76px));
+  gap: 4px;
+}
+.hero-stand {
+  position: relative;
+  grid-area: 1/2/5/3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  isolation: isolate;
+}
+.hero-stand:before {
+  content: '';
+  position: absolute;
+  inset: 18% 0;
+  border-radius: 50%;
+  border: 1px solid #d6aa695c;
+  outline: 1px dashed #ceb27c61;
+  outline-offset: 5px;
+  box-shadow: 0 0 30px #f4cb6922;
+  z-index: -1;
+}
+#management .hero-stand .portrait {
+  width: 132%;
+  height: auto;
+  aspect-ratio: 1;
+  border: none;
+  background-color: transparent;
+  max-width: 235px;
+  transform: translateX(-12%);
+  pointer-events: none;
+}
+#management .hero-stand strong {
+  color: #f4d396;
+  font:
+    bold clamp(14px, 2.1vw, 22px) Georgia,
+    serif;
+  text-shadow: 0 2px 3px #000;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#management.armory .equip-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2px;
+  gap: 4px;
+  overflow: hidden;
+}
+#management.armory .equip-slot span:last-child {
+  min-width: 0;
+}
+#management.armory .equip-slot b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+#management.armory .equip-slot:disabled {
+  opacity: 0.68;
+  border-style: dashed;
+}
+#management .slot-icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+#management .slot-icon {
+  flex-shrink: 0;
+}
+#management .item-symbol svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+#management.armory [data-click='best'] {
+  width: 100%;
+  margin-top: 7px;
+}
+#management.armory .bag-panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  align-content: start;
+}
+#management .bag-title {
+  gap: 4px;
+}
+#management .bag-title h2 {
+  margin: 0;
+  font:
+    bold 16px Georgia,
+    serif;
+  color: #edd09b;
+}
+#management .bag-filters {
+  margin: 0;
+  align-items: center;
+}
+#management .bag-filters label:first-child {
+  display: none;
+}
+#management .bag-filters label:last-child {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+#management .bag-filters select {
+  margin: 0;
+  max-width: 115px;
+}
+#management .bag-grid {
+  grid-column: 1/-1;
+  max-height: none;
+  overflow: visible;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 6px;
+}
+#management.armory .bag-item {
+  border-width: 2px;
+  min-height: 90px;
+  padding: 4px;
+  gap: 2px;
+  background: radial-gradient(
+    at top,
+    color-mix(in srgb, var(--rarity) 24%, #172131),
+    #10121b
+  );
+}
+#management.armory .bag-item.forbidden {
+  border-color: #e35c60;
+  background: #401d27;
+}
+#management.armory .bag-item.forbidden b {
+  color: #ffa6a1;
+}
+#management .bag-item b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#management .fusion-panel {
+  grid-column: 1/-1;
+  border-color: #917955;
+}
+#management .bag-tabs {
+  grid-column: 1/-1;
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+#management .bag-tabs button {
+  padding: 4px;
+}
+#management.armory .item-panel {
+  background: #121927;
+  color: #f3e7d2;
+  width: min(520px, 88vw);
+  max-height: calc(
+    94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  padding: 0 16px 16px;
+}
+.item-panel::backdrop {
+  background: #070913c7;
+}
+.sheet-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: #121927;
+  z-index: 2;
+  gap: 8px;
+  padding: 5px 0;
+}
+.sheet-bar strong {
+  font-size: 12px;
+  color: #edce95;
+}
+#management .item-heading {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+}
+#management .item-heading span {
+  grid-row: 1/3;
+  align-self: center;
+}
+#management .item-heading p {
+  margin: 1px;
+}
+#management .item-actions button[data-click='sell'] {
+  color: #ffbaa0;
+}
+@media (max-width: 850px) {
+  #management .bag-title h2 {
+    display: none;
+  }
+  #management.armory .equip-slot {
+    flex-direction: column;
+    gap: 0;
+  }
+  #management.armory .equip-slot b {
+    display: none;
+  }
+  #management .slot-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  #management.armory .manage-tabs {
+    margin-right: 88px;
+    gap: 3px;
+  }
+  #management.armory .management-header button {
+    width: 84px;
+    padding: 3px;
+  }
+  #management.armory .management-header p {
+    max-width: 31vw;
+  }
+}
+@media (max-width: 540px) {
+  #management.armory .management-header p {
+    display: none;
+  }
+  #management.armory .management-header {
+    justify-content: end;
+  }
+  #management.armory .inventory-layout {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  #management.armory .equipment-panel,
+  #management.armory .bag-panel {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  #management.armory .equip-slots {
+    grid-template-rows: repeat(4, 54px);
+  }
+}
+#management.armory {
+  background: radial-gradient(
+    ellipse at 21% 48%,
+    #382c27,
+    #110f15 45%,
+    #08080d
+  );
+}
+#management.armory .equipment-panel {
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    #63473288,
+    #16131dbb 55%,
+    #090a0efa
+  );
+}
+#management.armory .bag-panel {
+  background: #0d0e14e6;
+}
+#management.armory .equip-slots {
+  grid-template-columns: minmax(60px, 1fr) minmax(84px, 2fr) minmax(60px, 1fr);
+}
+#management .hero-stand .portrait {
+  width: 128%;
+  max-width: min(300px, 50dvh);
+  transform: none;
+}
+.hero-stand {
+  grid-template-columns: minmax(0, 1fr);
+}
+#management .bag-grid {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 4px;
+  min-height: 135px;
+}
+#management.armory .bag-item {
+  border-radius: 3px;
+  border-width: 1px;
+  min-height: 68px;
+  align-self: start;
+  justify-content: center;
+  box-shadow: inset 0 0 0 2px #0006;
+}
+#management .item-symbol svg,
+#management .slot-icon svg {
+  filter: drop-shadow(0 1px 2px #000);
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+}
+#management.armory .bag-item .item-symbol svg {
+  width: 34px;
+  height: 34px;
+}
+#management .bag-item b {
+  display: none;
+}
+#management .bag-item:focus-visible b {
+  display: block;
+}
+#management.armory .bag-item.placeholder {
+  min-height: 68px;
+  border-color: #554433;
+  background: linear-gradient(145deg, #19171d, #0c0b10);
+  opacity: 0.65;
+}
+#management .bag-tabs button {
+  border-radius: 2px;
+}
+#management.armory .equip-slot {
+  border-radius: 2px;
+}
+#management .equip-slot .slot-icon {
+  color: var(--rarity, #ceac71);
+}
+#management .bag-item.forbidden {
+  outline: 1px solid #ad433a;
+}
+@media (max-width: 850px) {
+  #management.armory .inventory-layout {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  }
+}

@@ -1,4 +1,4 @@
-# Eternal Realms — 0.8.1
+# Eternal Realms — 0.8.2
 
 Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.
@@ -92,3 +92,9 @@ Au joystick, maintiens la direction et touche Roulade avec le second doigt. Au c
 Les touches physiques 1 à 5 fonctionnent sans Maj sur AZERTY avec les raccourcis par défaut. Entrée ou Espace active la compétence qui a le focus. En Auto, seuils de soins, bouclier et repli de 65 %, 80 % et 50 %. Le soutien tient compte des alliés blessés. Une menace à 180 pixels ou moins déclenche les décisions défensives hors soins.
 
 Dans Options, choisis Haute pour observer la météo, le cycle lumineux, les lueurs et le brouillard. Basse désactive météo et éclairage. Les avertissements rouges restent visibles si les effets sont coupés. WebGL utilise les lumières ponctuelles de Phaser, Canvas une simulation par dégradés. Les attaques spéciales partagent des familles d’effets avec des variations de trajectoire et de couleur.
+
+## Interface paysage — 0.8.2
+
+Le bouton Attaque désigne la cible la plus proche et en approche pendant trois secondes au maximum. Le joystick ou la roulade interrompt cette approche. Les frappes automatiques conservent leur cadence habituelle. La mini-carte ouvre Monde. Boutique propose un trajet à Port-Aube hors donjon. Le menu regroupe le camp, le changement de personnage, les options et l’export JSON.
+
+Dans Inventaire, touche une pièce équipée ou un objet de la réserve pour ouvrir sa fiche. Les filtres sont en bas. Les panneaux de gauche et de droite défilent indépendamment en paysage pour accéder aux bonus d’ensemble et à la fusion.

@@ -27,9 +27,7 @@
       </section>
       <section id="play" class="play" hidden>
         <header class="hud">
-          <div class="identity">
-            <strong id="hero-name"></strong><small id="record"></small>
-          </div>
+          <strong id="level"></strong>
           <div class="meters">
             <div class="meter hp">
               <span id="hp-fill"></span><b id="hp-label"></b>
@@ -41,21 +39,41 @@
               <span id="rage-fill"></span><b id="rage-label"></b>
             </div>
           </div>
-          <div class="top-actions">
-            <button id="atlas">Monde</button><button id="auto">Auto</button
-            ><button id="inventory-open">Équipement</button
-            ><button id="choose">Personnage</button
-            ><button id="camp-open">Camp</button
-            ><button id="settings">⚙ Options</button
-            ><button id="export">JSON</button>
-          </div>
+          <div id="bonuses"></div>
         </header>
+        <div id="wallet">
+          <span id="gold-label"></span><span id="gems"></span>
+        </div>
+        <nav id="actions">
+          <button id="shop">Boutique</button
+          ><button id="inventory-open">Inventaire</button
+          ><button id="talents">Talents</button
+          ><button id="book"><span id="quest-name">Quêtes</span></button
+          ><button id="menu-open">Menu</button>
+        </nav>
+        <dialog id="quick">
+          <strong id="hero-name"></strong><small id="record"></small>
+          <button id="atlas">Monde</button><button id="camp-open">Camp</button
+          ><button id="settings">Options</button
+          ><button id="choose">Personnage</button
+          ><button id="export">Export JSON</button
+          ><button id="dismiss">Fermer</button>
+          <p class="hint"></p>
+        </dialog>
+        <button id="radar">
+          <canvas width="120" height="120" id="map"></canvas
+          ><span id="location"></span>
+        </button>
+        <button id="potion"><span id="dose"></span></button>
+        <button id="auto">Auto</button>
+        <div id="cluster">
+          <button id="aim"></button>
+          <div id="skillbar"></div>
+        </div>
         <div class="xp-strip">
           <div class="meter xp">
             <span id="xp-fill"></span><b id="xp-label"></b>
           </div>
-          <button id="book">Journal</button><button id="potion">Potion</button
-          ><span id="gold-label"></span>
         </div>
         <div id="arena">
           <div id="game"></div>
@@ -63,19 +81,9 @@
           <div id="joystick" aria-label="Joystick tactile">
             <div id="stick"></div>
           </div>
-          <div class="zone-label" id="location">
-            Prairie · terrain d’entraînement
-          </div>
           <div id="loot-notice" class="loot-notice"></div>
         </div>
-        <footer class="controls">
-          <div id="skillbar"></div>
-          <div id="skill-feedback" role="status"></div>
-          <p class="hint">
-            Clavier : ZQSD / WASD / flèches · Compétences 1–5 · Attaque
-            automatique
-          </p>
-        </footer>
+        <div id="skill-feedback" role="status"></div>
       </section>
       <section id="journal" hidden></section>
       <section id="expedition" class="management" hidden></section>

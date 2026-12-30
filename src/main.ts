@@ -1,3 +1,4 @@
+import { icons, radar, bonuses } from './ui/hud';
 import { digitSkill } from './ui/shortcuts';
 import { Effects } from './ui/effects';
 import { roll } from './core/roll';
@@ -12,6 +13,7 @@ import { cfg, travel, commands } from './core/adventure';
 import { expedition } from './ui/expedition';
 import Phaser from 'phaser';
 import './style.css';
+import './hud.css';
 import {
   characters,
   character,
@@ -21,6 +23,7 @@ import {
 } from './core/characters';
 import {
   initial,
+  nearest,
   step,
   monsterStats,
   switchCharacter,
@@ -182,7 +185,68 @@ for (const c of characters) {
 }
 localize(el('roster'));
 localize(el('selection').querySelector('header')!);
-localize(el('play').querySelector('header')!);
+localize(el('quick'));
+if (en) {
+  el('inventory-open').textContent = 'Inventory';
+  el('shop').textContent = 'Shop';
+  el('dismiss').textContent = 'Close';
+}
+el('aim').textContent = en ? 'Attack' : 'Attaque';
+el('aim').title = en ? 'Target nearest enemy' : 'Viser le plus proche';
+el('radar').title = en ? 'World' : 'Monde';
+icons();
+let aimUntil = -1,
+  aimId = -1,
+  bonusMarkup = '';
+const quick = el<HTMLDialogElement>('quick');
+el('menu-open').onclick = () => {
+  resetInput();
+  pending = undefined;
+  running = false;
+  quick.showModal();
+};
+quick.addEventListener('cancel', () => {
+  running = true;
+});
+quick.addEventListener(
+  'click',
+  (e) => {
+    if ((e.target as HTMLElement).closest('button')) {
+      quick.close();
+      running = true;
+    }
+  },
+  true,
+);
+el('aim').onclick = () => {
+  if (!state || !running) return;
+  const target = nearest(state);
+  if (!target) {
+    el('skill-feedback').textContent = en ? 'No target' : 'Aucune cible';
+    lastFeedback = Date.now();
+    return;
+  }
+  aimId = target.id;
+  aimUntil = state.time + 3;
+};
+el('shop').onclick = () => {
+  if (!state || state.travel.run) return;
+  if (state.travel.zone !== 5) {
+    if (
+      !confirm(
+        en
+          ? 'Travel to Port-Aube to shop?'
+          : 'Rejoindre Port-Aube pour accéder à la boutique ?',
+      )
+    )
+      return;
+    travel(state, 5);
+    save(state);
+  }
+  openJournal(0);
+};
+el('radar').onclick = () => openWorld();
+
 function hints() {
   document.body.classList.toggle('no-vfx', !prefs.visual);
   el('play').querySelector('.hint')!.textContent =
@@ -251,6 +315,7 @@ function start(c: Character) {
     b.className = 'skill-button' + (i === 4 ? ' ultimate' : '');
     b.id = 'skill-' + i;
     b.style.setProperty('--glyph', ((i + 3) * 100) / 15 + '%');
+    b.setAttribute('aria-label', tr(s.name));
     b.title = tr(s.name + ' · ' + effectNames[s.effect]);
     b.innerHTML = '<b>' + tr(s.name) + '</b><span></span>';
     // pointerdown répond même si un autre doigt tient le joystick.
@@ -367,15 +432,17 @@ const manager = management(
     updateHud(state);
   },
 );
-el('inventory-open').onclick = () => {
+el('talents').onclick = () => manage('talents');
+el('inventory-open').onclick = () => manage('inventory');
+function manage(tab: 'inventory' | 'talents') {
   if (!state) return;
   running = false;
   pending = undefined;
   resetInput();
   el('play').hidden = true;
   el('management').hidden = false;
-  manager.open('inventory');
-};
+  manager.open(tab);
+}
 let rollRequested = false;
 const dodge = el<HTMLButtonElement>('roll');
 dodge.onpointerdown = (e) => {
@@ -402,6 +469,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => keys.delete(key(e.key)));
 function resetInput() {
+  aimUntil = -1;
   rollRequested = false;
   pointer = null;
   keys.clear();
@@ -494,13 +562,22 @@ function updateHud(s: GameState) {
   const wait = Math.ceil(j.readyAt - s.time);
   const potion = el<HTMLButtonElement>('potion');
   potion.disabled = wait > 0 || !j.potions || h.hp <= 0 || h.hp >= st.hp;
-  writeText(potion, wait > 0 ? 'Soin ' + wait + ' s' : 'Potion ×' + j.potions);
   writeText(
-    el('book'),
-    (s.travel.zone === 5 && !s.travel.run ? 'Ville / Journal' : 'Journal') +
-      (q && complete(j, q) ? ' ✓' : ''),
+    el('dose'),
+    wait > 0 ? 'Soin ' + wait + ' s' : 'Potion ×' + j.potions,
   );
-
+  writeText(
+    el('quest-name'),
+    (en ? 'Quests' : 'Quêtes') + (q && complete(j, q) ? ' ✓' : ''),
+  );
+  writeText(el('level'), String(h.level));
+  el('shop').toggleAttribute('disabled', !!s.travel.run);
+  radar(s, el<HTMLCanvasElement>('map'));
+  const buffs = bonuses(s);
+  if (buffs !== bonusMarkup) {
+    bonusMarkup = buffs;
+    el('bonuses').innerHTML = buffs;
+  }
   const t = s.travel,
     r = t.run;
   el('choose').toggleAttribute('disabled', !!r);
@@ -530,6 +607,10 @@ function updateHud(s: GameState) {
         : ''),
   );
 
+  el('location').classList.toggle(
+    'long',
+    !!r || !!t.event || !!boss || el('location').textContent!.length > 12,
+  );
   writeText(el('hero-name'), c.name + ' · Niv. ' + p.level);
   meter(
     'xp',
@@ -539,10 +620,8 @@ function updateHud(s: GameState) {
       ? p.xp + ' / ' + xpToNext(p.level) + ' XP'
       : 'Niveau maximal',
   );
-  writeText(
-    el('gold-label'),
-    s.progress.gold + ' or · ' + s.progress.inventory.length + ' objets',
-  );
+  writeText(el('gold-label'), String(s.progress.gold));
+  writeText(el('gems'), String(j.gems));
   writeText(
     el('loot-notice'),
     s.progress.lastLoot ? 'Dernier butin : ' + s.progress.lastLoot : '',
@@ -561,13 +640,14 @@ function updateHud(s: GameState) {
       h.hp <= 0 ||
       (i === 4 ? h.rage < 100 : h.resource < skill.cost);
     if (b.disabled !== disabled) b.disabled = disabled;
+    b.classList.toggle('cooling', cd > 0);
     writeText(
       b.querySelector('span')!,
       cd > 0
         ? cd.toFixed(1) + ' s'
         : i === 4
-          ? 'Rage 100 %'
-          : skill.cost + ' ' + c.resource,
+          ? Math.floor(h.rage) + '%'
+          : String(skill.cost),
     );
   });
 }
@@ -611,7 +691,7 @@ class Arena extends Phaser.Scene {
     this.g = this.add.graphics();
     if (new URLSearchParams(location.search).get('fps') === '1') {
       this.fpsLabel = this.add
-        .text(320, 335, '', {
+        .text(190, 335, '', {
           fontFamily: 'monospace',
           fontSize: '14px',
           backgroundColor: '#101720',
@@ -754,12 +834,22 @@ class Arena extends Phaser.Scene {
       this.previous = undefined;
       this.accumulator = 0;
     }
-    const dx =
+    let dx =
       Number(keys.has('d') || keys.has('arrowright')) -
       Number(keys.has('a') || keys.has('q') || keys.has('arrowleft'));
-    const dy =
+    let dy =
       Number(keys.has('s') || keys.has('arrowdown')) -
       Number(keys.has('w') || keys.has('z') || keys.has('arrowup'));
+    if (dx || dy || joy.x || joy.y || rollRequested) aimUntil = -1;
+    const focus = aimUntil > state.time ? nearest(state) : undefined;
+    if (focus && focus.id === aimId) {
+      const x = focus.x - state.hero.x,
+        y = focus.y - state.hero.y;
+      if (Math.hypot(x, y) > character(state.hero.characterId).range * 0.92) {
+        dx = x;
+        dy = y;
+      }
+    } else aimUntil = -1;
     if (pending !== undefined && !canUse(state, pending)) {
       el('skill-feedback').textContent =
         'Compétence indisponible : approche la cible, attends la recharge ou récupère ta ressource.';
@@ -897,39 +987,8 @@ class Arena extends Phaser.Scene {
         this.bar(a.x, a.y, a.hp, a.max, true);
       }
     }
-    g.fillStyle(0x091721, 0.75).fillRoundedRect(533, 292, 104, 64, 5);
-    for (const a of [...state.monsters, ...(r?.party ?? []), h])
-      if (a.hp > 0)
-        g.fillStyle(
-          a === h ? 0xffffff : 'mode' in a ? 0xff7762 : 0x84f5b2,
-        ).fillCircle(536 + a.x * 0.15, 295 + a.y * 0.16, a === h ? 3 : 2);
-
-    const mission = tracked(state.progress.journal);
-    if (
-      mission &&
-      !complete(state.progress.journal, mission) &&
-      (mission.zone === -1 || mission.zone === (r ? -2 : zone))
-    ) {
-      if (zone === 5)
-        g.lineStyle(2, 0xffcf53).strokeCircle(
-          536 + (64 + 128 * mission.npc) * 0.15,
-          302,
-          5,
-        );
-      else
-        for (const m of state.monsters)
-          if (
-            m.hp > 0 &&
-            (mission.goal === m.type ||
-              mission.goal === 'kill' ||
-              mission.zone === -2)
-          )
-            g.lineStyle(1, 0xffcf53).strokeCircle(
-              536 + m.x * 0.15,
-              295 + m.y * 0.16,
-              4,
-            );
-    }
+    if (focus && aimUntil > state.time)
+      g.lineStyle(2, 0xffcf53).strokeCircle(focus.x, focus.y, 21);
     for (let i = 0; i < state.monsters.length; i++) {
       const current = state.monsters[i],
         prior = prev?.monsters[i];

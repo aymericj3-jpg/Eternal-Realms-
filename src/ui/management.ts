@@ -1,3 +1,6 @@
+import { portrait } from './atlas';
+import { en } from './settings';
+import './armory.css';
 import { localize } from './lang';
 import { character, type Stats } from '../core/characters';
 import type { GameState } from '../core/GameStateProvider';
@@ -69,7 +72,22 @@ export function management(
     fusion = new Set<string>(),
     message = '',
     error = false;
-  const icon = (i: Item) => slots.find((s) => s.id === i.slot)?.icon ?? '◇';
+  const glyphs: Record<Slot, string> = {
+    weapon: 'M5 19L19 5L21 3L20 9L10 19M4 13L11 20M3 21L7 17',
+    head: 'M4 18V10L7 5L12 3L17 5L20 10V18L15 21V15L18 13H6L9 15V21ZM12 3V11',
+    chest:
+      'M3 6L8 3Q12 10 16 3L21 6L19 12L17 10V21H7V10L5 12ZM8 12L12 16L16 12',
+    hands: 'M6 21L3 12V8H6V12V5H9V11V3H12V11V5H15V13L19 9L21 12L15 21ZM6 18H16',
+    legs: 'M5 3H19V21H14L12 10L10 21H5ZM5 7H19',
+    feet: 'M6 4H15V14L21 17V21H4V17L6 14ZM6 8H15M5 17H20',
+    ring: 'M9 10L6 6L9 3H15L18 6L15 10M12 9A6 6 0 1 1 11.99 9',
+    amulet: 'M3 3L12 12L21 3M12 9L17 15L12 22L7 15ZM12 13V17',
+  };
+  const icon = (i: { slot: Slot }) =>
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="' +
+    glyphs[i.slot] +
+    '"/></svg>';
+
   const itemName = (i: Item) =>
     esc(i.name) + (i.upgrade ? ' +' + i.upgrade : '');
   const rerender = (action: Action) => {
@@ -82,6 +100,12 @@ export function management(
   function render() {
     const s = get();
     if (!s) return;
+    const scroll = root.querySelector('.bag-grid')?.scrollTop ?? 0;
+    const left = root.querySelector('.equipment-panel')?.scrollTop ?? 0;
+    const old = root.querySelector<HTMLDialogElement>('.item-panel');
+    const offset = old?.scrollTop ?? 0;
+    old?.close();
+    root.classList.toggle('armory', tab === 'inventory');
     const c = character(s.hero.characterId),
       p = activeProfile(s),
       st = heroStats(s),
@@ -147,7 +171,11 @@ export function management(
         fmt(st.defense) +
         ' · PV ' +
         st.hp +
-        '</p><div class="equip-slots">' +
+        '</p><div class="equip-slots"><div class="hero-stand">' +
+        portrait(c.id, c.color) +
+        '<strong>' +
+        esc(c.name) +
+        '</strong></div>' +
         slots
           .map((slot) => {
             const i = itemForSlot(s, slot.id);
@@ -161,7 +189,7 @@ export function management(
                   '"'
                 : 'disabled') +
               '><span class="slot-icon">' +
-              slot.icon +
+              icon({ slot: slot.id }) +
               '</span><span><small>' +
               slot.name +
               '</small><b>' +
@@ -242,6 +270,8 @@ export function management(
               (fusion.has(i.id) ? 'fusion-selected' : '') +
               '" style="--rarity:' +
               rarity(i.rarity).color +
+              '" aria-label="' +
+              esc(i.name) +
               '" title="' +
               esc(reason ?? i.name) +
               '"><span class="item-symbol">' +
@@ -257,6 +287,11 @@ export function management(
             );
           })
           .join('') +
+        (visible.length
+          ? '<div class="bag-item placeholder" aria-hidden="true"></div>'.repeat(
+              Math.max(0, 10 - visible.length),
+            )
+          : '') +
         (visible.length
           ? ''
           : '<p class="empty-state">Aucun objet dans cette vue. Combats des monstres pour obtenir du butin.</p>') +
@@ -280,11 +315,33 @@ export function management(
         '</div><button data-click="fusion" ' +
         (fusion.size !== 3 ? 'disabled' : '') +
         '>Fusionner</button></div></section>' +
-        '<aside class="item-panel">' +
+        '<dialog class="item-panel"><div class="sheet-bar"><strong role="status">' +
+        esc(message) +
+        '</strong><button data-click="close-sheet">' +
+        (en ? 'Close' : 'Fermer') +
+        '</button></div>' +
         (item
           ? itemDetail(s, item)
           : '<h2>Objet sélectionné</h2><p>Sélectionne un objet de la réserve ou un équipement pour le comparer et agir.</p>') +
-        '</aside></div>';
+        '</dialog></div><nav class="bag-tabs">' +
+        [
+          ['all', 'Tous'],
+          ['usable', 'Utilisables'],
+          ['other', 'Non équipables'],
+          ['equipped', 'Équipés'],
+        ]
+          .map(
+            ([value, label]) =>
+              '<button data-filter="' +
+              value +
+              '" aria-pressed="' +
+              (value === filter) +
+              '">' +
+              label +
+              '</button>',
+          )
+          .join('') +
+        '</nav>';
     } else {
       root.innerHTML +=
         '<div class="progress-layout"><section class="stat-panel"><h2>Statistiques</h2><p>Niveau ' +
@@ -372,6 +429,19 @@ export function management(
         '</div></section></div>';
     }
     localize(root);
+    if (tab === 'inventory') {
+      const grid = root.querySelector<HTMLElement>('.bag-grid')!;
+      grid.scrollTop = scroll;
+      root.querySelector<HTMLElement>('.equipment-panel')!.scrollTop = left;
+      if (item) {
+        const d = root.querySelector<HTMLDialogElement>('.item-panel')!;
+        d.oncancel = () => {
+          selected = null;
+        };
+        d.showModal();
+        d.scrollTop = offset;
+      }
+    }
   }
   function itemDetail(s: GameState, item: Item) {
     const c = character(s.hero.characterId),
@@ -516,12 +586,24 @@ export function management(
     if (!b || b.disabled) return;
     const s = get();
     if (!s) return;
+    if (b.dataset.filter) {
+      filter = b.dataset.filter;
+      selected = null;
+      message = '';
+      render();
+      root.querySelector<HTMLElement>('.bag-grid')!.scrollTop = 0;
+      return;
+    }
+    if (b.dataset.click === 'close-sheet') {
+      selected = null;
+      render();
+      return;
+    }
     if (b.dataset.item) {
       selected = b.dataset.item;
       message = '';
       render();
-      if (window.innerWidth < 900)
-        root.querySelector('.item-panel')?.scrollIntoView({ block: 'nearest' });
+
       return;
     }
     if (b.dataset.unfusion) {
@@ -552,6 +634,7 @@ export function management(
       return;
     }
     if (click === 'inventory' || click === 'talents') {
+      selected = null;
       tab = click;
       message = '';
       render();
@@ -582,6 +665,7 @@ export function management(
         error = true;
       } else {
         fusion.add(item.id);
+        selected = null;
         message = 'Objet ajouté à la fusion.';
         error = false;
       }
