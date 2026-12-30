@@ -1,3 +1,4 @@
+import { SpellPool, onCaster } from './spells';
 import Phaser from 'phaser';
 import { characters } from '../core/characters';
 import type { Event } from '../core/world';
@@ -48,6 +49,7 @@ export class Effects {
   private mask = gradient(99, '#00000000', '#050516da');
   private shade = gradient(100, '#00000000', '#01061563');
   private mist = gradient(48, '#d4c4fa36', '#d4c4fa00');
+  private spells = new SpellPool();
   private particles = Array.from({ length: 160 }, () => ({
     x: 0,
     y: 0,
@@ -116,8 +118,20 @@ export class Effects {
     const seed = style?.seed ?? 1,
       shape = style?.shape ?? 'hit',
       n = low ? 3 : prefs.quality === 'medium' ? 8 : 15 + (seed % 5);
-    const tx = e.targetX ?? e.x,
-      ty = e.targetY ?? e.y;
+    const local = onCaster(shape),
+      tx = local ? e.x : (e.targetX ?? e.x),
+      ty = local ? e.y : (e.targetY ?? e.y);
+    if (style)
+      this.spells.cast(
+        time,
+        shape,
+        style.color,
+        e.x,
+        e.y,
+        tx,
+        ty,
+        e.range ?? 50,
+      );
     for (let i = 0; i < n; i++) {
       const p = this.particles[this.cursor++ % this.particles.length],
         angle = (i * 6.283) / n + seed * 0.71,
@@ -154,15 +168,18 @@ export class Effects {
       g.globalAlpha = 1;
     }
   }
-  draw(zone: number, time: number, x: number, y: number, low: boolean) {
-    const g = this.texture.context;
+  enter(zone: number) {
     if (zone !== this.zone) {
       this.zone = zone;
+      this.spells.reset();
       for (const p of this.particles) p.t = -5;
       for (const f of this.flashes) f.t = -5;
       for (const b of this.beams) b.t = -5;
       this.stamp = -1;
     }
+  }
+  draw(zone: number, time: number, x: number, y: number, low: boolean) {
+    const g = this.texture.context;
     if (!prefs.visual) {
       this.view.setVisible(false);
       for (const l of this.lights) l.setVisible(false);
@@ -209,6 +226,7 @@ export class Effects {
         }
       }
     }
+    this.spells.draw(g, time, low);
     for (const b of this.beams) {
       const age = time - b.t;
       if (age < 0 || age > 1.6) continue;

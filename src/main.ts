@@ -1,3 +1,4 @@
+import { landscape } from './ui/landscape';
 import { danger } from './ui/danger';
 import { density } from './ui/framing';
 import { skillIcon } from './ui/skillIcon';
@@ -717,8 +718,6 @@ class Arena extends Phaser.Scene {
   g!: Phaser.GameObjects.Graphics;
   float: Phaser.GameObjects.Text[] = [];
   cursor = 0;
-  fx: Phaser.GameObjects.Graphics[] = [];
-  fxCursor = 0;
 
   hudElapsed = 0;
   surface = -1;
@@ -770,8 +769,6 @@ class Arena extends Phaser.Scene {
           .setVisible(false)
           .setDepth(5),
       );
-    for (let i = 0; i < 12; i++)
-      this.fx.push(this.add.graphics().setDepth(2).setVisible(false));
   }
   maxHpLevel = 0;
   low = false;
@@ -825,21 +822,6 @@ class Arena extends Phaser.Scene {
       duration: 740,
       onComplete: () => t.setVisible(false),
     });
-    if (e.kind === 'skill' && prefs.quality !== 'medium') {
-      const fx = this.fx[this.fxCursor++ % this.fx.length];
-      this.tweens.killTweensOf(fx);
-      fx.clear()
-        .lineStyle(2, 0xf5dfaa, 0.7)
-        .strokeCircle(e.x, e.y, Math.min(e.range ?? 50, 120))
-        .setAlpha(1)
-        .setVisible(true);
-      this.tweens.add({
-        targets: fx,
-        alpha: 0,
-        duration: 380,
-        onComplete: () => fx.setVisible(false),
-      });
-    }
   }
   bar(x: number, y: number, hp: number, max: number, hero = false) {
     if (this.low || !hero) {
@@ -971,8 +953,11 @@ class Arena extends Phaser.Scene {
       return;
     }
     const zone = r ? 4 : t.zone;
-    if (zone !== this.surface) {
-      this.surface = zone;
+    const room = r?.rooms[r.index] ?? 0;
+    const surface = r ? 6 + room : zone;
+    if (surface !== this.surface) {
+      this.surface = surface;
+      this.ambience.enter(surface);
       if (zone === 5 && !this.labels.length)
         this.labels = people.map((p, i) =>
           this.add
@@ -993,52 +978,40 @@ class Arena extends Phaser.Scene {
         ),
         f = this.floor.clear();
       f.fillStyle(base).fillRect(0, 0, 640, 360);
-      for (let i = 0; i < 20; i++)
-        for (let j = 0; j < 12; j++) {
-          const x = i * 32,
-            y = j * 32,
-            k = (i * 17 + j * 31) % 13;
-          if (k < 6)
-            f.fillStyle(tile, 0.6).fillRoundedRect(x + 1, y + 1, 30, 30, 3);
-          if (k < 3)
-            f.lineStyle(2, accent, 0.4)
-              .lineBetween(x + 7, y + 16, x + 4, y + 11)
-              .lineBetween(x + 7, y + 16, x + 11, y + 9);
-          if (zone >= 4) {
-            for (let b = 0; b < 4; b++)
-              f.fillStyle(base, 0.55)
-                .fillRect(x, y + 8 * b, 32, 1)
-                .fillRect(x + 8 * (b % 2), y + b * 8, 1, 8)
-                .fillRect(x + 16 + 8 * (b % 2), y + b * 8, 1, 8);
-          } else if (k === 6 || k === 9) {
-            f.fillStyle(accent, 0.55)
-              .fillRect(x + 10, y + 6, 3, 3)
-              .fillRect(x + 14, y + 11, 4, 2)
-              .fillRect(x + 3, y + 10, 2, 2);
+      if (zone !== 5) landscape(f, zone, room, tile, accent);
+      else {
+        for (let i = 0; i < 20; i++)
+          for (let j = 0; j < 12; j++) {
+            const x = i * 32,
+              y = j * 32,
+              k = (i * 17 + j * 31) % 13;
+            if (k < 6)
+              f.fillStyle(tile, 0.6).fillRoundedRect(x + 1, y + 1, 30, 30, 3);
+            if (k < 3)
+              f.lineStyle(2, accent, 0.4)
+                .lineBetween(x + 7, y + 16, x + 4, y + 11)
+                .lineBetween(x + 7, y + 16, x + 11, y + 9);
+            if (zone >= 4) {
+              for (let b = 0; b < 4; b++)
+                f.fillStyle(base, 0.55)
+                  .fillRect(x, y + 8 * b, 32, 1)
+                  .fillRect(x + 8 * (b % 2), y + b * 8, 1, 8)
+                  .fillRect(x + 16 + 8 * (b % 2), y + b * 8, 1, 8);
+            } else if (k === 6 || k === 9) {
+              f.fillStyle(accent, 0.55)
+                .fillRect(x + 10, y + 6, 3, 3)
+                .fillRect(x + 14, y + 11, 4, 2)
+                .fillRect(x + 3, y + 10, 2, 2);
+            }
           }
+        // Chemin de pierres usées, calculé une fois par zone.
+        for (let b = 0; b < 80; b++) {
+          const x = b * 8,
+            y = 176 + Math.round(Math.sin(b / 11) * 25);
+          f.fillStyle(accent, 0.11).fillRect(x, y - 20, 8, 42);
+          f.fillStyle(tile, 0.75).fillRect(x, y + ((b * 13) % 27) - 15, 7, 5);
         }
-      // Chemin de pierres usées, calculé une fois par zone.
-      for (let b = 0; b < 80; b++) {
-        const x = b * 8,
-          y = 176 + Math.round(Math.sin(b / 11) * 25);
-        f.fillStyle(accent, 0.11).fillRect(x, y - 20, 8, 42);
-        f.fillStyle(tile, 0.75).fillRect(x, y + ((b * 13) % 27) - 15, 7, 5);
-      }
-      if (zone === 4) {
-        // Sceau gravé dans la pierre, mis en cache avec le sol.
-        f.lineStyle(2, 0xd4b68b, 0.22)
-          .strokeCircle(320, 180, 118)
-          .strokeCircle(320, 180, 112);
-        for (let i = 0; i < 16; i++) {
-          const a = (i * Math.PI) / 8;
-          const x = 320 + Math.cos(a) * 115,
-            y = 180 + Math.sin(a) * 115;
-          f.fillStyle(0xffcb76, 0.55)
-            .fillTriangle(x - 3, y, x, y - 5, x + 3, y)
-            .fillTriangle(x - 3, y, x, y + 5, x + 3, y);
-        }
-      }
-      if (zone === 5) {
+
         // Place centrale et mosaïque en étoile.
         f.fillStyle(0x222033, 0.55).fillCircle(320, 180, 51);
         f.fillStyle(0x277073, 0.7).fillCircle(320, 180, 46);

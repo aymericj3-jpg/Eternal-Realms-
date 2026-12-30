@@ -1,4 +1,6 @@
-# Eternal Realms — 0.9.3
+# Eternal Realms — 0.9.4
+
+Les paysages et les sept sceaux de donjon sont dessinés à l’entrée dans la zone ou la salle. Les couleurs et les motifs sont configurables dans `src/data/scenery.json`. Les effets des compétences se désactivent dans les options.
 
 Dans Menu → Options, la qualité Haute active un rendu interne de 1280 × 720, Moyenne de 960 × 540 et Basse de 640 × 360. Auto alterne entre Moyenne et Basse selon la fluidité. Les portraits restent identiques.
 

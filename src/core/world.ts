@@ -400,6 +400,9 @@ function cast(
         power: skill.power,
         stun: skill.duration,
       };
+      const marker = events[events.length - 1];
+      marker.targetX = h.trap.x;
+      marker.targetY = h.trap.y;
       break;
     }
     case 'taunt':

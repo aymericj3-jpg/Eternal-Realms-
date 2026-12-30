@@ -1,0 +1,181 @@
+import type Phaser from 'phaser';
+import scenery from '../data/scenery.json';
+
+type Floor = Phaser.GameObjects.Graphics;
+const ink = (hex: string) => parseInt(hex.slice(1), 16);
+
+// La graine locale laisse intact le hasard du butin et des combats.
+export function landscape(
+  f: Floor,
+  zone: number,
+  room: number,
+  tile: number,
+  accent: number,
+) {
+  let seed = 873 + zone * 193 + room;
+  function rand(span: number) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor((seed / 4294967296) * span);
+  }
+  if (zone === 4) {
+    const theme = scenery.rooms[room] ?? scenery.rooms[0],
+      tint = ink(theme.color);
+    for (let j = 0; j < 16; j++)
+      for (let i = -1; i < 20; i++) {
+        const x = i * 32 + (j % 2) * 16,
+          y = j * 24;
+        f.fillStyle(tile, 0.42 + rand(5) / 10).fillRect(x, y, 31, 23);
+        f.fillStyle(0xdac6ff, 0.12).fillRect(x + 1, y, 29, 1);
+        if (!rand(5))
+          f.lineStyle(1, 0x151020, 0.45)
+            .lineBetween(x + 7, y, x + 13, y + 6)
+            .lineBetween(x + 13, y + 6, x + 10, y + 11);
+      }
+    for (const x of [70, 570]) {
+      f.fillStyle(0x171126, 0.65).fillRect(x - 19, 32, 38, 314);
+      f.fillStyle(tint, 0.35)
+        .fillRect(x - 16, 32, 2, 314)
+        .fillRect(x + 14, 32, 2, 314);
+      for (let y = 53; y < 344; y += 36)
+        f.lineStyle(2, tint, 0.48).strokeTriangle(
+          x - 8,
+          y + 5,
+          x,
+          y - 6,
+          x + 8,
+          y + 5,
+        );
+    }
+    f.fillStyle(0x150f24, 0.32).fillCircle(320, 180, 112);
+    f.lineStyle(2, tint, 0.37)
+      .strokeCircle(320, 180, 118)
+      .strokeCircle(320, 180, 112)
+      .strokeCircle(320, 180, 44);
+    for (let i = 0; i < theme.points; i++) {
+      const a = (i * 2 * Math.PI) / theme.points,
+        dx = Math.sin(a),
+        dy = -Math.cos(a);
+      f.fillStyle(tint, 0.16).fillTriangle(
+        320 + dx * 102,
+        180 + dy * 102,
+        320 + dx * 44 - dy * 12,
+        180 + dy * 44 + dx * 12,
+        320 + dx * 44 + dy * 12,
+        180 + dy * 44 - dx * 12,
+      );
+      f.lineStyle(2, tint, 0.5).lineBetween(
+        320 + dx * 62,
+        180 + dy * 62,
+        320 + dx * 96,
+        180 + dy * 96,
+      );
+      const x = 320 + dx * 115,
+        y = 180 + dy * 115;
+      f.fillStyle(tint, 0.82)
+        .fillTriangle(x - 4, y, x, y - 7, x + 4, y)
+        .fillTriangle(x - 4, y, x, y + 7, x + 4, y);
+    }
+    return;
+  }
+  const path = ink(scenery.paths[zone]);
+  for (let i = 0; i < 150; i++) {
+    const x = rand(640),
+      y = rand(360),
+      w = rand(40) + 10;
+    f.fillStyle(tile, 0.6).fillEllipse(x, y, w * 2, w);
+    if (zone === 2 || zone === 3)
+      f.fillStyle(accent, 0.24)
+        .fillRect(x, y, w, 2)
+        .fillRect(x + w, y + 2, 9, 2);
+  }
+  for (let x = 0; x < 640; x += 4) {
+    const y =
+        178 + Math.round(28 * Math.sin(x / 86 + zone) + 7 * Math.cos(x / 27)),
+      w = 19 + rand(6);
+    f.fillStyle(0x241d28, 0.16).fillRect(x, y - w - 3, 4, w * 2 + 6);
+    f.fillStyle(path, 0.47).fillRect(x, y - w, 4, 2 * w);
+    f.fillStyle(path, 0.45).fillRect(x, y + rand(32) - 16, 4 + rand(6), 2);
+    f.fillStyle(tile, 0.75).fillRect(x, y + w - rand(6), 6, 4);
+  }
+  for (let i = 0; i < 110; i++) {
+    const x = rand(640),
+      y = rand(2) * 226 + rand(115);
+    f.fillStyle(0x142232, 0.32).fillEllipse(x, y, 14, 4);
+    if (i % 5 === 0) {
+      f.fillStyle(0x34404c, 0.75).fillRect(x - 5, y - 4, 10, 5);
+      f.fillStyle(zone === 3 ? 0xf0ffff : accent, 0.76)
+        .fillRect(x - 4, y - 6, 7, 3)
+        .fillRect(x - 5, y - 4, 3, 2);
+    } else if (zone < 2) {
+      f.fillStyle(accent, 0.67)
+        .fillRect(x, y - 6, 2, 6)
+        .fillRect(x - 3, y - 3, 3, 2)
+        .fillRect(x + 2, y - 4, 3, 2);
+      if (i % 3 === 0)
+        f.fillStyle(zone ? 0x72e6cd : i % 2 ? 0xffce68 : 0xffefda).fillRect(
+          x - 1,
+          y - 8,
+          4,
+          3,
+        );
+    } else if (zone === 2) {
+      f.fillStyle(path, 0.68)
+        .fillRect(x - 6, y - 2, 10, 2)
+        .fillRect(x + 5, y, 6, 2);
+    } else
+      f.fillStyle(accent, 0.66)
+        .fillRect(x - 6, y - 3, 11, 4)
+        .fillRect(x - 2, y - 5, 6, 2);
+  }
+  // Petits reliefs sur les bords pour dégager la piste centrale.
+  for (let i = 0; i < 14; i++) {
+    const x = 28 + (i % 7) * 92 + rand(30),
+      y = i < 7 ? 52 + rand(45) : 273 + rand(36);
+    f.fillStyle(0x142230, 0.38).fillEllipse(x, y, 36, 9);
+    if (zone === 3) {
+      for (const d of [-9, 8, 0]) {
+        const h = d ? 12 : 26;
+        f.fillStyle(0x5ec5ed).fillTriangle(
+          x + d - 6,
+          y,
+          x + d,
+          y - h,
+          x + d + 6,
+          y,
+        );
+        f.fillStyle(0xd7ffff).fillTriangle(
+          x + d - 6,
+          y,
+          x + d,
+          y - h,
+          x + d,
+          y - 4,
+        );
+      }
+    } else if (zone === 2) {
+      f.fillStyle(0x255047)
+        .fillRect(x - 4, y - 23, 9, 24)
+        .fillRect(x - 12, y - 17, 5, 11)
+        .fillRect(x - 10, y - 10, 9, 5)
+        .fillRect(x + 2, y - 14, 10, 5)
+        .fillRect(x + 8, y - 20, 5, 9);
+      f.fillStyle(0x83a962)
+        .fillRect(x - 3, y - 22, 3, 21)
+        .fillRect(x + 8, y - 19, 2, 8);
+      f.fillStyle(0xff9371).fillRect(x - 2, y - 26, 5, 4);
+    } else {
+      for (const d of [-8, 7, 0]) {
+        const h = d ? 6 : 11;
+        f.fillStyle(zone ? 0x122f30 : 0x224834).fillCircle(x + d, y - h, 8);
+        f.fillStyle(zone ? 0x277567 : 0x53974f).fillCircle(x + d, y - h - 3, 7);
+        f.fillStyle(accent).fillRect(x + d - 4, y - h - 8, 6, 3);
+        f.fillStyle(zone ? 0x9debd9 : 0xffda73).fillRect(
+          x + d + 1,
+          y - h - 4,
+          3,
+          3,
+        );
+      }
+    }
+  }
+}
