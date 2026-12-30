@@ -1,4 +1,4 @@
-# Eternal Realms — 0.5.0
+# Eternal Realms — 0.6.0
 
 Pour afficher le compteur de fluidité pendant une partie, ajouter `?fps=1` à l’adresse du jeu.
 Action RPG 2D original jouable sans serveur en français.
@@ -24,7 +24,7 @@ Action RPG 2D original jouable sans serveur en français.
 5. Ouvrir de nouveau l'inventaire, vendre, améliorer, enchanter ou sélectionner trois objets de même rareté pour fusionner.
 6. Dans **Stats et talents**, dépenser les points obtenus en montant de niveau.
 7. Changer de personnage : la progression et les équipements précédents sont conservés. Déséquiper un objet de son ancien personnage avant de le transférer à un autre.
-8. Recharger la page et cliquer sur Reprendre. La sauvegarde v2 est migrée vers v3 ; l'ancienne copie demeure dans le navigateur. Export JSON télécharge l'état courant.
+8. Recharger la page et cliquer sur Reprendre. La sauvegarde v2 ou v3 est migrée vers v4 ; l'ancienne copie demeure dans le navigateur. Export JSON télécharge l'état courant.
 
 L'inventaire et l'écran de progression mettent le combat en pause. Si la réserve atteint 160 objets, le butin excédentaire est automatiquement vendu et signalé dans le dernier butin.
 
@@ -58,3 +58,13 @@ Dans **Journal**, suis une mission puis touche **Aller sur place**. Le losange i
 **Journal → Aller à Port-Aube** donne accès aux cinq habitants. Sur la place, touche aussi un personnage pour ouvrir son dialogue. La marchande vend des potions et armes. Le forgeron et l’alchimiste utilisent les matériaux des combats. Le guérisseur restaure les PV en ville et le maître de classe restitue les points de talents. Les gemmes proviennent des missions. Chaque sauvegarde reçoit deux potions au premier chargement de cette version. Une potion rend 40 % des PV maximum, avec huit secondes de recharge en jeu.
 
 Les données sont dans src/data/quests.json. Le stockage v3 est enrichi du journal à la lecture. Les anciennes victoires ne comptent pas rétroactivement.
+
+## Campement — 0.6.0
+
+Dans **Camp**, réclame le cadeau quotidien (minuit UTC, cycle de sept cadeaux sans pénalité en cas d’absence) et les huit succès. Ces récompenses et les familiers sont communs aux héros. Roux est actif au départ. Lune et Givre se débloquent à 12 et 50 victoires. Le butin ordinaire reste automatique. Le familier récupère en plus un matériau tous les trois ou cinq ennemis et augmente les gains d’or ou d’XP des combats et des absences.
+
+En mode Auto, la consommation d’une potion sous 30 % de PV nécessite de cocher l’option dans **Camp**. Elle utilise le stock et le délai habituels.
+
+Après une minute complète d’absence, les gains du dernier héros sont crédités automatiquement au retour, jusqu’à huit heures. Le bilan indique XP, niveaux, or et matériaux. Aucun combat, chapitre ou donjon n’est validé hors ligne. Les paramètres sont dans src/data/camp.json.
+
+La sauvegarde v4 est écrite toutes les 30 secondes, lors des actions importantes et à la mise en arrière-plan. Les copies v2 et v3 restent disponibles. La première migration initialise l’horodatage sans attribuer de gains antérieurs. Utiliser un seul onglet de jeu pour éviter les conflits de sauvegarde. Les données et l’horloge sont locales.

@@ -1,29 +1,28 @@
 import { migrate } from '../core/migration';
 import type { GameState } from '../core/GameStateProvider';
-const KEY = 'eternal-realms-v3';
+const KEY = 'eternal-realms-v4';
 const V2 = 'eternal-realms-v2';
 export function load(): GameState | null {
-  for (const key of [KEY, V2]) {
+  for (const key of [KEY, 'eternal-realms-v3', V2]) {
     try {
       const raw = localStorage.getItem(key);
       if (!raw) continue;
       const s = migrate(JSON.parse(raw));
-      if (s) {
-        save(s);
-        return s;
-      }
+      if (s) return s;
     } catch {
       /* Une sauvegarde invalide ne doit pas bloquer le jeu. */
     }
   }
   return null;
 }
-export function save(s: GameState) {
+export function save(s: GameState, now = Date.now()) {
+  s.progress.camp.lastSeen = Math.max(s.progress.camp.lastSeen, now);
   try {
     localStorage.setItem(KEY, JSON.stringify(s));
   } catch {
-    /* Stockage désactivé. */
+    return false;
   }
+  return true;
 }
 export function exportSave(s: GameState) {
   const a = document.createElement('a');

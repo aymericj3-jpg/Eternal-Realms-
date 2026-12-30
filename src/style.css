@@ -1160,3 +1160,88 @@ button:disabled {
     padding: 3px;
   }
 }
+#camp {
+  background: #142026;
+  color: #eef6f1;
+  width: min(94vw, 620px);
+  border: 1px solid #687766;
+  border-radius: 16px;
+  max-height: 90dvh;
+  padding: 0 16px 16px;
+  overscroll-behavior: contain;
+}
+#camp::backdrop {
+  background: #071015cc;
+}
+#camp header {
+  position: sticky;
+  top: 0;
+  background: #142026;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #36484c;
+  z-index: 1;
+}
+#camp h2 {
+  margin: 0;
+  font-size: 21px;
+}
+#camp h3,
+#camp strong {
+  color: #efd195;
+}
+#camp h3 {
+  margin: 16px 0 8px;
+}
+#camp article {
+  border: 1px solid #3c525b;
+  border-radius: 10px;
+  background: #1f3038;
+  margin: 8px 0;
+  padding: 12px;
+}
+#camp p {
+  font-size: 14px;
+  color: #c1d3d9;
+  margin: 8px 0;
+}
+#camp button {
+  font-size: 14px;
+}
+#camp label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  min-height: 44px;
+}
+#camp input {
+  width: 20px;
+  height: 20px;
+  accent-color: #e3c087;
+}
+#camp-open {
+  color: #efd195;
+}
+#storage-warning {
+  position: fixed;
+  bottom: 0;
+  background: #762a2a;
+  color: white;
+  padding: 8px;
+  z-index: 10;
+}
+@media (max-width: 850px) {
+  .hud {
+    flex-wrap: wrap;
+  }
+  .top-actions {
+    flex-wrap: wrap;
+  }
+  .top-actions button {
+    padding: 4px;
+    font-size: 11px;
+  }
+}

@@ -1,3 +1,4 @@
+import { newCamp, type Camp } from './campModel';
 import type { Stats } from './characters';
 import type { GameState } from './GameStateProvider';
 
@@ -49,6 +50,7 @@ export const newJournal = () => ({
 });
 export type Journal = ReturnType<typeof newJournal>;
 export interface Progression {
+  camp: Camp;
   journal: Journal;
   gold: number;
   materials: number;
@@ -74,6 +76,7 @@ export const newProfile = (): CharacterProgress => ({
   equipped: {},
 });
 export const newProgression = (id: string): Progression => ({
+  camp: newCamp(),
   journal: newJournal(),
   gold: 0,
   materials: 0,

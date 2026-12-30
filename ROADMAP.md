@@ -33,7 +33,7 @@ Prairie, Forêt, Désert, Montagne glacée, Donjon final ; ville et téléportat
 
 Ville, marchand, forgeron, alchimiste, guérisseur, maître de classe, dialogues, campagne de 10 chapitres, secondaires et quotidiennes/hebdomadaires, journal, carte, or, gemmes et matériaux, craft/potions/boutique.
 
-## Étape 6 — idle
+## Étape 6 — idle (0.6.0, à tester)
 
 Auto-combat, gains hors ligne plafonnés à 8 h, résumé, connexion quotidienne, succès, familiers, sauvegardes toutes les 30 s, migrations.
 

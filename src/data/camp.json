@@ -1,0 +1,113 @@
+{
+  "offline": {
+    "hours": 8,
+    "minutesPerMaterial": 10,
+    "goldPerMinute": 2,
+    "baseXp": 3,
+    "xpPerLevel": 0.45
+  },
+  "daily": [
+    { "gold": 40, "gems": 1 },
+    { "gold": 55, "gems": 1 },
+    { "gold": 70, "gems": 2 },
+    { "gold": 85, "gems": 2 },
+    { "gold": 100, "gems": 2 },
+    { "gold": 120, "gems": 3 },
+    { "gold": 160, "gems": 5 }
+  ],
+  "pets": [
+    {
+      "id": "fox",
+      "name": "Roux · Renard",
+      "color": "#f09750",
+      "kills": 0,
+      "gold": 0.12,
+      "xp": 0,
+      "pickup": 5
+    },
+    {
+      "id": "owl",
+      "name": "Lune · Chouette",
+      "color": "#c3adff",
+      "kills": 12,
+      "gold": 0,
+      "xp": 0.12,
+      "pickup": 5
+    },
+    {
+      "id": "lynx",
+      "name": "Givre · Lynx",
+      "color": "#7edcde",
+      "kills": 50,
+      "gold": 0.06,
+      "xp": 0.06,
+      "pickup": 3
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first",
+      "name": "Premier duel",
+      "metric": "kills",
+      "goal": 1,
+      "gold": 25,
+      "gems": 1
+    },
+    {
+      "id": "hunt",
+      "name": "Sur la piste",
+      "metric": "kills",
+      "goal": 25,
+      "gold": 100,
+      "gems": 3
+    },
+    {
+      "id": "guard",
+      "name": "Gardien des routes",
+      "metric": "kills",
+      "goal": 100,
+      "gold": 250,
+      "gems": 6
+    },
+    {
+      "id": "level",
+      "name": "Apprenti",
+      "metric": "level",
+      "goal": 5,
+      "gold": 100,
+      "gems": 2
+    },
+    {
+      "id": "expert",
+      "name": "Vétéran",
+      "metric": "level",
+      "goal": 30,
+      "gold": 500,
+      "gems": 8
+    },
+    {
+      "id": "story",
+      "name": "La cloche du port",
+      "metric": "chapters",
+      "goal": 10,
+      "gold": 800,
+      "gems": 12
+    },
+    {
+      "id": "pickup",
+      "name": "Flair de pisteur",
+      "metric": "found",
+      "goal": 5,
+      "gold": 70,
+      "gems": 2
+    },
+    {
+      "id": "faithful",
+      "name": "Visage familier",
+      "metric": "days",
+      "goal": 7,
+      "gold": 200,
+      "gems": 4
+    }
+  ]
+}

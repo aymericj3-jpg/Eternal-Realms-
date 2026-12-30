@@ -44,6 +44,7 @@
             <button id="atlas">Monde</button><button id="auto">Auto</button
             ><button id="inventory-open">Équipement</button
             ><button id="choose">Personnage</button
+            ><button id="camp-open">Camp</button
             ><button id="export">Export JSON</button>
           </div>
         </header>
@@ -77,6 +78,10 @@
       <section id="expedition" class="management" hidden></section>
       <section id="management" class="management" hidden></section>
     </main>
+    <dialog id="camp" aria-label="Campement"></dialog>
+    <div id="storage-warning" hidden role="alert">
+      Sauvegarde impossible. Exporte ta partie avant de fermer.
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

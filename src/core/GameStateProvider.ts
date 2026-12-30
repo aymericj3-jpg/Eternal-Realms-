@@ -56,7 +56,7 @@ export interface Monster extends Actor {
   blast?: number;
 }
 export interface GameState {
-  version: 3;
+  version: 4;
   travel: import('./adventure').Travel;
   progress: Progression;
   hero: Hero;

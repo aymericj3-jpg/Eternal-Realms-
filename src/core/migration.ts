@@ -1,3 +1,4 @@
+import { newCamp } from './campModel';
 import { newTravel } from './adventure';
 import { characters } from './characters';
 import type { GameState } from './GameStateProvider';
@@ -9,11 +10,12 @@ type Legacy = Omit<GameState, 'version' | 'progress' | 'monsters'> & {
   version: 2;
   monsters: Omit<GameState['monsters'][number], 'level'>[];
 };
-function validHero(raw: unknown): raw is Legacy | GameState {
+type V3 = Omit<GameState, 'version'> & { version: 3 };
+function validHero(raw: unknown): raw is Legacy | V3 | GameState {
   if (typeof raw !== 'object' || !raw) return false;
-  const s = raw as Legacy | GameState;
+  const s = raw as Legacy | V3 | GameState;
   return (
-    (s.version === 2 || s.version === 3) &&
+    (s.version === 2 || s.version === 3 || s.version === 4) &&
     characters.some((c) => c.id === s.hero?.characterId) &&
     Array.isArray(s.monsters) &&
     Array.isArray(s.hero.skillCooldowns) &&
@@ -23,7 +25,7 @@ function validHero(raw: unknown): raw is Legacy | GameState {
 }
 export function migrate(raw: unknown): GameState | null {
   if (!validHero(raw)) return null;
-  if (raw.version === 3) {
+  if (raw.version !== 2) {
     if (
       !raw.progress ||
       !Array.isArray(raw.progress.inventory) ||
@@ -33,7 +35,8 @@ export function migrate(raw: unknown): GameState | null {
     const copy = structuredClone(raw);
     copy.travel ??= newTravel();
     copy.progress.journal ??= newJournal();
-    return copy;
+    copy.progress.camp ??= newCamp();
+    return { ...copy, version: 4 };
   }
   const old = structuredClone(raw);
   const progress = newProgression(old.hero.characterId),
@@ -44,7 +47,7 @@ export function migrate(raw: unknown): GameState | null {
   const s: GameState = {
     ...old,
     travel: newTravel(),
-    version: 3,
+    version: 4,
     progress,
     monsters: old.monsters.map((m) => ({ ...m, level: p.level })),
   };

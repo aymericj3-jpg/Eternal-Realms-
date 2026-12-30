@@ -1,4 +1,5 @@
-import { record } from './quests';
+import { petFor } from './campModel';
+import { drink, record } from './quests';
 import {
   cfg,
   newTravel,
@@ -72,7 +73,7 @@ export const initial = (
     [320, 48],
   ];
   const state: GameState = {
-    version: 3,
+    version: 4,
     travel: newTravel(),
     progress: newProgression(c.id),
     hero: {
@@ -206,6 +207,14 @@ function hurtMonster(
     s.kills++;
     copyRewards(s);
     record(s, m.type, true);
+    const pet = petFor(s),
+      camp = s.progress.camp;
+    if (pet && ++camp.steps >= pet.pickup) {
+      camp.steps = 0;
+      camp.found++;
+      s.progress.materials++;
+      event(events, 'loot', s.hero, pet.name.split(' ')[0] + ' +1 matériau');
+    }
     const t = s.travel,
       r = t.run,
       slots = cfg.zones[t.zone].loot;
@@ -508,6 +517,16 @@ export function step(
     return { state: s, events };
   }
   if (t.auto && h.hp > 0 && !input.x && !input.y) {
+    if (
+      s.progress.camp.autoPotion &&
+      h.hp < st.hp * 0.3 &&
+      s.progress.journal.potions > 0 &&
+      s.time >= s.progress.journal.readyAt
+    ) {
+      s.progress = { ...s.progress, journal: { ...s.progress.journal } };
+      const before = h.hp;
+      if (drink(s)) event(events, 'heal', h, '+' + (h.hp - before));
+    }
     const w = t.warnings.find((w) => distance(h, w) < w.radius + 5),
       target = t.chest ?? nearest(s);
     const v = w

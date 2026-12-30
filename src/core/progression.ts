@@ -1,3 +1,4 @@
+import { petFor } from './campModel';
 import { character, derived, type Stats } from './characters';
 import type { GameState } from './GameStateProvider';
 import {
@@ -131,13 +132,16 @@ export function reward(
   bonus = 0,
 ) {
   const p = activeProfile(s);
+  const pet = petFor(s);
   const xp = Math.round(
-    rate *
+    (1 + (pet?.xp ?? 0)) *
+      rate *
       (config.killXp + config.killXpPerLevel * (level - 1)) *
       (elite ? config.eliteXpMultiplier : 1),
   );
   const gold = Math.round(
-    (config.goldPerKill + level * config.goldPerLevel) *
+    (1 + (pet?.gold ?? 0)) *
+      (config.goldPerKill + level * config.goldPerLevel) *
       (elite ? config.eliteGoldMultiplier : 1),
   );
   const levels = addXp(s, xp);

@@ -308,6 +308,7 @@ export function copyRewards(s: GameState) {
     id = s.hero.characterId;
   s.progress = {
     ...p,
+    camp: { ...p.camp },
     journal: {
       ...p.journal,
       claimed: { ...p.journal.claimed },

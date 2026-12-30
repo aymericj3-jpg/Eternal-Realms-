@@ -23,7 +23,10 @@ import {
   type Event,
 } from './core/world';
 import type { GameState } from './core/GameStateProvider';
-import { load, save, exportSave } from './storage/save';
+import { settle, type Summary, dayAt } from './core/camp';
+import { petFor } from './core/campModel';
+import { showCamp } from './ui/camp';
+import { load, save as persist, exportSave } from './storage/save';
 import { heroStats, xpToNext, perform } from './core/progression';
 import { activeProfile, itemForSlot } from './core/progressionModel';
 import { rarity } from './core/equipment';
@@ -72,6 +75,34 @@ let state: GameState | null = load(),
   game: Phaser.Game | undefined,
   pending: number | undefined,
   joy = { x: 0, y: 0 };
+function save(s: GameState) {
+  el('storage-warning').hidden = persist(s);
+}
+let resumeAfterCamp = false;
+function openCamp(summary?: Summary) {
+  if (!state) return;
+  const dialog = el<HTMLDialogElement>('camp');
+  if (!dialog.open) resumeAfterCamp = running;
+  if (dialog.open) dialog.close();
+  running = false;
+  pending = undefined;
+  resetInput();
+  showCamp(
+    dialog,
+    state,
+    () => save(state!),
+    () => {
+      if (dialog.open) return;
+      running = resumeAfterCamp;
+      if (state) {
+        updateHud(state);
+        if (!el('selection').hidden) choose(selected);
+      }
+    },
+    summary,
+  );
+}
+el('camp-open').onclick = () => openCamp();
 const keys = new Set<string>();
 let lastFeedback = 0;
 function portrait(c: Character) {
@@ -331,10 +362,22 @@ function resetInput() {
   el('stick').style.transform = '';
   if (state) save(state);
 }
-window.addEventListener('blur', resetInput);
-window.addEventListener('pagehide', resetInput);
+// Le libellé et le crédit utilisent la même durée, y compris au retour d’un onglet masqué.
+function reconnect() {
+  if (!state) return;
+  const result = settle(state, Date.now());
+  save(state);
+  if (result) openCamp(result);
+}
+window.addEventListener('blur', () => {
+  if (!document.hidden) resetInput();
+});
+window.addEventListener('pagehide', () => {
+  if (!document.hidden) resetInput();
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) resetInput();
+  else reconnect();
 });
 const joystick = el('joystick');
 let pointer: number | null = null;
@@ -378,6 +421,10 @@ function updateHud(s: GameState) {
   const h = s.hero,
     c = character(h.characterId),
     st = heroStats(s);
+  writeText(
+    el('camp-open'),
+    s.progress.camp.day < dayAt(Date.now()) ? 'Camp •' : 'Camp',
+  );
   const p = activeProfile(s),
     j = s.progress.journal,
     q = tracked(j);
@@ -468,7 +515,7 @@ class Arena extends Phaser.Scene {
   cursor = 0;
   fx: Phaser.GameObjects.Graphics[] = [];
   fxCursor = 0;
-  elapsed = 0;
+
   hudElapsed = 0;
   surface = -1;
   labels: Phaser.GameObjects.Text[] = [];
@@ -575,7 +622,7 @@ class Arena extends Phaser.Scene {
   profile?: GameState['progress'];
   accumulator = 0;
   update(_time: number, delta: number) {
-    if (!running || !state) return;
+    if (!running || !state || document.hidden) return;
     refresh(state.progress.journal, Date.now());
     if (this.fpsLabel) {
       const now = performance.now();
@@ -906,22 +953,24 @@ class Arena extends Phaser.Scene {
         g.lineStyle(2, 0x9cd6ff, 0.7).strokeCircle(h.x, h.y, 20);
       if (h.summon > 0 || c.id === 'chasseur')
         g.fillStyle(col, 0.9).fillCircle(h.x - 23, h.y + 9, 6);
+      const pet = petFor(state);
+      if (pet) {
+        const x = h.x + 23,
+          y = h.y + 14 + Math.sin(state.time * 4) * 2,
+          color = parseInt(pet.color.slice(1), 16);
+        g.fillStyle(0x102027, 0.35).fillEllipse(x, h.y + 22, 16, 6);
+        g.fillStyle(color)
+          .fillCircle(x, y, 7)
+          .fillTriangle(x - 6, y - 2, x - 6, y - 11, x, y - 5)
+          .fillTriangle(x + 6, y - 2, x + 6, y - 11, x, y - 5);
+        g.fillStyle(0x15222e)
+          .fillCircle(x - 3, y - 1, 1.3)
+          .fillCircle(x + 3, y - 1, 1.3);
+      }
       this.bar(h.x, h.y, h.hp, this.maxHp, true);
     }
     for (const e of events) this.emit(e);
-    this.elapsed += delta;
     this.hudElapsed += delta;
-    if (this.elapsed > 5000) {
-      this.elapsed = 0;
-      if ('requestIdleCallback' in window)
-        window.requestIdleCallback(
-          () => {
-            if (state) save(state);
-          },
-          { timeout: 750 },
-        );
-      else save(state);
-    }
     if (this.hudElapsed > 100) {
       this.hudElapsed = 0;
       updateHud(state);
@@ -930,3 +979,8 @@ class Arena extends Phaser.Scene {
     }
   }
 }
+
+reconnect();
+window.setInterval(() => {
+  if (state && !document.hidden) save(state);
+}, 30000);
