@@ -414,7 +414,7 @@ body:has(#selection:not([hidden])) {
   width: clamp(48px, 8vw, 82px);
   aspect-ratio: 1;
   grid-row: span 2;
-  background: url('/atlas.png?v=093') no-repeat;
+  background: url('/atlas.png?v=095') no-repeat;
   background-size: 1600% 3200%;
   image-rendering: pixelated;
 }

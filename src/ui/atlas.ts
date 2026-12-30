@@ -1,3 +1,6 @@
+import { itemForSlot } from '../core/progressionModel';
+import { Outfit } from './outfit';
+import type { GameState } from '../core/GameStateProvider';
 import { visibleAt } from './view';
 import { rolling, roll } from '../core/roll';
 import type Phaser from 'phaser';
@@ -7,35 +10,54 @@ import { Pose } from './pose';
 import type { Actor } from '../core/GameStateProvider';
 import { sound, prefs } from './settings';
 const rows = new Map([...characters, ...monsters].map((c, i) => [c.id, i]));
-const weapons = [
-  'épée',
-  'hache',
-  'arc',
-  'arbalète',
-  'bâton',
-  'sceptre',
-  'dagues',
-  'gants de combat',
-  'grimoire',
-];
-export function portrait(id: string, color: string) {
+export function portrait(id: string, color: string, state?: GameState) {
+  let layers = '';
+  if (state) {
+    const outfit = new Outfit();
+    outfit.compose(
+      state,
+      itemForSlot(state, 'weapon')?.type ??
+        characters.find((c) => c.id === id)?.allowedWeapons[0] ??
+        '',
+    );
+    for (let i = 0; i < outfit.count; i++) {
+      const l = outfit.layers[i];
+      layers +=
+        '<i style="background-position:' +
+        ((l.frame % 16) * 100) / 15 +
+        '% ' +
+        (Math.floor(l.frame / 16) * 100) / 31 +
+        '%;transform:translate(' +
+        (l.x * 100) / 64 +
+        '%,' +
+        (l.y * 100) / 64 +
+        '%) rotate(' +
+        l.angle +
+        'deg) scaleX(' +
+        (l.mirror ? -1 : 1) +
+        ')"></i>';
+    }
+  }
   const row = rows.get(id) ?? 0;
   return (
     '<span class="portrait" style="--accent:' +
     color +
     ';background-position:0 ' +
     (row * 100) / 31 +
-    '%"></span>'
+    '%">' +
+    layers +
+    '</span>'
   );
 }
 export class Atlas {
+  private outfit = new Outfit();
   private pool: Phaser.GameObjects.Image[] = [];
   private poses: Pose[] = [];
   private simple = false;
   private used = 0;
   private zone = -1;
   constructor(scene: Phaser.Scene) {
-    for (let i = 0; i < 112; i++)
+    for (let i = 0; i < 128; i++)
       this.pool.push(scene.add.image(0, 0, 'actors', 0).setVisible(false));
     for (let i = 0; i < 64; i++) this.poses.push(new Pose());
   }
@@ -100,6 +122,7 @@ export class Atlas {
     phase = -1,
     alpha = 1,
     compact = false,
+    state?: GameState,
   ) {
     const p = this.poses[index];
     if (!p) return;
@@ -140,19 +163,33 @@ export class Atlas {
       );
       return;
     }
-    this.draw(row * 16 + f, a.x, a.y, size, p.flip, alpha);
-    if (compact) return;
-    const w = weapons.indexOf(weapon);
-    if (w >= 0 && a.hp > 0) {
-      const dir = p.flip ? -1 : 1;
+    if (compact || row >= 15 || a.hp <= 0) {
+      this.draw(row * 16 + f, a.x, a.y, size, p.flip, alpha);
+      return;
+    }
+    const dir = p.flip ? -1 : 1,
+      scale = size / 2,
+      o = this.outfit;
+    o.compose(
+      state,
+      weapon,
+      f,
+      (f === 8 || f === 9 ? p.cast : p.attack) - time,
+      prefs.visual,
+    );
+    const x = a.x + dir * o.dx * scale,
+      y = a.y + o.dy * scale;
+    this.draw(row * 16 + f, x, y, size, p.flip, alpha);
+    for (let i = 0; i < o.count; i++) {
+      const l = o.layers[i];
       this.draw(
-        384 + w,
-        a.x + dir * (f === 7 ? 18 : 13),
-        a.y + (f === 9 ? -9 : 2),
+        l.frame,
+        x + dir * l.x * scale,
+        y + l.y * scale,
         size,
-        p.flip,
+        p.flip !== l.mirror,
         alpha,
-        dir * (f === 7 ? 78 : f === 6 ? -38 : 12),
+        dir * l.angle,
       );
     }
   }

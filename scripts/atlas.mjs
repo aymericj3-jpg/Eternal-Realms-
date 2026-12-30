@@ -1,3 +1,4 @@
+import { weapon, gear } from './gear.mjs';
 // Dessin pixel par pixel, sans dépendance graphique. Chaque ligne contient 16 poses.
 import { enemy } from './enemies.mjs';
 import { figure } from './figures.mjs';
@@ -16,7 +17,6 @@ const W = 1024,
 const ink = '#141726',
   snow = '#fff6d8',
   gold = '#ffd276',
-  steel = '#a7c7db',
   red = '#ff6352';
 let row = 0,
   frame = 0,
@@ -67,53 +67,27 @@ function shadow() {
 for (row = 0; row < 24; row++)
   for (frame = 0; frame < 16; frame++) {
     dx = dy = 0;
+    if (row < 15 && frame >= 13) continue;
     shadow();
     const draw = row < heroes.length ? figure : enemy;
-    draw(row, frame, (hex, x, y) => {
-      if (x < 0 || x >= 64 || y < 0 || y >= 64) return;
-      buf.writeUInt32BE(
-        parseInt(hex, 16) * 256 + 255,
-        (row * 64 + y) * (4 * W + 1) + 1 + 4 * (frame * 64 + x),
-      );
-    });
+    draw(row, frame, put);
   }
-// Armes sur une ligne séparée pour permettre les changements en jeu.
-row = 24;
-dx = dy = 0;
-for (frame = 0; frame < 9; frame++) {
-  if (frame === 2 || frame === 3) {
-    for (let j = 0; j < 13; j++) {
-      const x = 14 + Math.round(4 * Math.sin((j * Math.PI) / 12));
-      rect(gold, x, 9 + j, 2);
-      rect(snow, 14, 9 + j);
-    }
-    rect(steel, 11, 15, 12);
-    if (frame === 3) box('#87512e', 10, 14, 10, 2);
-  } else if (frame === 8) {
-    box('#803758', 12, 10, 8, 10);
-    rect(snow, 12, 10, 7);
-    rect(gold, 15, 13, 2, 4);
-    rect(gold, 14, 14, 4);
-  } else if (frame === 7) {
-    box('#854329', 13, 12, 5, 5);
-    rect(gold, 13, 12, 5, 2);
-  } else {
-    box('#98542f', 15, 9, 1, 13);
-    if (frame === 1) {
-      box(steel, 12, 6, 7, 5);
-      rect(snow, 18, 6, 2, 6);
-    } else if (frame === 4 || frame === 5) {
-      oval(gold, 15, 8, 3, 3);
-      oval('#41cdea', 15, 7, 2, 2);
-      rect(snow, 14, 6, 2);
-      if (frame === 5) rect(gold, 10, 8, 11);
-    } else {
-      box(steel, 14, frame === 6 ? 10 : 4, 3, frame === 6 ? 6 : 12);
-      rect(snow, 15, frame === 6 ? 10 : 4, 1, 12);
-      rect(gold, 12, 16, 7, 2);
-    }
-  }
+function put(hex, x, y) {
+  if (x < 0 || x >= 64 || y < 0 || y >= 64) return;
+  buf.writeUInt32BE(
+    parseInt(hex, 16) * 256 + 255,
+    (row * 64 + y) * (4 * W + 1) + 1 + 4 * (frame * 64 + x),
+  );
 }
+// Les colonnes inutilisées des héros accueillent les pièces d’armure.
+const ranks = data('equipment').rarities;
+for (let i = 0; i < 50; i++) {
+  row = i < 45 ? Math.floor(i / 3) : 24;
+  frame = i < 45 ? 13 + (i % 3) : 9 + i - 45;
+  gear(Math.floor(i / 5), ranks[i % 5].color.slice(1), put);
+}
+row = 24;
+for (frame = 0; frame < 9; frame++) weapon(frame, put);
 for (const [i, z] of zones.entries()) {
   row = 25 + i;
   const [base, tile, accent] = z.colors;
@@ -230,6 +204,10 @@ for (const [i, z] of zones.entries()) {
         rect(gold, 6 + (j % 4), 3 + j, 1);
       }
     } else {
+      if (i < 5) {
+        gear(10, ranks[i].color.slice(1), put);
+        continue;
+      }
       rect(base, 0, 0, 32, 32);
       for (let j = 0; j < 32; j += 8)
         for (let k = -8; k < 32; k += 16) {

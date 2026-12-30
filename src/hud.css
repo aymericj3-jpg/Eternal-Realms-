@@ -359,7 +359,7 @@
   width: 29px;
   height: 29px;
   margin: 0 auto;
-  background: url('/atlas.png?v=093') var(--glyph) 100% / 1600% 3200% no-repeat;
+  background: url('/atlas.png?v=095') var(--glyph) 100% / 1600% 3200% no-repeat;
   image-rendering: pixelated;
 }
 #play #skillbar span {

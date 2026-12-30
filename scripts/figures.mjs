@@ -176,6 +176,10 @@ export function figure(id, f, put) {
         foot = step * s * 3;
       p(deep, 34, 27, 46, 29, 53 + step, 54, 41, 50, 37, 54);
       p(fold, 40, 32, 45, 33, 50 + step, 51, 43, 47);
+      // Passementerie et plis de cape. Le pan extérieur suit la foulée.
+      p(fabric, 44, 37, 46, 37, 51 + step, 52, 48, 48);
+      p(gold, 46, 46, 52 + step, 51, 52 + step, 53, 46, 48);
+      p(lit, 42, 40, 45, 44, 46, 48);
       p(
         edge,
         32,
@@ -503,6 +507,16 @@ export function figure(id, f, put) {
             3,
           );
       }
+    }
+    // Fermoir, boucles et broderie du tabard.
+    rect(shine, 29, 40, 5);
+    rect(gold, 25, 41, 2, 2);
+    rect(gold, 37, 41, 2, 2);
+    if (robe) {
+      poly(fabric, 28, 44, 36, 44, 37, 52, 32, 55, 27, 52);
+      line(gold, 28, 51, 32, 54);
+      line(gold, 32, 54, 36, 51);
+      jewel(32, 48, 2);
     }
     jewel(32, 35, 2);
     if (cast) jewel(49, 22, 5);

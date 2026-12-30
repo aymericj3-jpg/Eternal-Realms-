@@ -1,4 +1,6 @@
-# Eternal Realms — 0.9.4
+# Eternal Realms — 0.9.5
+
+Dans Inventaire, le mannequin et le héros en jeu portent les mêmes pièces. Les garnitures indiquent la rareté. Les mouvements supplémentaires des attaques se désactivent avec les effets visuels.
 
 Les paysages et les sept sceaux de donjon sont dessinés à l’entrée dans la zone ou la salle. Les couleurs et les motifs sont configurables dans `src/data/scenery.json`. Les effets des compétences se désactivent dans les options.
 

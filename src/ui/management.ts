@@ -184,7 +184,7 @@ export function management(
         ' · PV ' +
         st.hp +
         '</p><div class="equip-slots"><div class="hero-stand">' +
-        portrait(c.id, c.color) +
+        portrait(c.id, c.color, s) +
         '<strong>' +
         esc(c.name) +
         '</strong></div>' +

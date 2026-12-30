@@ -46,7 +46,6 @@ import { showCamp } from './ui/camp';
 import { load, save as persist, exportSave } from './storage/save';
 import { heroStats, xpToNext, perform } from './core/progression';
 import { activeProfile, itemForSlot } from './core/progressionModel';
-import { rarity } from './core/equipment';
 import { management } from './ui/management';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -727,7 +726,7 @@ class Arena extends Phaser.Scene {
   slowUntil = 0;
   art!: Atlas;
   preload() {
-    this.load.spritesheet('actors', 'atlas.png?v=093', {
+    this.load.spritesheet('actors', 'atlas.png?v=095', {
       frameWidth: 64,
       frameHeight: 64,
     });
@@ -1224,40 +1223,11 @@ class Arena extends Phaser.Scene {
       -1,
       -1,
       h.stealth > 0 ? 0.4 : 1,
+      false,
+      state,
     );
     if (h.hp <= 0) this.art.end();
     if (h.hp > 0) {
-      const colorOf = (
-        slot: import('./core/progressionModel').Slot,
-        fallback: number,
-      ) => {
-        const item = itemForSlot(state!, slot);
-        return item
-          ? Phaser.Display.Color.HexStringToColor(rarity(item.rarity).color)
-              .color
-          : fallback;
-      };
-      const original = parseInt(c.color.slice(1), 16);
-      const col = colorOf('chest', original);
-      // Les garnitures prennent la couleur de rareté de chaque pièce.
-      if (itemForSlot(state, 'chest'))
-        g.fillStyle(col).fillRect(h.x - 4, h.y + 5, 8, 1.5);
-      if (itemForSlot(state, 'head'))
-        g.fillStyle(colorOf('head', col)).fillRect(h.x - 2, h.y - 14, 4, 2);
-      if (itemForSlot(state, 'legs'))
-        g.fillStyle(colorOf('legs', col)).fillRect(h.x - 6, h.y + 8, 12, 2);
-      if (itemForSlot(state, 'feet'))
-        g.fillStyle(colorOf('feet', col))
-          .fillRect(h.x - 9, h.y + 13, 6, 3)
-          .fillRect(h.x + 2, h.y + 13, 6, 3);
-      if (itemForSlot(state, 'hands'))
-        g.fillStyle(colorOf('hands', col)).fillRect(h.x - 12, h.y + 3, 4, 4);
-      if (itemForSlot(state, 'amulet'))
-        g.fillStyle(colorOf('amulet', col)).fillRect(h.x - 1, h.y + 1, 2, 2);
-      if (itemForSlot(state, 'ring'))
-        g.fillStyle(colorOf('ring', col)).fillRect(h.x + 9, h.y + 4, 3, 3);
-      if (weapon)
-        g.fillStyle(colorOf('weapon', col)).fillRect(h.x + 11, h.y + 4, 3, 2);
       if (h.effects.length)
         g.lineStyle(
           2,
@@ -1271,7 +1241,11 @@ class Arena extends Phaser.Scene {
       if (h.shield > 0)
         g.lineStyle(2, 0x9cd6ff, 0.7).strokeCircle(h.x, h.y, 20);
       if (h.summon > 0 || c.id === 'chasseur')
-        g.fillStyle(col, 0.9).fillCircle(h.x - 23, h.y + 9, 6);
+        g.fillStyle(parseInt(c.color.slice(1), 16), 0.9).fillCircle(
+          h.x - 23,
+          h.y + 9,
+          6,
+        );
       const pet = petFor(state);
       if (pet)
         this.art.pet(pet.id, h.x + 23, h.y + 12 + Math.sin(state.time * 4) * 2);

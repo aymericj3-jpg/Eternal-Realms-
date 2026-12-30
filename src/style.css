@@ -1334,7 +1334,7 @@ button:disabled {
   }
 }
 .portrait {
-  background-image: url('/atlas.png?v=093');
+  background-image: url('/atlas.png?v=095');
   background-size: 1600% 3200%;
   background-repeat: no-repeat;
   image-rendering: pixelated;
@@ -1365,7 +1365,7 @@ button:disabled {
     width: 18px;
     height: 18px;
     vertical-align: middle;
-    background: url('/atlas.png?v=093') var(--glyph) 100% / 1600% 3200% no-repeat;
+    background: url('/atlas.png?v=095') var(--glyph) 100% / 1600% 3200% no-repeat;
     image-rendering: pixelated;
   }
 }

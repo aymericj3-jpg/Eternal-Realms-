@@ -458,3 +458,11 @@
     grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
   }
 }
+#management .hero-stand .portrait { position:relative; overflow:visible; }
+.hero-stand .portrait > i {
+ position:absolute;
+ inset:0;
+ background-image:inherit;
+ background-size:inherit;
+ background-repeat:no-repeat;
+}
