@@ -208,8 +208,10 @@ export function xpRate(zone: number, level: number) {
     gap = level - regionLevel(zone, level);
   return z.xp * (gap > 13 ? 0.35 : gap >= -3 && gap <= 6 ? 1.25 : 1);
 }
+const species = new Map(enemies.map((e) => [e.id, e]));
+export const enemyType = (id: string) => species.get(id) ?? enemies[0];
 export function stats(m: Monster) {
-  const base = enemies.find((e) => e.id === m.type) ?? enemies[0],
+  const base = enemyType(m.type),
     n = m.level - 1,
     b = cfg.bosses[m.boss ?? -1];
   return {
@@ -326,7 +328,7 @@ export function room(s: GameState) {
       type,
       435 + i * 54,
       180 + (i === 0 ? 0 : i === 1 ? -82 : 80),
-      cfg.rooms[id].boss,
+      i === 0 ? cfg.rooms[id].boss : undefined,
     ),
   );
 }
@@ -453,6 +455,7 @@ export function finish(s: GameState) {
     relic,
   );
   s.progress.gold += gold;
+  s.progress.journal.gems += d.gems ?? 0;
   for (const id of new Set(r.party.map((a) => a.id))) {
     const b = (t.bonds[id] ??= { xp: 0, affinity: 0 });
     b.affinity++;
@@ -468,6 +471,7 @@ export function finish(s: GameState) {
     ' or, ' +
     drop.xp +
     ' XP · ' +
+    (d.gems ? '+' + d.gems + ' gemmes · ' : '') +
     s.progress.lastLoot;
 }
 export function chooseTarget(a: Ally, s: GameState) {
@@ -484,7 +488,7 @@ export function chooseTarget(a: Ally, s: GameState) {
     if (damage) {
       const md = stats(m);
       score = (m.hp / md.hp) * 100 - md.range;
-    } else score = dist(m, point);
+    } else score = (m.x - point.x) ** 2 + (m.y - point.y) ** 2;
     if (score < min) {
       best = m;
       min = score;
@@ -627,6 +631,16 @@ export function tickAdventure(
     }
     if ((r.pressure -= dt) <= 0) {
       r.pressure = 4;
+      const mode = cfg.difficulties[r.difficulty];
+      if (mode.markRadius && mode.markDelay && mode.markDamage)
+        t.warnings.push({
+          x: h.x,
+          y: h.y,
+          radius: mode.markRadius,
+          time: mode.markDelay,
+          duration: mode.markDelay,
+          power: mode.markDamage,
+        });
       for (const a of members)
         if (a.hp > 0) injure(a, raid ? cfg.raid.seal : cfg.sealDamage);
     }
@@ -757,7 +771,11 @@ export function tickAdventure(
     const danger = t.warnings.find(
       (w) => w.time <= ai.dodge && dist(a, w) < w.radius + 8,
     );
-    const v = danger ? avoid(a, danger) : undefined;
+    const v = danger
+      ? (danger.source ?? 0) >= 9
+        ? escapePattern(a, t.warnings)
+        : avoid(a, danger)
+      : undefined;
     advanceRoll(a, s.time, dt, v?.x ?? 0, v?.y ?? 0, !!danger, move);
   }
   for (const w of t.warnings)
@@ -780,7 +798,8 @@ export function tickAdventure(
       (w) => w.time < ai.dodge && dist(a, w) < w.radius + 8,
     );
     if (w) {
-      const v = avoid(a, w);
+      const v =
+        (w.source ?? 0) >= 9 ? escapePattern(a, t.warnings) : avoid(a, w);
       move(a, v.x, v.y, ai.speed * 1.5 * dt);
       a.action = 'Esquive';
       continue;

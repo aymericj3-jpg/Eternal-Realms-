@@ -37,5 +37,44 @@
     "kind": "ranged",
     "color": "#e2a6ff",
     "undead": false
+  },
+  {
+    "id": "moth",
+    "name": "Sphinx des brumes",
+    "hp": 134,
+    "attack": 22,
+    "defense": 5,
+    "speed": 82,
+    "range": 123,
+    "interval": 1.35,
+    "kind": "ranged",
+    "color": "#a3f77e",
+    "undead": false
+  },
+  {
+    "id": "scorpion",
+    "name": "Scorpion de verre",
+    "hp": 170,
+    "attack": 26,
+    "defense": 5,
+    "speed": 99,
+    "range": 34,
+    "interval": 1.14,
+    "kind": "melee",
+    "color": "#ffd473",
+    "undead": false
+  },
+  {
+    "id": "sentinel",
+    "name": "Sentinelle du phare",
+    "hp": 195,
+    "attack": 29,
+    "defense": 5,
+    "speed": 60,
+    "range": 48,
+    "interval": 1.55,
+    "kind": "elite",
+    "color": "#88ddff",
+    "undead": false
   }
 ]

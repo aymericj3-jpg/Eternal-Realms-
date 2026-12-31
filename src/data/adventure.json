@@ -108,7 +108,7 @@
       "level": 70,
       "xp": 2.7,
       "loot": ["feet", "ring", "chest"],
-      "monsters": ["wolf", "wisp", "crab", "slime", "wisp"],
+      "monsters": ["wolf", "wisp", "crab", "moth", "wisp"],
       "guardian": 9,
       "threshold": 12,
       "power": 1.3
@@ -119,7 +119,7 @@
       "level": 82,
       "xp": 3.05,
       "loot": ["hands", "head", "legs"],
-      "monsters": ["salamander", "bandit", "golem", "skeleton", "salamander"],
+      "monsters": ["salamander", "bandit", "golem", "scorpion", "salamander"],
       "guardian": 10,
       "threshold": 14,
       "power": 1.38
@@ -130,7 +130,7 @@
       "level": 95,
       "xp": 3.5,
       "loot": ["weapon", "amulet", "ring"],
-      "monsters": ["ray", "golem", "wisp", "skeleton", "ray"],
+      "monsters": ["ray", "golem", "wisp", "sentinel", "ray"],
       "guardian": 11,
       "threshold": 16,
       "power": 1.46
@@ -214,6 +214,45 @@
         "value": 58
       },
       "times": [32, 47, 65, 999999]
+    },
+    {
+      "name": "Mythique · La ruche noyée",
+      "rooms": [13, 14, 15],
+      "minimum": 75,
+      "guardian": 9,
+      "relic": {
+        "name": "Broche du dernier feu",
+        "slot": "amulet",
+        "key": "hp",
+        "value": 260
+      },
+      "times": [20, 32, 50, 999999]
+    },
+    {
+      "name": "Mythique · Le sablier fendu",
+      "rooms": [16, 17, 18],
+      "minimum": 88,
+      "guardian": 10,
+      "relic": {
+        "name": "Gantelets du zénith",
+        "slot": "hands",
+        "key": "attack",
+        "value": 48
+      },
+      "times": [22, 35, 55, 999999]
+    },
+    {
+      "name": "Mythique · La douzième veille",
+      "rooms": [19, 20, 21],
+      "minimum": 100,
+      "guardian": 11,
+      "relic": {
+        "name": "Couronne des marées",
+        "slot": "head",
+        "key": "defense",
+        "value": 62
+      },
+      "times": [24, 38, 60, 999999]
     }
   ],
   "rooms": [
@@ -302,6 +341,84 @@
       "wave": ["golem"],
       "traps": [],
       "boss": 8
+    },
+    {
+      "name": "Passerelle des joncs",
+      "wave": ["moth", "wolf", "moth"],
+      "traps": [
+        [205, 125],
+        [310, 220]
+      ]
+    },
+    {
+      "name": "Alvéoles de cire",
+      "wave": ["moth", "golem", "moth"],
+      "traps": [
+        [260, 85],
+        [260, 180],
+        [260, 275]
+      ]
+    },
+    {
+      "name": "Le nid de Sylvar",
+      "wave": ["golem", "moth"],
+      "traps": [
+        [185, 180],
+        [395, 180]
+      ],
+      "boss": 9
+    },
+    {
+      "name": "Galerie des reflets",
+      "wave": ["scorpion", "salamander", "scorpion"],
+      "traps": [
+        [205, 125],
+        [310, 220]
+      ]
+    },
+    {
+      "name": "Les sables suspendus",
+      "wave": ["scorpion", "golem", "scorpion"],
+      "traps": [
+        [260, 85],
+        [260, 180],
+        [260, 275]
+      ]
+    },
+    {
+      "name": "La chambre de Khepra",
+      "wave": ["golem", "scorpion"],
+      "traps": [
+        [185, 180],
+        [395, 180]
+      ],
+      "boss": 10
+    },
+    {
+      "name": "La jetée sans fin",
+      "wave": ["sentinel", "ray", "sentinel"],
+      "traps": [
+        [205, 125],
+        [310, 220]
+      ]
+    },
+    {
+      "name": "Escalier des vents",
+      "wave": ["sentinel", "golem", "sentinel"],
+      "traps": [
+        [260, 85],
+        [260, 180],
+        [260, 275]
+      ]
+    },
+    {
+      "name": "Le dernier fanal",
+      "wave": ["golem", "sentinel"],
+      "traps": [
+        [185, 180],
+        [395, 180]
+      ],
+      "boss": 11
     }
   ],
   "bosses": [
@@ -542,6 +659,16 @@
       "power": 1.8,
       "bonus": 4,
       "reward": 2.4
+    },
+    {
+      "name": "Cataclysme",
+      "power": 2.1,
+      "bonus": 6,
+      "reward": 3.25,
+      "gems": 4,
+      "markRadius": 48,
+      "markDelay": 1.6,
+      "markDamage": 0.18
     }
   ],
   "rewards": [

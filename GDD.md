@@ -41,3 +41,9 @@ Le coefficient Elo vaut 36. Une victoire donne 12 médailles, un nul 6, une déf
 Six chapitres prolongent le repas de Lise. Le joueur retrouve les fragments d’une lentille qui répète le signal d’Élio. Le chapitre 22 ouvre cinq dialogues à Port-Aube. La condition de renaissance reste inchangée.
 
 Les trois régions libres reprennent les créatures des actes précédents. Les gardiens ont trois phases avec des seuils à 65 % et 30 % des PV. Chaque phase ajoute une paire de racines, allonge les diagonales ou augmente le nombre de directions balayées par le phare. Les centres des attaques sont fixés au lancement. Le mode Auto examine seize directions de fuite contre ces trois gardiens. Les neuf récompenses mythiques suivent une rotation persistante par gardien et leurs bonus sont définis dans src/data/adventure.json.
+
+## Expéditions mythiques — 0.12.0
+
+Les trois donjons de l’acte III ont chacun trois salles. Deux vagues de trois ennemis précèdent le duel contre le gardien et son escorte. Les notes S exigent respectivement 20, 22 et 24 secondes au maximum. Chaque coffre contient une relique propre au donjon. Les prérequis, salles, pièges, récompenses et paramètres de Cataclysme sont dans src/data/adventure.json.
+
+Cataclysme est disponible dans les donjons et les raids. Les multiplicateurs de puissance et de récompense sont de 2,1 et 3,25. La marque inflige 18 % des PV maximaux si le joueur reste dans le cercle, avant absorption par le bouclier. Le bonus de quatre gemmes est versé une seule fois par coffre.

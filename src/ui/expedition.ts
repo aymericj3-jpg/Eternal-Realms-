@@ -7,6 +7,7 @@ import { tr } from './lang';
 import { tracked, complete } from '../core/quests';
 import {
   cfg,
+  enemies,
   raidBosses,
   unlocked,
   regionLevel,
@@ -294,14 +295,23 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
       const box = document.createElement('article');
       box.className = 'legend-preview';
       const face = document.createElement('i');
-      face.style.backgroundPosition = '0 ' + ((id - 6) * 100) / 6 + '%';
+      if (id >= 9) {
+        const portrait = document.createElement('canvas');
+        portrait.width = portrait.height = 64;
+        portrait
+          .getContext('2d')!
+          .drawImage(beaconAtlas(), 0, (id - 9) * 64, 64, 64, 0, 0, 64, 64);
+        face.style.background = 'none';
+        face.append(portrait);
+      } else face.style.backgroundPosition = '0 ' + ((id - 6) * 100) / 6 + '%';
       const info = document.createElement('div');
       const title = document.createElement('strong');
       title.textContent = locked
         ? (en ? 'Defeat ' : 'Vaincre ') +
           tr(guardian.name) +
           (en ? ' · Level ' : ' · Niveau ') +
-          secret.minimum
+          secret.minimum +
+          (id >= 9 ? ' · ' + tr(secret.relic!.name) : '')
         : tr(cfg.bosses[id].name) +
           ' · ' +
           tr('Mythique') +
@@ -313,10 +323,23 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
           tr(cfg.zones.find((z) => z.guardian === secret.guardian)!.name)
         : tr(cfg.bosses[id].hint!);
       if (!locked) {
+        if (id >= 9)
+          note.textContent +=
+            (en ? ' · Guarded by ' : ' · Escorté par ') +
+            tr(
+              enemies.find((e) => e.id === cfg.rooms[secret.rooms[2]].wave[1])!
+                .name,
+            );
         note.textContent +=
           (en ? ' · S rank within ' : ' · Note S en ') +
           secret.times![0] +
-          (en ? ' s. Keep 6 free bag slots.' : ' s. Prévois 6 places libres.');
+          (id >= 9
+            ? en
+              ? ' s. Keep 9 free slots.'
+              : ' s. Prévois 9 places libres.'
+            : en
+              ? ' s. Keep 6 free bag slots.'
+              : ' s. Prévois 6 places libres.');
       }
       info.append(title, note);
       if (!locked) box.append(face);
@@ -334,10 +357,22 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
     }
     select(
       'Difficulté',
-      cfg.difficulties.map((d) => d.name + ' · équipement +' + d.bonus),
+      cfg.difficulties.map(
+        (d) =>
+          tr(d.name) +
+          (en ? ' · gear +' : ' · équipement +') +
+          d.bonus +
+          (d.gems ? ' · +' + d.gems + (en ? ' gems' : ' gemmes') : ''),
+      ),
       difficulty,
       (i) => (difficulty = i),
     );
+    if (cfg.difficulties[difficulty].markRadius)
+      line(
+        en
+          ? 'Every 4 s a mark targets your position. Move within 1.6 s.'
+          : 'Une marque vise ta position toutes les 4 s. Déplace-toi en moins de 1,6 s.',
+      );
     select('Mon rôle', roles, role, (i) => (role = i));
     if (raid) {
       line(

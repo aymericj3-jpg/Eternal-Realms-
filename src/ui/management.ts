@@ -160,14 +160,28 @@ export function management(
     if (tab === 'inventory') {
       const set = setFor(c.id),
         count = setCount(itemsEquipped(s), c.id);
+      // Un seul calcul par objet pendant le tri et le filtrage.
+      const scores = new Map(bag.map((i) => [i.id, itemScore(i, c.id)]));
+      const upgrades = new Set(
+        bag
+          .filter(
+            (i) =>
+              !equippedBy(s, i.id) &&
+              !eligibility(s, i) &&
+              currentComparison(s, i).delta > 0,
+          )
+          .map((i) => i.id),
+      );
       const visible = bag.filter(
         (i) =>
           filter === 'all' ||
-          (filter === 'usable'
-            ? !eligibility(s, i)
-            : filter === 'other'
-              ? !!eligibility(s, i)
-              : !!equippedBy(s, i.id)),
+          (filter === 'upgrade'
+            ? upgrades.has(i.id)
+            : filter === 'usable'
+              ? !eligibility(s, i)
+              : filter === 'other'
+                ? !!eligibility(s, i)
+                : !!equippedBy(s, i.id)),
       );
       visible.sort((a, b) =>
         sort === 'rarity'
@@ -179,7 +193,7 @@ export function management(
               ? a.slot.localeCompare(b.slot)
               : sort === 'new'
                 ? Number(b.id.slice(1)) - Number(a.id.slice(1))
-                : itemScore(b, c.id) - itemScore(a, c.id),
+                : scores.get(b.id)! - scores.get(a.id)!,
       );
       root.innerHTML +=
         '<div class="inventory-layout"><section class="equipment-panel"><h2>Équipement</h2><p class="power-line">Attaque ' +
@@ -237,6 +251,7 @@ export function management(
         '<section class="bag-panel"><div class="bag-title"><h2>Réserve commune</h2><button data-click="sellCommon">Vendre communs</button></div><div class="bag-filters"><label>Filtre<select id="bag-filter">' +
         [
           ['all', 'Tous'],
+          ['upgrade', (en ? 'Upgrades' : 'Mieux') + ' ↑ ' + upgrades.size],
           ['usable', 'Utilisables'],
           ['other', 'Non équipables'],
           ['equipped', 'Équipés'],
@@ -294,9 +309,10 @@ export function management(
               esc(reason ?? i.name) +
               '"><span class="item-symbol">' +
               icon(i) +
+              (upgrades.has(i.id) ? '<i class="gain-mark">↑</i>' : '') +
               '</span><small>Niv. ' +
               i.level +
-              (equipped ? ' · É' : i.locked ? ' · V' : '') +
+              (equipped ? ' · ✓' : i.locked ? ' · ⚿' : '') +
               '</small><b>' +
               itemName(i) +
               '</b>' +
@@ -344,6 +360,7 @@ export function management(
         '</dialog></div><nav class="bag-tabs">' +
         [
           ['all', 'Tous'],
+          ['upgrade', (en ? 'Upgrades' : 'Mieux') + ' ↑ ' + upgrades.size],
           ['usable', 'Utilisables'],
           ['other', 'Non équipables'],
           ['equipped', 'Équipés'],

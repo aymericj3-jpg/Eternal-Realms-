@@ -150,3 +150,110 @@ body:not(.no-vfx) #management .bag-item.mythic {
 body:not(.no-vfx) .mythic-layer {
   filter: drop-shadow(0 0 4px #ff6399);
 }
+#management.armory .bag-item:not(.placeholder) {
+  position: relative;
+  border-radius: 8px;
+  background: radial-gradient(
+    ellipse at 50% 32%,
+    color-mix(in srgb, var(--rarity) 32%, #0b1326),
+    #0d1220 80%
+  );
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--rarity) 58%, transparent),
+    inset 0 -3px 4px #050912;
+}
+#management.armory .bag-item.forbidden:not(.placeholder) {
+  background: linear-gradient(#421e29, #211222);
+}
+#management.armory .bag-item.active {
+  outline: 2px solid #fff3bd;
+  outline-offset: -3px;
+}
+#management .bag-item .gain-mark {
+  position: absolute;
+  right: 2px;
+  top: 3px;
+  border-radius: 4px;
+  padding: 1px 3px;
+  background: #062921;
+  color: #82ffca;
+  font: 900 15px/16px system-ui;
+}
+#management.armory .bag-item small {
+  font-size: 12px;
+  font-weight: 650;
+  color: #fff4d8;
+}
+#management.armory .bag-item .item-symbol svg {
+  width: 37px;
+  height: 37px;
+}
+#management.armory .bag-tabs button[aria-pressed='true'] {
+  color: #ffe5a9;
+  border-bottom: 3px solid #e6b867;
+  background: linear-gradient(#433022, #1d1b20);
+}
+#play #skillbar .skill-button:not(.cooling):not(:disabled) {
+  background: radial-gradient(
+    ellipse at 50% 24%,
+    color-mix(in srgb, var(--rune) 36%, #101930),
+    #101729 68%,
+    #080d17 72%
+  );
+  box-shadow:
+    inset 0 0 0 2px #111827,
+    0 2px 4px #030816;
+}
+#play #skillbar .skill-button.cooling {
+  background:
+    radial-gradient(closest-side, #0c1022 80%, transparent 84%),
+    conic-gradient(var(--rune) var(--ready), #29354b 0);
+  border-color: #121628;
+}
+#play #skillbar .skill-button.charged:not(:disabled):not(.cooling) {
+  border-color: #fff1b6;
+  box-shadow:
+    0 0 0 2px #ac6828,
+    0 0 10px #ffc051,
+    inset 0 0 12px #ffb631;
+}
+#play #skillbar .skill-button:not(.cooling) span {
+  color: white;
+  text-shadow: 0 1px 3px black;
+  font-variant-numeric: tabular-nums;
+}
+#management.armory .bag-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#management.armory .bag-tabs button {
+  font-size: clamp(12px, 1.7vw, 15px);
+  line-height: 1.05;
+  min-height: 44px;
+}
+#management.armory .bag-grid {
+  grid-auto-rows: max-content;
+  min-height: max-content;
+}
+#management.armory .bag-panel {
+  grid-template-rows: auto max-content auto;
+}
+#management.armory .bag-item .item-symbol {
+  display: flex;
+  align-items: center;
+}
+#management.armory .bag-item.forbidden em {
+  font-size: 12px;
+  line-height: 1.1;
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  #management.armory .hero-stand .portrait {
+    max-width: 42dvh;
+  }
+  #management.armory .hero-stand strong {
+    position: absolute;
+    bottom: 12%;
+    border-radius: 4px;
+    padding: 1px 5px;
+    background: #0d0e14e6;
+  }
+}

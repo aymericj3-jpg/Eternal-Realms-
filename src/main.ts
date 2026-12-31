@@ -776,7 +776,7 @@ class Arena extends Phaser.Scene {
   create() {
     if (!this.textures.exists('beacon')) {
       const atlas = this.textures.addCanvas('beacon', beaconAtlas())!;
-      for (let i = 0; i < 48; i++)
+      for (let i = 0; i < (atlas.height / 64) * 16; i++)
         atlas.add(String(i), 0, (i % 16) * 64, Math.floor(i / 16) * 64, 64, 64);
     }
     this.art = new Atlas(this);

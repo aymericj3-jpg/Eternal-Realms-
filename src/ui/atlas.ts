@@ -12,7 +12,7 @@ import { Pose } from './pose';
 import type { Actor } from '../core/GameStateProvider';
 import { sound, prefs } from './settings';
 const rows = new Map([...characters, ...monsters].map((c, i) => [c.id, i]));
-regional.forEach((m, i) => rows.set(m.id, 38 + i));
+regional.forEach((m, i) => rows.set(m.id, i < 3 ? 38 + i : 48 + i));
 export function portrait(id: string, color: string, state?: GameState) {
   let layers = '';
   if (state) {
@@ -205,13 +205,31 @@ export class Atlas {
     );
     const x = a.x + dir * o.dx * scale,
       y = a.y + o.dy * scale;
-    this.draw(row * 16 + f, x, y, size, p.flip, alpha);
+    // La cape est derrière le torse, les armes restent au premier plan.
+    if (index === 0 && prefs.visual && !this.simple) {
+      const frame = Math.floor(time * (f >= 2 && f <= 7 ? 10 : 5)) % 4;
+      this.draw(54 * 16 + row * 4 + frame, x, y, size, p.flip, alpha);
+    }
+    const lean = p.flip ? -1 : 1;
+    const sway =
+      prefs.visual && !this.simple && f < 2
+        ? Math.sin(time * 3 + index) * 0.75
+        : 0;
+    this.draw(
+      row * 16 + f,
+      x,
+      y + sway,
+      size,
+      p.flip,
+      alpha,
+      lean * (f === 6 ? -4 : f === 7 ? 5 : f === 10 ? -6 : 0),
+    );
     for (let i = 0; i < o.count; i++) {
       const l = o.layers[i];
       this.draw(
         l.frame,
         x + dir * l.x * scale,
-        y + l.y * scale,
+        y + sway + l.y * scale,
         size,
         p.flip !== l.mirror,
         alpha,

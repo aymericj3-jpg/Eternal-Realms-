@@ -1,4 +1,18 @@
-# Eternal Realms — 0.11.0
+# Eternal Realms — 0.12.0
+
+## Donjons mythiques
+
+Dans **Monde → Recherche de donjon**, sélectionne le donjon après avoir vaincu son gardien en zone libre et atteint le niveau requis. Prévois neuf places libres pour les huit ennemis et le coffre. Le jeu vend automatiquement les objets en trop.
+
+| Donjon | Niveau | Gardien | Escorte | Coffre mythique |
+| --- | ---: | --- | --- | --- |
+| La ruche noyée | 75 | Sylvar | Sphinx des brumes | Broche du dernier feu |
+| Le sablier fendu | 88 | Khepra | Scorpion de verre | Gantelets du zénith |
+| La douzième veille | 100 | Vigile aux mille yeux | Sentinelle du phare | Couronne des marées |
+
+Chaque donjon propose quatre difficultés. En Cataclysme, une marque cible ta position toutes les quatre secondes. Sors du cercle en moins de 1,6 seconde. La victoire rapporte quatre gemmes supplémentaires. Le niveau d’objet reste plafonné à 100.
+
+**Inventaire → Mieux ↑** montre les pièces disponibles qui augmentent le score après remplacement, en tenant compte des bonus de set. Une flèche verte les distingue aussi dans la grille. Les pièces portées par un autre héros sont exclues de ce filtre.
 
 ## Acte III · Le phare à rebours
 

@@ -60,3 +60,7 @@ GameStateProvider, GroupProvider et ArenaProvider abstraits ; serveur Colyseus �
 ## Version 0.11.0
 
 Acte III intégré avec les chapitres 17 à 22, trois régions libres, trois gardiens, neuf objets mythiques et les dialogues de fin. Vérification sur appareil Android physique encore à faire.
+
+## Version 0.12.0
+
+Trois expéditions mythiques et leurs escortes, difficulté Cataclysme, capes animées, indicateurs de progression des compétences et filtre d’amélioration de l’équipement. Mesure des images par seconde sur téléphone Android physique à réaliser.

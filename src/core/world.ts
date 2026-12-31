@@ -5,7 +5,7 @@ import { petFor } from './campModel';
 import { drink, record } from './quests';
 import {
   cfg,
-  enemies,
+  enemyType,
   escapePattern,
   regionLevel,
   newTravel,
@@ -42,9 +42,8 @@ export const monsters = data;
 export const distance = (
   a: { x: number; y: number },
   b: { x: number; y: number },
-) => Math.hypot(a.x - b.x, a.y - b.y);
-export const monsterData = (id: string) =>
-  enemies.find((m) => m.id === id) ?? data[0];
+) => Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+export const monsterData = enemyType;
 export const monsterStats = stats;
 export type Event = {
   kind:
@@ -158,7 +157,7 @@ function rng(s: GameState) {
 const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 function move(a: Actor, x: number, y: number, amount: number) {
-  const n = Math.max(1, Math.hypot(x, y));
+  const n = Math.max(1, Math.sqrt(x * x + y * y));
   a.x = clamp(a.x + (x / n) * amount, 16, WIDTH - 16);
   a.y = clamp(a.y + (y / n) * amount, 32, HEIGHT - 16);
 }
@@ -724,14 +723,14 @@ export function step(
     // Une attaque peut éliminer le protecteur entre deux monstres.
     let victim: GameState['hero'] | import('./adventure').Ally = h;
     if (r && m.taunt <= 0) {
-      let closest = distance(m, h);
+      let closest = (m.x - h.x) ** 2 + (m.y - h.y) ** 2;
       for (const ally of r.party) {
         if (ally.hp <= 0) continue;
         if (ally.guard > 0) {
           victim = ally;
           break;
         }
-        const gap = distance(m, ally);
+        const gap = (m.x - ally.x) ** 2 + (m.y - ally.y) ** 2;
         if (gap < closest) {
           victim = ally;
           closest = gap;
@@ -796,6 +795,9 @@ export function step(
         hitHero(s, md.attack, events);
         m.cooldown = md.interval;
         if (h.hp > 0 && rng(s) < 0.18) {
+          if (m.type === 'moth') status(h, 'poison', 16, 3);
+          if (m.type === 'scorpion') status(h, 'burn', 20, 2);
+          if (m.type === 'sentinel') status(h, 'stun', 0, 0.5);
           if (m.type === 'crab') status(h, 'poison', 14, 3);
           if (m.type === 'salamander') status(h, 'burn', 18, 3);
           if (m.type === 'ray') status(h, 'freeze', 0, 0.85);
