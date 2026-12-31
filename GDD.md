@@ -19,3 +19,11 @@ Les compagnons recrutés à partir du niveau 30 reçoivent une voie selon leur p
 ## Sauvegarde
 
 La version 5 mémorise la voie et la date du prochain changement par personnage. Les cinq anciennes recharges sont conservées et les deux nouvelles démarrent à zéro. La copie locale précédente est conservée. Les paramètres se trouvent dans src/data/progression.json et le catalogue des voies dans src/data/specializations.json.
+
+## Renaissance — 0.9.9
+
+Hors expédition, un héros vivant de niveau 60 ou plus peut relancer le monde après la victoire contre L’Ancien en zone 4. Le seuil de chasse évite une attente aléatoire. La victoire est partagée entre les héros du cycle.
+
+Le fichier `src/data/prestige.json` fixe le gain de 12 Âmes, augmenté de 1 par tranche de quatre niveaux au-delà de 60, de 1 par paire de chapitres réclamés et de 2 par gardien distinct vaincu. Chaque cycle ajoute 5 % aux PV et à l’attaque des adversaires et transfère 2 points de probabilité du commun au rare sur les tirages libres, jusqu’au dixième cycle.
+
+Tous les héros repartent au niveau 1, sans or, équipement porté, talents ni spécialisation. Les objets verrouillés reviennent au sac. Les chapitres et trophées sont effacés. Les succès, records, bestiaire, familiers, liens, monnaies hors or, matériaux, potions, autres missions et limites quotidiennes persistent. Les bonus achetés concernent tous les héros actuels et futurs. Le gain hors ligne et sa durée s’améliorent séparément.

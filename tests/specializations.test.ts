@@ -32,7 +32,7 @@ describe('Voies de spécialisation', () => {
     old.version = 4;
     old.hero.skillCooldowns = [1, 2, 3, 4, 5];
     const migrated = migrate(old)!;
-    expect(migrated.version).toBe(5);
+    expect(migrated.version).toBe(6);
     expect(migrated.hero.skillCooldowns).toEqual([1, 2, 3, 4, 5, 0, 0]);
     expect(old.hero.skillCooldowns).toHaveLength(5);
     const next = choose(migrated, 'mage-1').state;

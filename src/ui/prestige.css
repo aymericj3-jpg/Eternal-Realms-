@@ -1,0 +1,40 @@
+#camp article.rebirth {
+  background:
+    radial-gradient(ellipse at top right, #22444a, transparent 65%), #0c1820;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.rebirth b {
+  color: #8bf2de;
+  white-space: nowrap;
+}
+.rebirth details {
+  border-top: 1px solid #446069;
+  margin-top: 6px;
+}
+.rebirth summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  color: #ffdf9e;
+  box-sizing: border-box;
+}
+.rebirth div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#camp button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.rebirth button {
+  margin: 3px;
+  flex-shrink: 0;
+}
+#camp .confirm-cycle:enabled {
+  background: #852f23;
+  border: 1px solid #ffbd85;
+  color: #fff;
+}

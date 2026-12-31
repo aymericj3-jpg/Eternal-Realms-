@@ -1,3 +1,4 @@
+import { bonus } from './prestigeModel';
 import config from '../data/camp.json';
 import type { GameState } from './GameStateProvider';
 import { addXp, xpToNext } from './progression';
@@ -25,12 +26,22 @@ export function daily(s: GameState, now: number) {
 export function metrics(s: GameState) {
   const p = s.progress;
   return {
-    paths: Object.values(p.heroes).filter((h) => h.specialization).length,
+    cycles: p.prestige.cycles,
+    paths: Math.max(
+      p.prestige.peaks.paths,
+      Object.values(p.heroes).filter((h) => h.specialization).length,
+    ),
     kills: s.kills,
-    level: Math.max(...Object.values(p.heroes).map((h) => h.level)),
-    chapters: Object.keys(p.journal.claimed).filter(
-      (k) => /^c\d+$/.test(k) && p.journal.claimed[k],
-    ).length,
+    level: Math.max(
+      p.prestige.peaks.level,
+      ...Object.values(p.heroes).map((h) => h.level),
+    ),
+    chapters: Math.max(
+      p.prestige.peaks.chapters,
+      Object.keys(p.journal.claimed).filter(
+        (k) => /^c\d+$/.test(k) && p.journal.claimed[k],
+      ).length,
+    ),
     found: p.camp.found,
     days: p.camp.days,
   };
@@ -60,11 +71,12 @@ export function settle(s: GameState, now: number) {
   c.lastSeen = now;
   if (!previous) return null;
   const minutes = Math.min(
-    rule.hours * 60,
+    (rule.hours + bonus(s, 'hours')) * 60,
     Math.floor((now - previous) / 60000),
   );
   if (!minutes) return null;
-  const pet = petFor(s),
+  const factor = 1 + bonus(s, 'offline') / 100,
+    pet = petFor(s),
     hero = activeProfile(s);
   let remaining = -hero.xp;
   for (let level = hero.level; xpToNext(level) > 0; level++)
@@ -72,15 +84,16 @@ export function settle(s: GameState, now: number) {
   const xp = Math.min(
     Math.max(0, remaining),
     Math.floor(
-      minutes *
+      factor *
+        minutes *
         (rule.baseXp + rule.xpPerLevel * hero.level) *
         (1 + (pet?.xp ?? 0)),
     ),
   );
   const gold = Math.floor(
-      minutes * rule.goldPerMinute * (1 + (pet?.gold ?? 0)),
+      factor * minutes * rule.goldPerMinute * (1 + (pet?.gold ?? 0)),
     ),
-    materials = Math.floor(minutes / rule.minutesPerMaterial);
+    materials = Math.floor((factor * minutes) / rule.minutesPerMaterial);
   const levels = addXp(s, xp);
   p.gold += gold;
   p.materials += materials;

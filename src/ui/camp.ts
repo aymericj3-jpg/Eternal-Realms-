@@ -1,3 +1,6 @@
+import { renderPrestige } from './prestige';
+import { bonus } from '../core/prestigeModel';
+import { en } from './settings';
 import { tr } from './lang';
 import type { GameState } from '../core/GameStateProvider';
 import {
@@ -15,10 +18,9 @@ export function showCamp(
   s: GameState,
   save: () => void,
   close: () => void,
+  commit: (next: GameState, reset: boolean) => boolean,
   summary?: Summary,
 ) {
-  const p = s.progress,
-    c = p.camp;
   let notice = '';
   function add<K extends keyof HTMLElementTagNameMap>(
     tag: K,
@@ -42,6 +44,8 @@ export function showCamp(
     return b;
   }
   function render() {
+    const p = s.progress,
+      c = p.camp;
     root.replaceChildren();
     const header = add('header', root);
     add('h2', header, summary ? 'Bon retour au camp' : 'Campement');
@@ -77,9 +81,32 @@ export function showCamp(
       p.gold +
         ' or · ' +
         p.journal.gems +
-        ' gemmes · Gains hors ligne limités à 8 h',
+        ' gemmes · ' +
+        (en ? 'Offline limit' : 'Limite hors ligne') +
+        ' ' +
+        (config.offline.hours + bonus(s, 'hours')) +
+        ' h',
     );
     if (notice) add('strong', root, notice).setAttribute('role', 'status');
+    renderPrestige(root, s, (next, reset) => {
+      if (!next || !commit(next, reset))
+        notice = en
+          ? 'Save failed. No changes made.'
+          : 'Échec de sauvegarde. Partie inchangée.';
+      else {
+        s = next;
+        summary = undefined;
+        notice = reset
+          ? en
+            ? 'Reborn in the Meadow'
+            : 'Renaissance dans la Prairie'
+          : en
+            ? 'Permanent bonus unlocked'
+            : 'Bonus permanent acquis';
+      }
+      render();
+      root.scrollTop = 0;
+    });
     const gift = config.daily[c.days % config.daily.length],
       taken = c.day >= dayAt(Date.now());
     const dailyBox = add('section', root);
@@ -154,6 +181,7 @@ export function showCamp(
     );
     const m = metrics(s),
       names = {
+        cycles: 'renaissances',
         paths: 'spécialisations',
         kills: 'victoires',
         level: 'niveau',

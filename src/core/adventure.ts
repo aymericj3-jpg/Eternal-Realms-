@@ -1,3 +1,4 @@
+import { strength, rules as prestige } from './prestigeModel';
 import { pathFor, rules } from './specializations';
 import { advanceRoll, rolling } from './roll';
 import { record } from './quests';
@@ -260,6 +261,7 @@ function spawn(
       : (cfg.zones[s.travel.zone].power ?? 1),
     blast: 2,
   };
+  m.scale = (m.scale ?? 1) * strength(s);
   m.hp = stats(m).hp;
   s.monsters.push(m);
 }
@@ -307,7 +309,8 @@ export function room(s: GameState) {
     bosses.forEach((boss, i) => {
       spawn(s, 'golem', 450, bosses.length === 1 ? 180 : 80 + i * 100, boss);
       const m = s.monsters[i];
-      m.scale = cfg.difficulties[r.difficulty].power * cfg.raid.power;
+      m.scale =
+        cfg.difficulties[r.difficulty].power * cfg.raid.power * strength(s);
       m.raidHealth =
         ((cfg.raid.health[boss] * (1 + r.party.length)) / cfg.bosses[boss].hp) *
         (bosses.length > 1 ? cfg.raid.trioHealth : 1);
@@ -530,10 +533,22 @@ export function tickAdventure(
       spawn(s, 'golem', 320, 67, region.guardian, true);
       t.hunt = 0;
     }
+    if (
+      t.zone === prestige.zone &&
+      t.hunt >= prestige.hunt &&
+      t.event !== 'Boss mondial' &&
+      !s.monsters.some((m) => m.boss === prestige.boss && m.hp > 0)
+    ) {
+      t.event = 'Boss mondial';
+      t.delay = cfg.countdown;
+    }
     t.delay -= dt;
     if (t.delay <= 0) {
       if (t.event === 'Boss mondial') {
-        spawn(s, 'golem', 320, 65, 2, true);
+        if (!s.monsters.some((m) => m.boss === prestige.boss && m.hp > 0)) {
+          spawn(s, 'golem', 320, 65, prestige.boss, true);
+          if (t.zone === prestige.zone) t.hunt = 0;
+        }
         t.event = '';
         t.delay = cfg.eventDelay;
       } else if (t.event) {

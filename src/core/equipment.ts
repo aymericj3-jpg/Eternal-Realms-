@@ -106,13 +106,24 @@ export function generateLoot(
   forcedSlot?: Slot,
   allowSet = true,
   path?: Path,
+  rareBonus = 0,
 ): Item {
   level = Math.max(1, Math.min(progression.maxLevel, Math.floor(level)));
   const usable = forceUsable ?? rng() < data.loot.usableChance;
   const r =
     forcedRarity ??
     weighted(
-      rarities.filter((r) => r.weight > 0).map((r) => [r.id, r.weight]),
+      rarities
+        .filter((r) => r.weight > 0)
+        .map((r) => {
+          // Transférer une part des objets communs vers les rares, sans réduire les autres chances.
+          const shift = Math.min(rarities[0].weight, rareBonus * 100);
+          return [
+            r.id,
+            r.weight +
+              (r.id === 'rare' ? shift : r.id === 'commun' ? -shift : 0),
+          ];
+        }),
       rng,
     );
   const offClasses = characters.filter(

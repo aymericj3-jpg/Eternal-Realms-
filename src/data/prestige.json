@@ -1,0 +1,86 @@
+{
+  "level": 60,
+  "zone": 4,
+  "boss": 2,
+  "hunt": 12,
+  "souls": {
+    "base": 12,
+    "levelsPerSoul": 4,
+    "chaptersPerSoul": 2,
+    "perGuardian": 2
+  },
+  "world": { "cap": 10, "power": 0.05, "loot": 0.02 },
+  "ranks": [
+    { "from": 0, "name": "Voyageur", "en": "Traveler", "color": "#c69a48" },
+    { "from": 1, "name": "Renaissant", "en": "Reborn", "color": "#7debd9" },
+    {
+      "from": 3,
+      "name": "Veilleur des âmes",
+      "en": "Soul Keeper",
+      "color": "#87bdff"
+    },
+    {
+      "from": 6,
+      "name": "Arpenteur astral",
+      "en": "Star Walker",
+      "color": "#d0a6ff"
+    },
+    { "from": 10, "name": "Éternel", "en": "Eternal", "color": "#ffcf6a" }
+  ],
+  "shop": [
+    {
+      "id": "xp",
+      "name": "Expérience de combat",
+      "en": "Combat XP",
+      "cost": 4,
+      "value": 10,
+      "unit": "%",
+      "cap": 5
+    },
+    {
+      "id": "gold",
+      "name": "Or des combats",
+      "en": "Combat gold",
+      "cost": 3,
+      "value": 12,
+      "unit": "%",
+      "cap": 5
+    },
+    {
+      "id": "loot",
+      "name": "Chance de butin rare ou supérieur",
+      "en": "Rare or better loot chance",
+      "cost": 5,
+      "value": 3,
+      "unit": "%",
+      "cap": 5
+    },
+    {
+      "id": "offline",
+      "name": "Gains hors ligne",
+      "en": "Offline rewards",
+      "cost": 4,
+      "value": 15,
+      "unit": "%",
+      "cap": 5
+    },
+    {
+      "id": "hours",
+      "name": "Durée hors ligne",
+      "en": "Offline time",
+      "cost": 6,
+      "value": 1,
+      "unit": " h",
+      "cap": 4
+    },
+    {
+      "id": "points",
+      "name": "Points de stats par héros",
+      "en": "Stat points per hero",
+      "cost": 5,
+      "value": 3,
+      "unit": "",
+      "cap": 5
+    }
+  ]
+}

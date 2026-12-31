@@ -1,3 +1,4 @@
+import { bonus as perk, lootChance } from './prestigeModel';
 import { activePath, pathFor, rules } from './specializations';
 import { petFor } from './campModel';
 import { character, derived, type Stats } from './characters';
@@ -141,13 +142,15 @@ export function reward(
   const p = activeProfile(s);
   const pet = petFor(s);
   const xp = Math.round(
-    (1 + (pet?.xp ?? 0)) *
+    (1 + perk(s, 'xp') / 100) *
+      (1 + (pet?.xp ?? 0)) *
       rate *
       (config.killXp + config.killXpPerLevel * (level - 1)) *
       (elite ? config.eliteXpMultiplier : 1),
   );
   const gold = Math.round(
-    (1 + (pet?.gold ?? 0)) *
+    (1 + perk(s, 'gold') / 100) *
+      (1 + (pet?.gold ?? 0)) *
       (config.goldPerKill + level * config.goldPerLevel) *
       (elite ? config.eliteGoldMultiplier : 1),
   );
@@ -164,6 +167,7 @@ export function reward(
     relic ? (relic.slot as Slot) : slot,
     !relic,
     activePath(s),
+    lootChance(s),
   );
   if (relic) {
     item.name = relic.name;
@@ -207,7 +211,7 @@ export function grantStarter(s: GameState, id: string) {
 }
 export function prepareHero(s: GameState, id: string) {
   if (!s.progress.heroes[id]) {
-    s.progress.heroes[id] = newProfile();
+    s.progress.heroes[id] = { ...newProfile(), statPoints: perk(s, 'points') };
     grantStarter(s, id);
   }
   s.hero.characterId = id;

@@ -1,9 +1,15 @@
 import { migrate } from '../core/migration';
 import type { GameState } from '../core/GameStateProvider';
-const KEY = 'eternal-realms-v5';
+const KEY = 'eternal-realms-v6';
 const V2 = 'eternal-realms-v2';
 export function load(): GameState | null {
-  for (const key of [KEY, 'eternal-realms-v4', 'eternal-realms-v3', V2]) {
+  for (const key of [
+    KEY,
+    'eternal-realms-v5',
+    'eternal-realms-v4',
+    'eternal-realms-v3',
+    V2,
+  ]) {
     try {
       const raw = localStorage.getItem(key);
       if (!raw) continue;
@@ -34,4 +40,12 @@ export function exportSave(s: GameState) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+export function backup(s: GameState) {
+  try {
+    localStorage.setItem('eternal-realms-before-rebirth', JSON.stringify(s));
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -47,7 +47,8 @@ import type { GameState } from './core/GameStateProvider';
 import { settle, type Summary, dayAt } from './core/camp';
 import { petFor } from './core/campModel';
 import { showCamp } from './ui/camp';
-import { load, save as persist, exportSave } from './storage/save';
+import { rank, eligible, rules as prestigeRules } from './core/prestigeModel';
+import { backup, load, save as persist, exportSave } from './storage/save';
 import { heroStats, xpToNext, perform } from './core/progression';
 import { activeProfile, itemForSlot } from './core/progressionModel';
 import { management } from './ui/management';
@@ -84,12 +85,20 @@ function openCamp(summary?: Summary) {
         if (!el('selection').hidden) choose(selected);
       }
     },
+    (next, reset) => {
+      if (reset && !backup(state!)) return false;
+      if (!persist(next)) return false;
+      state = next;
+      if (reset) drawSkills(next);
+      return true;
+    },
     summary,
   );
 }
 el('camp-open').onclick = () => openCamp();
 const keys = new Set<string>();
 let lastFeedback = 0,
+  noticeCycle = -1,
   noticeHero = '';
 function detailSkill(s: Skill, index: number) {
   return (
@@ -605,8 +614,15 @@ function updateHud(s: GameState) {
             ' s · ' +
             commands[r.command]
           : cfg.zones[t.zone].name +
-            (cfg.zones[t.zone].threshold && !boss
-              ? ' · ' + t.hunt + '/' + cfg.zones[t.zone].threshold
+            ((t.zone === prestigeRules.zone
+              ? prestigeRules.hunt
+              : cfg.zones[t.zone].threshold) && !boss
+              ? ' · ' +
+                t.hunt +
+                '/' +
+                (t.zone === prestigeRules.zone
+                  ? prestigeRules.hunt
+                  : cfg.zones[t.zone].threshold)
               : '') +
             (t.event
               ? ' · ' + t.event + ' ' + Math.ceil(t.delay) + ' s'
@@ -652,7 +668,23 @@ function updateHud(s: GameState) {
       : 'Choisis ta spécialisation dans Talents';
     lastFeedback = Date.now() + 2800;
   }
-  writeText(el('hero-name'), (path?.name ?? c.name) + ' · Niv. ' + p.level);
+  const cycle = s.progress.prestige.cycles;
+  if (eligible(s) && noticeCycle !== cycle) {
+    noticeCycle = cycle;
+    el('skill-feedback').textContent = en
+      ? 'Rebirth available in Camp'
+      : 'Renaissance disponible au Camp';
+    lastFeedback = Date.now() + 2800;
+  }
+  const title = rank(s);
+  el('level').style.outline = cycle ? '2px solid ' + title.color : '';
+  writeText(
+    el('hero-name'),
+    (path?.name ?? c.name) +
+      (en ? ' · Lv. ' : ' · Niv. ') +
+      p.level +
+      (cycle ? ' · ' + (en ? title.en : title.name) : ''),
+  );
   meter(
     'xp',
     p.xp,

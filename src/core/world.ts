@@ -1,3 +1,4 @@
+import { rules as prestige } from './prestigeModel';
 import { skillAt } from './specializations';
 import { advanceRoll, rolling } from './roll';
 import { petFor } from './campModel';
@@ -82,7 +83,7 @@ export const initial = (
     [320, 48],
   ];
   const state: GameState = {
-    version: 5,
+    version: 6,
     travel: newTravel(),
     progress: newProgression(c.id),
     hero: {
@@ -220,6 +221,12 @@ function hurtMonster(
     m.effects = [];
     s.kills++;
     copyRewards(s);
+    const book = s.progress.prestige.bestiary;
+    const species = m.boss === undefined ? m.type : 'boss' + m.boss;
+    s.progress.prestige = {
+      ...s.progress.prestige,
+      bestiary: { ...book, [species]: (book[species] ?? 0) + 1 },
+    };
     record(s, m.type, true);
     const pet = petFor(s),
       camp = s.progress.camp;
@@ -232,7 +239,11 @@ function hurtMonster(
     const t = s.travel,
       r = t.run,
       slots = cfg.zones[t.zone].loot;
-    if (!r && t.zone === 4 && m.boss === 2) t.finalBoss = true;
+    if (!r && t.zone === prestige.zone) {
+      if (m.boss === prestige.boss) t.finalBoss = true;
+      else if (!s.monsters.some((a) => a.boss === prestige.boss && a.hp > 0))
+        t.hunt = Math.min(prestige.hunt, t.hunt + 1);
+    }
     const region = cfg.zones[t.zone];
     let relic;
     if (!r && region.guardian !== undefined) {

@@ -1,4 +1,12 @@
-# Eternal Realms — 0.9.8
+# Eternal Realms — 0.9.9
+
+## Renaissance et boutique d’Âmes
+
+Au niveau 60 ou plus, bats L’Ancien dans le Donjon final en zone libre. Après 12 victoires sur place, son compte à rebours débute s’il est absent. Une victoire déjà enregistrée reste valable.
+
+Dans Inventaire, verrouille les objets à garder. Ouvre Menu → Camp → Préparer la renaissance. Consulte les pertes, exporte le JSON si besoin et confirme seulement si tu veux recommencer avec tous tes héros au niveau 1. Le jeu conserve une copie locale de la dernière partie avant renaissance sous la clé `eternal-realms-before-rebirth`. Les sauvegardes v2 à v5 sont migrées vers la v6. Le bestiaire compte les nouvelles victoires à partir de cette version.
+
+La boutique du Camp propose six bonus permanents. La difficulté et la qualité du butin progressent pendant dix cycles. Les titres restent visibles dans le Menu.
 
 ## Spécialisations
 
@@ -58,7 +66,7 @@ Action RPG 2D original jouable sans serveur en français.
 5. Ouvrir de nouveau l'inventaire, vendre, améliorer, enchanter ou sélectionner trois objets de même rareté pour fusionner.
 6. Dans **Stats et talents**, dépenser les points obtenus en montant de niveau.
 7. Changer de personnage : la progression et les équipements précédents sont conservés. Déséquiper un objet de son ancien personnage avant de le transférer à un autre.
-8. Recharger la page et cliquer sur Reprendre. Les sauvegardes v2 à v4 sont migrées vers v5 et les anciennes copies restent dans le navigateur. Export JSON télécharge l'état courant.
+8. Recharger la page et cliquer sur Reprendre. Les sauvegardes v2 à v5 sont migrées vers v6 et les anciennes copies restent dans le navigateur. Export JSON télécharge l'état courant.
 
 L'inventaire et l'écran de progression mettent le combat en pause. Si la réserve atteint 160 objets, le butin excédentaire est automatiquement vendu et signalé dans le dernier butin.
 
@@ -101,7 +109,7 @@ En mode Auto, la consommation d’une potion sous 30 % de PV nécessite de coche
 
 Après une minute complète d’absence, les gains du dernier héros sont crédités automatiquement au retour, jusqu’à huit heures. Le bilan indique XP, niveaux, or et matériaux. Aucun combat, chapitre ou donjon n’est validé hors ligne. Les paramètres sont dans src/data/camp.json.
 
-La sauvegarde v5 est écrite toutes les 30 secondes, lors des actions importantes et à la mise en arrière-plan. Les copies v2 à v4 restent disponibles. La première migration initialise l’horodatage sans attribuer de gains antérieurs. Utiliser un seul onglet de jeu pour éviter les conflits de sauvegarde. Les données et l’horloge sont locales.
+La sauvegarde v6 est écrite toutes les 30 secondes, lors des actions importantes et à la mise en arrière-plan. Les copies v2 à v5 restent disponibles. La première migration initialise l’horodatage sans attribuer de gains antérieurs. Utiliser un seul onglet de jeu pour éviter les conflits de sauvegarde. Les données et l’horloge sont locales.
 
 ## Étape 7 — options
 
