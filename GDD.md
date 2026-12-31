@@ -35,3 +35,9 @@ ArenaProvider fournit 100 profils IA. Chaque jour UTC, le niveau et le score des
 Le duel horizontal emploie la règle de placement des compagnons. La portée et la cadence dépendent du héros. Les dégâts sont calibrés séparément des expéditions. La technique et l’ultime utilisent les noms du héros et des effets de dégâts normalisés pour l’Arène. La garde réduit les dégâts de 75 % pendant 1,2 seconde. La résolution simultanée se fait par pas de 100 ms. Après 45 secondes, les PV restants départagent les combattants. Un abandon vaut une défaite. Une partie sauvegardée en cours reprend par le menu Arène.
 
 Le coefficient Elo vaut 36. Une victoire donne 12 médailles, un nul 6, une défaite 3. La fin de saison hebdomadaire crédite une seule prime pour une semaine jouée, puis rapproche la cote du joueur à mi-chemin de 1 000. Les seuils de ligue, prix et coefficients sont dans `src/data/arena.json`. La simulation automatique oppose chaque héros aux quatorze autres sur vingt graines par paire.
+
+## Acte III · Le phare à rebours — 0.11.0
+
+Six chapitres prolongent le repas de Lise. Le joueur retrouve les fragments d’une lentille qui répète le signal d’Élio. Le chapitre 22 ouvre cinq dialogues à Port-Aube. La condition de renaissance reste inchangée.
+
+Les trois régions libres reprennent les créatures des actes précédents. Les gardiens ont trois phases avec des seuils à 65 % et 30 % des PV. Chaque phase ajoute une paire de racines, allonge les diagonales ou augmente le nombre de directions balayées par le phare. Les centres des attaques sont fixés au lancement. Le mode Auto examine seize directions de fuite contre ces trois gardiens. Les neuf récompenses mythiques suivent une rotation persistante par gardien et leurs bonus sont définis dans src/data/adventure.json.

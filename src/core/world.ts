@@ -6,6 +6,7 @@ import { drink, record } from './quests';
 import {
   cfg,
   enemies,
+  escapePattern,
   regionLevel,
   newTravel,
   travel,
@@ -270,7 +271,9 @@ function hurtMonster(
       !r && rng(s) < 0.5
         ? (slots[Math.floor(rng(s) * slots.length)] as Slot)
         : undefined,
-      undefined,
+      relic && m.boss !== undefined && cfg.bosses[m.boss].quality === 'mythique'
+        ? 'mythique'
+        : undefined,
       r ? cfg.difficulties[r.difficulty].bonus : 0,
       relic,
     );
@@ -617,7 +620,9 @@ export function step(
     const w = t.warnings.find((w) => distance(h, w) < w.radius + 5),
       target = t.chest ?? nearest(s);
     const v = w
-      ? avoid(h, w)
+      ? (w.source ?? 0) >= 9
+        ? escapePattern(h, t.warnings)
+        : avoid(h, w)
       : target && distance(h, target) > (t.chest ? 20 : c.range * 0.85)
         ? { x: target.x - h.x, y: target.y - h.y }
         : { x: 0, y: 0 };

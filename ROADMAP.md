@@ -56,3 +56,7 @@ C. Intégrée en 0.10.0. Arène IA : 100 profils fictifs locaux, duel temps rée
 ## Futur multijoueur
 
 GameStateProvider, GroupProvider et ArenaProvider abstraits ; serveur Colyseus à développer séparément pour chat, groupes, échanges et classement. Pas de serveur dans cette version.
+
+## Version 0.11.0
+
+Acte III intégré avec les chapitres 17 à 22, trois régions libres, trois gardiens, neuf objets mythiques et les dialogues de fin. Vérification sur appareil Android physique encore à faire.

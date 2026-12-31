@@ -101,6 +101,39 @@
       "guardian": 5,
       "threshold": 10,
       "power": 1.25
+    },
+    {
+      "name": "Marais des lanternes",
+      "colors": ["#102d32", "#22514d", "#a3f77e"],
+      "level": 70,
+      "xp": 2.7,
+      "loot": ["feet", "ring", "chest"],
+      "monsters": ["wolf", "wisp", "crab", "slime", "wisp"],
+      "guardian": 9,
+      "threshold": 12,
+      "power": 1.3
+    },
+    {
+      "name": "Dunes de verre",
+      "colors": ["#59312c", "#905340", "#ffd473"],
+      "level": 82,
+      "xp": 3.05,
+      "loot": ["hands", "head", "legs"],
+      "monsters": ["salamander", "bandit", "golem", "skeleton", "salamander"],
+      "guardian": 10,
+      "threshold": 14,
+      "power": 1.38
+    },
+    {
+      "name": "Phare des absents",
+      "colors": ["#161835", "#333b63", "#88ddff"],
+      "level": 95,
+      "xp": 3.5,
+      "loot": ["weapon", "amulet", "ring"],
+      "monsters": ["ray", "golem", "wisp", "skeleton", "ray"],
+      "guardian": 11,
+      "threshold": 16,
+      "power": 1.46
     }
   ],
   "events": ["Élite", "Coffre caché", "Invasion", "Boss mondial"],
@@ -388,6 +421,90 @@
       "attack": 1.55,
       "pattern": "crown",
       "hint": "Sira avait raison. L’étoile disparue est un œil. Sors du premier cercle, puis traverse la couronne entre deux rayons."
+    },
+    {
+      "name": "Sylvar",
+      "hp": 12,
+      "attack": 1.62,
+      "pattern": "roots",
+      "hint": "Les racines se referment des deux côtés. Sors par le haut ou le bas.",
+      "quality": "mythique",
+      "drops": [
+        {
+          "name": "Pas du passeur",
+          "slot": "feet",
+          "key": "agilite",
+          "value": 26
+        },
+        {
+          "name": "Sève de minuit",
+          "slot": "ring",
+          "key": "hp",
+          "value": 140
+        },
+        {
+          "name": "Manteau des lucioles",
+          "slot": "chest",
+          "key": "defense",
+          "value": 28
+        }
+      ]
+    },
+    {
+      "name": "Khepra",
+      "hp": 14,
+      "attack": 1.7000000000000002,
+      "pattern": "mirrors",
+      "hint": "Deux passages en diagonale. Attends le premier impact avant de retraverser.",
+      "quality": "mythique",
+      "drops": [
+        {
+          "name": "Serres du levant",
+          "slot": "hands",
+          "key": "force",
+          "value": 30
+        },
+        {
+          "name": "Visière du mirage",
+          "slot": "head",
+          "key": "vitalite",
+          "value": 30
+        },
+        {
+          "name": "Ceinture de silice",
+          "slot": "legs",
+          "key": "defense",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "name": "Vigile aux mille yeux",
+      "hp": 16,
+      "attack": 1.78,
+      "pattern": "beacon",
+      "hint": "Le rayon tourne autour du Vigile. Suis son passage et quitte le cercle central.",
+      "quality": "mythique",
+      "drops": [
+        {
+          "name": "Aiguille du nord",
+          "slot": "weapon",
+          "key": "attack",
+          "value": 44
+        },
+        {
+          "name": "Cœur de la lentille",
+          "slot": "amulet",
+          "key": "intelligence",
+          "value": 36
+        },
+        {
+          "name": "Anneau du retour",
+          "slot": "ring",
+          "key": "chance",
+          "value": 34
+        }
+      ]
     }
   ],
   "phases": [

@@ -500,6 +500,31 @@ export function avoid(a: Point, w: Warning) {
   if ((a.y < 110 && y < 0) || (a.y > 250 && y > 0)) y = -y;
   return { x, y };
 }
+// Choisir un passage dégagé au lieu de fuir le premier cercle vers le suivant.
+const exits = Array.from({ length: 16 }, (_, i) => ({
+  x: Math.cos((i * Math.PI) / 8),
+  y: Math.sin((i * Math.PI) / 8),
+}));
+export function escapePattern(h: Point, warnings: Warning[]) {
+  let best = exits[0],
+    score = -Infinity;
+  for (const dir of exits) {
+    const x = h.x + dir.x * 76,
+      y = h.y + dir.y * 76;
+    if (x < 16 || x > 624 || y < 32 || y > 344) continue;
+    let margin = Infinity;
+    for (const w of warnings) {
+      const dx = x - w.x,
+        dy = y - w.y;
+      margin = Math.min(margin, dx * dx + dy * dy - (w.radius + 6) ** 2);
+    }
+    if (margin > score) {
+      best = dir;
+      score = margin;
+    }
+  }
+  return best;
+}
 export const spacing = (distance: number, reach: number, follow: boolean) =>
   distance > reach
     ? 1
@@ -630,7 +655,43 @@ export function tickAdventure(
           });
         const pattern = cfg.bosses[m.boss].pattern;
         const radius = Math.round(phase.radius * 0.68);
-        if (pattern === 'cross') {
+        if (pattern === 'roots') {
+          // La tenaille laisse deux sorties perpendiculaires au joueur.
+          const count = cfg.phases.indexOf(phase) + 2;
+          for (let k = count; k >= 1; k--)
+            for (const side of [-1, 1])
+              warn(
+                h.x + side * k * radius * 1.65,
+                h.y,
+                radius,
+                0.83 + (count - k) * 0.25,
+              );
+          warn(h.x, h.y, radius + 6, 0.83 + count * 0.25);
+        } else if (pattern === 'mirrors') {
+          const reach = 2 + cfg.phases.indexOf(phase);
+          for (let k = -reach; k <= reach; k++) {
+            const offset = k * radius * 1.28;
+            warn(h.x + offset, h.y + offset, radius, 1.05);
+            warn(h.x + offset, h.y - offset, radius, 1.94);
+          }
+        } else if (pattern === 'beacon') {
+          // Une seule rotation échantillonnée au lancement, sans suivre la fuite du héros.
+          const start = Math.atan2(h.y - m.y, h.x - m.x);
+          const beams = 3 + cfg.phases.indexOf(phase);
+          warn(m.x, m.y, radius + 14, 1.15);
+          for (let k = 0; k < beams; k++) {
+            const angle = start + (k * Math.PI * 2) / beams;
+            for (let n = 1; n <= 3; n++) {
+              const distance = n * radius * 1.87;
+              warn(
+                m.x + Math.cos(angle) * distance,
+                m.y + Math.sin(angle) * distance,
+                radius,
+                1.05 + k * 0.28,
+              );
+            }
+          }
+        } else if (pattern === 'cross') {
           warn(h.x, h.y, radius, 1.25);
           for (const d of [-1, 1]) {
             warn(h.x + d * radius * 1.9, h.y, radius, 1.75);

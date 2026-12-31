@@ -1,4 +1,18 @@
-# Eternal Realms — 0.10.0
+# Eternal Realms — 0.11.0
+
+## Acte III · Le phare à rebours
+
+Réclame le chapitre 16 pour commencer le chapitre 17 dans le journal. Termine le chapitre 22 puis retourne voir Lise et les autres habitants de Port-Aube. Leurs dialogues changent après la dernière récompense.
+
+Depuis Monde, les trois régions sont aussi accessibles directement. Les niveaux de base augmentent avec ton héros au-delà du niveau 60. Reste sur place pendant la chasse et prévois de la place dans ton sac. Si le sac est plein, le jeu vend automatiquement le butin.
+
+| Région | Niveau de base | Victoires | Gardien | Conseil |
+| --- | ---: | ---: | --- | --- |
+| Marais des lanternes | 70 | 12 | Sylvar | Quitte la ligne des racines par le haut ou le bas. |
+| Dunes de verre | 82 | 14 | Khepra | Traverse la première diagonale après son explosion. |
+| Phare des absents | 95 | 16 | Vigile aux mille yeux | Éloigne-toi du centre et suis le rayon après son passage. |
+
+Chaque gardien remet une pièce mythique adaptée au héros actif. Trois victoires contre le même gardien permettent de récupérer ses trois pièces. Monde indique la prochaine récompense. Les ennemis ordinaires et les événements aléatoires continuent pendant le combat.
 
 ## Arène locale
 
@@ -103,7 +117,7 @@ La réserve commune contient cinq entrées, récupère une entrée toutes les qu
 
 ## Port-Aube et les missions
 
-Dans **Journal**, suis une mission puis touche **Aller sur place**. Le losange indique la destination sur la carte du monde et les cercles dorés signalent les cibles sur la mini-carte. Les objectifs commencent automatiquement. Réclame la récompense pour ouvrir le chapitre suivant. Les dix chapitres, trois quêtes secondaires, deux quotidiennes et deux hebdomadaires sont communs aux héros. Le héros actif reçoit l’XP. Les missions périodiques et leurs récompenses non réclamées expirent à minuit UTC, le lundi pour les hebdomadaires.
+Dans **Journal**, suis une mission puis touche **Aller sur place**. Le losange indique la destination sur la carte du monde et les cercles dorés signalent les cibles sur la mini-carte. Les objectifs commencent automatiquement. Réclame la récompense pour ouvrir le chapitre suivant. Les vingt-deux chapitres, trois quêtes secondaires, deux quotidiennes et deux hebdomadaires sont communs aux héros. Le héros actif reçoit l’XP. Les missions périodiques et leurs récompenses non réclamées expirent à minuit UTC, le lundi pour les hebdomadaires.
 
 **Journal → Aller à Port-Aube** donne accès aux cinq habitants. Sur la place, touche aussi un personnage pour ouvrir son dialogue. La marchande vend des potions et armes. Le forgeron et l’alchimiste utilisent les matériaux des combats. Le guérisseur restaure les PV en ville et le maître de classe restitue les points de talents. Les gemmes proviennent des missions. Chaque sauvegarde reçoit deux potions au premier chargement de cette version. Une potion rend 40 % des PV maximum, avec huit secondes de recharge en jeu.
 

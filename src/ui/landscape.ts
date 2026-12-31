@@ -77,6 +77,99 @@ export function landscape(
     }
     return;
   }
+  if (zone >= 9) {
+    // Les décors du troisième acte sont précalculés lors de l’entrée en zone.
+    if (zone === 9) {
+      for (let i = 0; i < 110; i++) {
+        const x = rand(640),
+          y = rand(360);
+        f.fillStyle(tile, 0.6).fillEllipse(x, y, 28 + rand(64), 6 + rand(12));
+        f.fillStyle(accent, 0.24).fillRect(x, y, rand(14) + 5, 1);
+        if (i % 4 === 0)
+          f.fillStyle(0x507e47)
+            .fillEllipse(x, y, 13, 7)
+            .fillStyle(0xffcf9a)
+            .fillRect(x, y - 3, 3, 3);
+      }
+    } else if (zone === 10) {
+      for (let i = 0; i < 12; i++) {
+        for (let x = 0; x < 640; x += 4) {
+          const y = Math.round(i * 34 + 12 * Math.sin(x / 65 + i));
+          f.fillStyle(tile, 0.65)
+            .fillRect(x, y, 4, 16)
+            .fillStyle(accent, 0.4)
+            .fillRect(x, y, 4, 2);
+        }
+      }
+    } else {
+      for (let y = 0; y < 360; y += 24)
+        for (let x = 0; x < 660; x += 32)
+          f.fillStyle(tile, 0.38 + rand(5) * 0.09).fillRect(
+            x - (y % 48 ? 16 : 0),
+            y,
+            31,
+            23,
+          );
+      for (const r of [43, 48, 110, 114, 148])
+        f.lineStyle(2, accent, 0.32).strokeCircle(320, 180, r);
+      for (let k = 0; k < 24; k++) {
+        const a = (k * Math.PI) / 12;
+        f.lineStyle(2, accent, 0.45).lineBetween(
+          320 + Math.cos(a) * 115,
+          180 + Math.sin(a) * 115,
+          320 + Math.cos(a) * (k % 3 ? 120 : 144),
+          180 + Math.sin(a) * (k % 3 ? 120 : 144),
+        );
+      }
+    }
+    for (let i = 0; i < 16; i++) {
+      const x = 32 + (i % 8) * 82,
+        y = i < 8 ? 42 + rand(26) : 321 + rand(27);
+      f.fillStyle(0x080e21, 0.55).fillEllipse(x, y, 50, 14);
+      if (zone === 9) {
+        f.fillStyle(0x1a1b24)
+          .fillRect(x - 4, y - 42, 8, 44)
+          .fillRect(x - 5, y - 39, 24, 4);
+        f.fillStyle(0x516253).fillRect(x - 2, y - 36, 2, 32);
+        f.fillStyle(accent, 0.13)
+          .fillCircle(x + 13, y - 22, 17)
+          .fillStyle(0xfde397)
+          .fillRect(x + 9, y - 29, 8, 12)
+          .fillStyle(0xfffadc)
+          .fillRect(x + 11, y - 27, 3, 8);
+        for (let n = -2; n <= 2; n++)
+          f.fillStyle(0x487440).fillTriangle(
+            x + n * 4,
+            y,
+            x + n * 8,
+            y - 15 - rand(9),
+            x + n * 4 + 4,
+            y,
+          );
+      } else if (zone === 10) {
+        for (let n = -1; n <= 1; n++) {
+          const u = x + n * 11,
+            h = 18 + rand(24);
+          f.fillStyle(0xd77654)
+            .fillTriangle(u - 10, y, u + n * 6, y - h, u + 9, y)
+            .fillStyle(accent)
+            .fillTriangle(u - 10, y, u + n * 6, y - h, u, y - 5);
+          f.fillStyle(0xffefd0).fillRect(u + n * 6 - 1, y - h, 3, 5);
+        }
+      } else {
+        f.fillStyle(0x141733)
+          .fillRect(x - 12, y - 38, 24, 38)
+          .fillStyle(0x586094)
+          .fillRect(x - 9, y - 36, 5, 34)
+          .fillRect(x - 14, y - 39, 28, 5);
+        f.fillStyle(accent, 0.16)
+          .fillCircle(x, y - 36, 18)
+          .fillStyle(accent)
+          .fillTriangle(x - 6, y - 38, x, y - 50, x + 6, y - 38);
+      }
+    }
+    return;
+  }
   if (zone >= 6) {
     // L’arène centrale reste dégagée. Les reliefs sont peints une seule fois.
     for (let i = 0; i < 130; i++) {

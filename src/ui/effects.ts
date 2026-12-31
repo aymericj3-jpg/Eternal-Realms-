@@ -231,13 +231,28 @@ export class Effects {
       // Reflets de l’eau, escarbilles et poussière astrale sans sprites supplémentaires.
       if (zone >= 6) {
         g.fillStyle =
-          zone === 6 ? '#91f7fb88' : zone === 7 ? '#ffab69bb' : '#eed6ffcc';
+          zone === 9
+            ? '#b8ff6bcc'
+            : zone === 10
+              ? '#ffd499ad'
+              : zone === 11
+                ? '#b9ecffcc'
+                : zone === 6
+                  ? '#91f7fb88'
+                  : zone === 7
+                    ? '#ffab69bb'
+                    : '#eed6ffcc';
         for (let i = 0; i < 24; i++) {
           const u = (i * 127 + time * 8) % 320,
             v = 180 - ((i * 73 + time * (zone === 7 ? 30 : 6)) % 180);
           const glow = 0.55 + 0.4 * Math.sin(time * 3 + i);
           g.globalAlpha = glow;
-          g.fillRect(u, v, zone === 6 ? 8 : 1, zone === 7 ? 3 : 1);
+          g.fillRect(
+            u,
+            v,
+            zone === 10 ? 5 : zone === 9 ? 2 : zone === 6 ? 8 : 1,
+            zone === 7 ? 3 : 1,
+          );
           if (zone === 8 && glow > 0.8) g.fillRect(u - 1, v, 3, 1);
         }
         g.globalAlpha = 1;

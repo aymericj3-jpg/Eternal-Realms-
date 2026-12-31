@@ -110,8 +110,15 @@ export class Atlas {
     if (!img) return;
     this.used++;
     const sheet =
-      frame >= 560 ? 'depths' : frame >= 512 ? 'guardians' : 'actors';
-    if (frame >= 560) frame -= 560;
+      frame >= 768
+        ? 'beacon'
+        : frame >= 560
+          ? 'depths'
+          : frame >= 512
+            ? 'guardians'
+            : 'actors';
+    if (frame >= 768) frame -= 768;
+    else if (frame >= 560) frame -= 560;
     else if (frame >= 512) frame -= 512;
     if (img.texture.key !== sheet) img.setTexture(sheet, frame);
     else if (Number(img.frame.name) !== frame) img.setFrame(frame);
@@ -142,7 +149,13 @@ export class Atlas {
     const f = p.sample(id, a, time, skill, phase);
     if (f < 0) return;
     const row =
-      boss >= 3 ? 32 + boss - 3 : boss >= 0 ? 21 + boss : (rows.get(id) ?? 15);
+      boss >= 9
+        ? 48 + boss - 9
+        : boss >= 3
+          ? 32 + boss - 3
+          : boss >= 0
+            ? 21 + boss
+            : (rows.get(id) ?? 15);
     const size = compact
       ? 0.79
       : boss >= 0

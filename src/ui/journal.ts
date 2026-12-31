@@ -107,7 +107,11 @@ export function journal(
       const n = people[npc],
         box = element('article', root);
       element('h2', box, n.name + ' · ' + n.role);
-      element('p', box, j.claimed.c16 ? n.epilogue : n.greeting);
+      element(
+        'p',
+        box,
+        j.claimed.c22 ? n.ending : j.claimed.c16 ? n.epilogue : n.greeting,
+      );
       button(box, n.question, () => {
         answer = !answer;
         render();
@@ -154,7 +158,9 @@ export function journal(
         done = complete(j, q);
       if (q.type === 'Histoire') {
         card.className = 'story-card';
-        if (q.zone >= 6)
+        if (q.zone >= 9)
+          element('strong', card, 'Acte III · Le phare à rebours');
+        else if (q.zone >= 6)
           element('strong', card, 'Acte II · Les noms engloutis');
       }
       const place =

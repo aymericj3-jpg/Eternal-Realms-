@@ -6,7 +6,8 @@
       "greeting": "Les caravanes reviennent enfin. Tu cherches des provisions ?",
       "question": "D’où viennent ces gemmes ?",
       "answer": "Le conseil paie en gemmes les missions du journal. Je les échange contre des armes rares.",
-      "epilogue": "Au petit matin, j’ai trouvé deux bols à laver. Le sien était vide. Peut-être que le vent avait faim, lui aussi."
+      "epilogue": "Au petit matin, j’ai trouvé deux bols à laver. Le sien était vide. Peut-être que le vent avait faim, lui aussi.",
+      "ending": "Quatre coups. Cette fois, j’ai répondu. La petite que mon frère a sauvée est venue dîner. Elle a pris sa place à table."
     },
     {
       "name": "Bram",
@@ -14,7 +15,8 @@
       "greeting": "Apporte-moi les fragments de tes combats. Je forgerai une pièce pour ton héros.",
       "question": "Comment améliorer mon arme ?",
       "answer": "Ouvre Équipement, choisis l’arme puis Améliorer. Tu peux aussi fusionner trois pièces de même rareté.",
-      "epilogue": "J’ai décroché la cloche. Ce soir, je grave les noms sur le quai. Tu veux tenir la lampe ?"
+      "epilogue": "J’ai décroché la cloche. Ce soir, je grave les noms sur le quai. Tu veux tenir la lampe ?",
+      "ending": "La lentille est remontée. Tu vois la petite fissure ? Je l’ai laissée. De loin, elle dessine une étoile."
     },
     {
       "name": "Nell",
@@ -22,7 +24,8 @@
       "greeting": "Une fiole de sève peut te sauver pendant une attaque de boss.",
       "question": "Quand boire une potion ?",
       "answer": "En combat, touche Potion pour récupérer 40 % de tes PV maximum. Attends huit secondes avant la suivante.",
-      "epilogue": "La larme de sel a fondu. Au fond du flacon, il reste un grain de sable noir qui remonte à la surface."
+      "epilogue": "La larme de sel a fondu. Au fond du flacon, il reste un grain de sable noir qui remonte à la surface.",
+      "ending": "La mèche de Sylvar s’est éteinte au lever du jour. Une pousse verte a percé la cire."
     },
     {
       "name": "Oren",
@@ -30,7 +33,8 @@
       "greeting": "Le port accueille tous les blessés. Je soigne gratuitement les voyageurs.",
       "question": "Comment protéger le groupe ?",
       "answer": "Un Prêtre ou un Paladin inscrit en soutien peut soigner ses compagnons. Sors aussi des cercles rouges.",
-      "epilogue": "Les familles ont enfin pu enterrer leurs morts. Cette nuit, pour la première fois en trente ans, personne n’a frappé à ma porte."
+      "epilogue": "Les familles ont enfin pu enterrer leurs morts. Cette nuit, pour la première fois en trente ans, personne n’a frappé à ma porte.",
+      "ending": "Les enfants de la barque ont des petits-enfants maintenant. Ce matin ils ont repeint la coque ensemble."
     },
     {
       "name": "Sira",
@@ -38,7 +42,8 @@
       "greeting": "Tes talents peuvent changer avec ta façon de combattre.",
       "question": "Que deviennent mes points ?",
       "answer": "Je rends tous les points de talents du héros actif. Tes statistiques, équipements et niveaux restent acquis.",
-      "epilogue": "Il manque encore une étoile. Regarde bien. Le vide qu’elle a laissé se déplace vers le nord."
+      "epilogue": "Il manque encore une étoile. Regarde bien. Le vide qu’elle a laissé se déplace vers le nord.",
+      "ending": "L’étoile a repris sa place. Les pêcheurs la suivent pour rentrer au port."
     }
   ],
   "offers": [
@@ -307,6 +312,84 @@
       "gold": 1250,
       "xp": 7050,
       "gems": 11
+    },
+    {
+      "id": "c17",
+      "type": "Histoire",
+      "npc": 0,
+      "title": "Trois coups sous la table",
+      "story": "Hier soir, la cuillère d’Élio a frappé trois fois contre son bol. Dehors, les lanternes du marais ont répondu. Il faisait ce signal quand il rentrait tard. Peux-tu suivre les lumières ?",
+      "zone": 9,
+      "goal": "kill",
+      "count": 12,
+      "gold": 1400,
+      "xp": 8000,
+      "gems": 12
+    },
+    {
+      "id": "c18",
+      "type": "Histoire",
+      "npc": 2,
+      "title": "Le cerf et la mèche",
+      "story": "Regarde les bois de Sylvar. Chaque pointe porte une mèche allumée sous la pluie. Rapporte-m’en une. Je veux savoir ce qui brûle depuis trente ans.",
+      "zone": 9,
+      "goal": "guardian9",
+      "count": 1,
+      "gold": 1580,
+      "xp": 9500,
+      "gems": 13
+    },
+    {
+      "id": "c19",
+      "type": "Histoire",
+      "npc": 1,
+      "title": "Le sable chante",
+      "story": "J’ai taillé ce verre moi-même pour la lentille du phare. La nuit du naufrage, elle a volé en éclats. Écoute les dunes. Chaque grain rejoue une seconde de cette nuit.",
+      "zone": 10,
+      "goal": "kill",
+      "count": 14,
+      "gold": 1760,
+      "xp": 11000,
+      "gems": 14
+    },
+    {
+      "id": "c20",
+      "type": "Histoire",
+      "npc": 4,
+      "title": "La minute manquante",
+      "story": "Khepra a serti le dernier éclat dans sa carapace. Il contient la minute où le phare s’est éteint. Place-le contre la lumière quand tu l’auras repris.",
+      "zone": 10,
+      "goal": "guardian10",
+      "count": 1,
+      "gold": 1940,
+      "xp": 12500,
+      "gems": 15
+    },
+    {
+      "id": "c21",
+      "type": "Histoire",
+      "npc": 3,
+      "title": "Le quatrième coup",
+      "story": "Sur le verre, je vois Élio hisser les enfants dans la dernière barque. Sa main frappe la coque une quatrième fois. C’était le signal du départ. Le Vigile renvoie les trois premiers coups en boucle.",
+      "zone": 11,
+      "goal": "kill",
+      "count": 16,
+      "gold": 2120,
+      "xp": 14000,
+      "gems": 16
+    },
+    {
+      "id": "c22",
+      "type": "Histoire",
+      "npc": 0,
+      "title": "À ceux qui rentrent",
+      "story": "Brise la boucle du Vigile. Je veux entendre le quatrième coup, même si c’est le dernier. Après, laisse la lampe allumée. Il y a des bateaux qui rentrent ce soir.",
+      "zone": 11,
+      "goal": "guardian11",
+      "count": 1,
+      "gold": 2300,
+      "xp": 15500,
+      "gems": 17
     },
     {
       "id": "s1",

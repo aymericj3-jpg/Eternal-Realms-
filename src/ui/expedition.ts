@@ -1,3 +1,5 @@
+import { equipmentData } from '../core/equipment';
+import { beaconAtlas } from './beaconAtlas';
 import { pathFor } from '../core/specializations';
 import { signs } from './danger';
 import { en } from './settings';
@@ -204,6 +206,8 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
       const mission = tracked(s.progress.journal);
       const realms = document.createElement('div');
       realms.className = 'realm-list';
+      const north = document.createElement('div');
+      north.className = 'realm-list';
       cfg.zones.forEach((z, i) => {
         const link = button(
           (mission?.zone === i && !complete(s.progress.journal, mission)
@@ -212,7 +216,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
             z.name +
             (i === 5
               ? ''
-              : ' · niv. ' +
+              : (en ? ' · Lv. ' : ' · niv. ') +
                 regionLevel(i, s.hero.level) +
                 ' · XP ×' +
                 xpRate(i, s.hero.level).toFixed(2)),
@@ -229,7 +233,15 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
         const card = document.createElement('article');
         card.style.setProperty('--realm', z.colors[2]);
         const icon = document.createElement('i');
-        icon.style.backgroundPosition = '0 ' + (id - 3) * 50 + '%';
+        if (id >= 9) {
+          const thumb = document.createElement('canvas');
+          thumb.width = thumb.height = 64;
+          thumb
+            .getContext('2d')!
+            .drawImage(beaconAtlas(), 0, (id - 9) * 64, 64, 64, 0, 0, 64, 64);
+          icon.style.background = 'none';
+          icon.append(thumb);
+        } else icon.style.backgroundPosition = '0 ' + (id - 3) * 50 + '%';
         const title = document.createElement('strong');
         title.textContent =
           tr(boss.name) + ' · ' + z.threshold + ' ' + tr('victoires sur place');
@@ -237,14 +249,22 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
         hint.textContent = tr(boss.hint!);
         const prize = document.createElement('small');
         prize.textContent =
-          tr('Butin en rotation') +
+          tr(
+            boss.quality === 'mythique'
+              ? 'Mythique en rotation'
+              : 'Butin en rotation',
+          ) +
           ' · ' +
           tr(drops[(t.trophies[id] ?? 0) % drops.length].name);
         card.append(icon, title, hint, prize, link);
-        realms.append(card);
+        (id >= 9 ? north : realms).append(card);
       });
       line('Acte II · Les noms engloutis', 'h2');
       root.append(realms);
+      line('Acte III · Le phare à rebours', 'h2');
+      if (s.progress.inventory.length >= equipmentData.loot.capacity)
+        line('Sac plein · Libère une place avant le combat', 'p');
+      root.append(north);
       line('Recherche de donjon', 'h2');
     } else line(en ? 'Choose your raid' : 'Choisis ton raid', 'h2');
     line(

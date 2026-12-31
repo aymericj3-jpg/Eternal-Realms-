@@ -1,3 +1,4 @@
+import { beaconAtlas } from './ui/beaconAtlas';
 import { showArena } from './ui/arena';
 import { activePath, loadout, rules } from './core/specializations';
 import { effectNames } from './ui/skillIcon';
@@ -773,6 +774,11 @@ class Arena extends Phaser.Scene {
     });
   }
   create() {
+    if (!this.textures.exists('beacon')) {
+      const atlas = this.textures.addCanvas('beacon', beaconAtlas())!;
+      for (let i = 0; i < 48; i++)
+        atlas.add(String(i), 0, (i % 16) * 64, Math.floor(i / 16) * 64, 64, 64);
+    }
     this.art = new Atlas(this);
     this.ambience = new Effects(this);
 
