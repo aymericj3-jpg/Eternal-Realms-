@@ -26,6 +26,8 @@ export function daily(s: GameState, now: number) {
 export function metrics(s: GameState) {
   const p = s.progress;
   return {
+    duels: p.arena.played,
+    elo: p.arena.peak,
     cycles: p.prestige.cycles,
     paths: Math.max(
       p.prestige.peaks.paths,

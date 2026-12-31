@@ -500,6 +500,12 @@ export function avoid(a: Point, w: Warning) {
   if ((a.y < 110 && y < 0) || (a.y > 250 && y > 0)) y = -y;
   return { x, y };
 }
+export const spacing = (distance: number, reach: number, follow: boolean) =>
+  distance > reach
+    ? 1
+    : !follow && reach > 95 && distance < reach * 0.55
+      ? -1
+      : 0;
 export function tickAdventure(
   s: GameState,
   dt: number,
@@ -796,8 +802,7 @@ export function tickAdventure(
     const goal = follow ? h : target,
       d = dist(a, goal),
       reach = follow ? 42 : c.range;
-    const dir =
-      d > reach ? 1 : !follow && reach > 95 && d < reach * 0.55 ? -1 : 0;
+    const dir = spacing(d, reach, follow);
     a.action = follow ? 'Suivre' : 'Attaque';
     if (raid && !follow) {
       // Répartir les alliés autour de leur cible sans bloquer leur portée.

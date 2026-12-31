@@ -53,6 +53,7 @@ it('conserve exactement la progression permanente et retire les objets non verro
   expect(souls(s)).toBe(15);
   const hero = { ...newProfile(), statPoints: 3 };
   expect(next.progress).toEqual({
+    arena: p.arena,
     camp: p.camp,
     materials: 42,
     inventory: [p.inventory[0]],
@@ -118,7 +119,7 @@ it('plafonne les bonus, facture les Âmes et crédite les nouveaux héros', () =
   expect(report.minutes).toBe(540);
   expect(report.materials).toBe(62);
 });
-it('migre une v5 avec sa victoire et relit une v6 sans doubler les Âmes', () => {
+it('migre une v5 avec sa victoire et relit une v7 sans doubler les Âmes', () => {
   const raw = JSON.parse(JSON.stringify(ready()));
   raw.version = 5;
   delete raw.progress.prestige;

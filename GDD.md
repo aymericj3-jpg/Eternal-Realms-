@@ -27,3 +27,11 @@ Hors expédition, un héros vivant de niveau 60 ou plus peut relancer le monde a
 Le fichier `src/data/prestige.json` fixe le gain de 12 Âmes, augmenté de 1 par tranche de quatre niveaux au-delà de 60, de 1 par paire de chapitres réclamés et de 2 par gardien distinct vaincu. Chaque cycle ajoute 5 % aux PV et à l’attaque des adversaires et transfère 2 points de probabilité du commun au rare sur les tirages libres, jusqu’au dixième cycle.
 
 Tous les héros repartent au niveau 1, sans or, équipement porté, talents ni spécialisation. Les objets verrouillés reviennent au sac. Les chapitres et trophées sont effacés. Les succès, records, bestiaire, familiers, liens, monnaies hors or, matériaux, potions, autres missions et limites quotidiennes persistent. Les bonus achetés concernent tous les héros actuels et futurs. Le gain hors ligne et sa durée s’améliorent séparément.
+
+## Arène locale — 0.10.0
+
+ArenaProvider fournit 100 profils IA. Chaque jour UTC, le niveau et le score des profils évoluent. Les cinq voisins de chaque côté du joueur peuvent être défiés. Le classement et les médailles persistent après renaissance. Aucun échange avec un serveur.
+
+Le duel horizontal emploie la règle de placement des compagnons. La portée et la cadence dépendent du héros. Les dégâts sont calibrés séparément des expéditions. La technique et l’ultime utilisent les noms du héros et des effets de dégâts normalisés pour l’Arène. La garde réduit les dégâts de 75 % pendant 1,2 seconde. La résolution simultanée se fait par pas de 100 ms. Après 45 secondes, les PV restants départagent les combattants. Un abandon vaut une défaite. Une partie sauvegardée en cours reprend par le menu Arène.
+
+Le coefficient Elo vaut 36. Une victoire donne 12 médailles, un nul 6, une défaite 3. La fin de saison hebdomadaire crédite une seule prime pour une semaine jouée, puis rapproche la cote du joueur à mi-chemin de 1 000. Les seuils de ligue, prix et coefficients sont dans `src/data/arena.json`. La simulation automatique oppose chaque héros aux quatorze autres sur vingt graines par paire.

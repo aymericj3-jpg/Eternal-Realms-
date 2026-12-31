@@ -1,0 +1,214 @@
+#duel-room {
+  box-sizing: border-box;
+  width: min(
+    760px,
+    94vw,
+    calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px)
+  );
+  max-height: 94dvh;
+  padding: 10px 14px;
+  overflow: auto;
+  background: radial-gradient(ellipse at top, #213746, #0c1020 74%);
+  border: 1px solid #dcb771;
+  border-radius: 12px;
+  color: #eee6d4;
+  font: 14px/1.35 system-ui;
+  overscroll-behavior: contain;
+}
+#duel-room::backdrop {
+  background: #050919db;
+}
+#duel-room :is(button, select) {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid #746347;
+  background: #172739;
+  color: #ffdea0;
+  font: 600 13px system-ui;
+  border-radius: 6px;
+  padding: 4px 10px;
+  touch-action: manipulation;
+}
+#duel-room button:is(:active, [aria-pressed='true']) {
+  background: #805328;
+  color: white;
+  border-color: #ffc66b;
+}
+#duel-room :is(.duel-head, .duel-nav, .rival, .duel-pick, .duel-bars) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+#duel-room .duel-head {
+  background: #162433;
+  position: sticky;
+  top: -10px;
+  z-index: 2;
+  padding: 4px 8px;
+  color: #ffd791;
+}
+.duel-nav button,
+.duel-bars > div,
+.rival > div:nth-child(2) {
+  flex: 1;
+}
+#duel-room .rival {
+  padding: 7px;
+  background: #1a2939;
+  border-left: 3px solid #9a7c4c;
+}
+#duel-room small {
+  display: block;
+  color: #b9ccd8;
+  font-size: 12px;
+}
+#duel-room p {
+  margin: 7px 0;
+}
+#duel-room .verdict {
+  background: #143f41;
+  padding: 9px;
+  color: #a7f3dd;
+  text-align: center;
+}
+.duel-field {
+  height: clamp(90px, 34dvh, 230px);
+  margin: 4px 0 8px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 42% 16% at 50% 77%,
+      #413947 94%,
+      #ae925d 96%,
+      transparent 100%
+    ),
+    linear-gradient(#111527, #593342 66%, #241c2f 67%);
+  border: 1px solid #946443;
+}
+.duel-field .face {
+  position: absolute;
+  bottom: 20%;
+  transform: translateX(-50%);
+  transition: left 0.1s linear;
+}
+.duel-field .portrait {
+  width: clamp(54px, 18dvh, 100px);
+  height: auto;
+  aspect-ratio: 1;
+  border: none;
+  background-color: transparent;
+}
+.duel-field .foe .portrait {
+  transform: scaleX(-1);
+}
+.duel-field b {
+  position: absolute;
+  top: -10px;
+  color: #fff4ab;
+  left: 25%;
+  text-shadow: 1px 2px #551414;
+  font-size: 18px;
+}
+.duel-field .guarding {
+  outline: 2px solid #8af5ff;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #46edff;
+}
+.duel-field .casting .portrait {
+  filter: drop-shadow(0 0 6px gold);
+}
+.duel-bars progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: #34d5a3;
+}
+.duel-bars progress + progress {
+  height: 6px;
+  accent-color: #ffb242;
+}
+.duel-bars > div:last-child {
+  text-align: right;
+}
+.duel-bars > div:last-child progress:first-of-type {
+  accent-color: #ff6868;
+}
+@media (max-height: 350px) {
+  #duel-room {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .duel-field {
+    height: 30dvh;
+  }
+  #duel-room .duel-nav button {
+    font-size: 12px;
+    padding: 2px;
+  }
+}
+.duel-field:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 34%;
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      #fff5cd 0 9px,
+      #e6a66866 10px,
+      transparent 58px
+    ),
+    linear-gradient(160deg, transparent 53%, #392741 53%) 0 100%/23% 60%
+      repeat-x;
+}
+.ramparts {
+  position: absolute;
+  inset: 23% 0 34%;
+  display: flex;
+  justify-content: space-around;
+  align-items: end;
+  background: linear-gradient(transparent 65%, #211934 65%);
+}
+.ramparts i {
+  position: relative;
+  width: 5%;
+  height: 100%;
+  background: linear-gradient(90deg, #18162a 28%, #31213a 29% 92%, #926057 93%);
+  border-top: 5px dashed #141328;
+}
+.ramparts i:nth-child(odd) {
+  height: 63%;
+}
+.ramparts i:after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 56%;
+  width: 4px;
+  height: 7px;
+  background: #ffe395;
+  box-shadow: 0 0 8px 2px #ff8e37;
+}
+.duel-field .portrait {
+  filter: drop-shadow(0 5px 2px #130e24aa);
+}
+#duel-room .duel-field + .duel-nav button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.15;
+}
+#duel-room .duel-nav svg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+#duel-room .duel-nav button:last-child:nth-child(4) {
+  flex: 0.5;
+}
+#duel-room button:disabled {
+  opacity: 0.68;
+}

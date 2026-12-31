@@ -51,7 +51,7 @@ C. Cadres rareté et halos, coffre animé, victoire donjon, transitions et hapti
 
 A. Spécialisations proposées à la validation dans la version 0.9.8. Les 30 voies, les deux techniques supplémentaires, le changement de voie, les préférences de butin et les compagnons sont intégrés. Voir GDD.md pour les règles.
 B. Intégré en 0.9.9. Niveau 60 et boss final : renaissance, confirmation des pertes/gains, conservation exacte des personnages débloqués, succès, bestiaire, objets verrouillés, familiers et monnaie de prestige. Niveau/or/équipement non verrouillé/zones remis à zéro ; Âmes et boutique de bonus permanents, titres/cadres, difficulté et butin croissants avec plafond ; tests de conservation.
-C. Arène IA : 100 profils fictifs locaux, duel temps réel, Elo, 5 ligues, saisons hebdomadaires, 5 entrées journalières et tickets, évolution quotidienne, boutique, ArenaProvider abstrait, simulation à niveau égal (objectif aucun personnage >60 % de victoires). Succès et tutoriel contextuel ; documentation et migrations.
+C. Intégrée en 0.10.0. Arène IA : 100 profils fictifs locaux, duel temps réel, Elo, 5 ligues, saisons hebdomadaires, 5 entrées journalières et tickets, évolution quotidienne, boutique, ArenaProvider abstrait, simulation à niveau égal (objectif aucun personnage >60 % de victoires). Succès et tutoriel contextuel ; documentation et migrations.
 
 ## Futur multijoueur
 

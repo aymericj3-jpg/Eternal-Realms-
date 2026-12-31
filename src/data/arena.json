@@ -1,0 +1,62 @@
+{
+  "size": 100,
+  "near": 5,
+  "daily": 5,
+  "ticket": 3,
+  "initial": 1000,
+  "k": 36,
+  "win": 12,
+  "loss": 3,
+  "draw": 6,
+  "leagues": [
+    { "name": "Bronze", "en": "Bronze", "min": 0, "prize": 25 },
+    { "name": "Argent", "en": "Silver", "min": 1100, "prize": 45 },
+    { "name": "Or", "en": "Gold", "min": 1250, "prize": 75 },
+    { "name": "Platine", "en": "Platinum", "min": 1400, "prize": 110 },
+    { "name": "Diamant", "en": "Diamond", "min": 1550, "prize": 160 }
+  ],
+  "titles": [
+    "Vesper",
+    "Solstice",
+    "Brume",
+    "Quartz",
+    "Lune",
+    "Cendre",
+    "Orage",
+    "Silex",
+    "Aurore",
+    "Saphir"
+  ],
+  "shop": [
+    { "id": "gold", "cost": 18, "qty": 500 },
+    { "id": "potions", "cost": 10, "qty": 5 },
+    { "id": "materials", "cost": 25, "qty": 40 },
+    { "id": "gems", "cost": 60, "qty": 5 }
+  ],
+  "combat": {
+    "hp": 1200,
+    "tick": 100,
+    "limit": 450,
+    "strike": 40,
+    "guard": 60,
+    "shield": 12,
+    "power": 58,
+    "balance": {
+      "guerrier": 1.102,
+      "chevalier": 1.124,
+      "berserker": 1.131,
+      "paladin": 1.168,
+      "archer": 1.038,
+      "chasseur": 1.055,
+      "arbaletrier": 0.962,
+      "mage": 1.029,
+      "pyromancien": 1.027,
+      "cryomancien": 1.039,
+      "invocateur": 0.906,
+      "pretre": 1.059,
+      "assassin": 1.114,
+      "moine": 1.125,
+      "necromancien": 1.059
+    }
+  }
+}

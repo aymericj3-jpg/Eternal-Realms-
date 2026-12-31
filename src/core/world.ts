@@ -83,7 +83,7 @@ export const initial = (
     [320, 48],
   ];
   const state: GameState = {
-    version: 6,
+    version: 7,
     travel: newTravel(),
     progress: newProgression(c.id),
     hero: {

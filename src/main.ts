@@ -1,3 +1,4 @@
+import { showArena } from './ui/arena';
 import { activePath, loadout, rules } from './core/specializations';
 import { effectNames } from './ui/skillIcon';
 import './ui/paths.css';
@@ -96,6 +97,20 @@ function openCamp(summary?: Summary) {
   );
 }
 el('camp-open').onclick = () => openCamp();
+el('duels').textContent = en ? 'Arena' : 'Arène';
+el('duels').onclick = () => {
+  if (!state) return;
+  running = false;
+  showArena(
+    state,
+    () => save(state!),
+    () => {
+      running = true;
+      updateHud(state!);
+      reconnect();
+    },
+  );
+};
 const keys = new Set<string>();
 let lastFeedback = 0,
   noticeCycle = -1,
@@ -500,7 +515,7 @@ window.addEventListener('pagehide', () => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) resetInput();
-  else reconnect();
+  else if (!document.getElementById('duel-room')) reconnect();
 });
 const joystick = el('joystick');
 let pointer: number | null = null;

@@ -145,6 +145,22 @@
       "gold": 200,
       "gems": 5,
       "name": "Une seconde aube"
+    },
+    {
+      "id": "duel",
+      "metric": "duels",
+      "goal": 1,
+      "gold": 100,
+      "gems": 3,
+      "name": "Premier duel"
+    },
+    {
+      "id": "goldLeague",
+      "metric": "elo",
+      "goal": 1250,
+      "gold": 500,
+      "gems": 10,
+      "name": "Ligue Or"
     }
   ]
 }

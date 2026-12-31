@@ -181,6 +181,8 @@ export function showCamp(
     );
     const m = metrics(s),
       names = {
+        duels: 'duels',
+        elo: 'Elo',
         cycles: 'renaissances',
         paths: 'spécialisations',
         kills: 'victoires',

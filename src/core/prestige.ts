@@ -21,6 +21,7 @@ export function rebirth(old: GameState): GameState | null {
   for (const id of Object.keys(before.heroes))
     p.heroes[id] = { ...newProfile(), statPoints: bonus(s, 'points') };
   p.materials = before.materials;
+  p.arena = structuredClone(before.arena);
   p.camp = structuredClone(before.camp);
   p.journal = structuredClone(before.journal);
   p.journal.tracked = 'c1';

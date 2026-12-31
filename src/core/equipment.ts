@@ -40,7 +40,7 @@ export const legendaryFor = (id: string) =>
   data.legendaries[id as keyof typeof data.legendaries];
 export const armorSlots: Slot[] = ['head', 'chest', 'hands', 'legs', 'feet'];
 type RNG = () => number;
-export function random(s: GameState) {
+export function random(s: Pick<GameState, 'seed'>) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
   return s.seed / 4294967296;
 }
