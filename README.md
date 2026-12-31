@@ -1,4 +1,14 @@
-# Eternal Realms — 0.12.0
+# Eternal Realms — 0.13.0
+
+## La maison des guildes
+
+Ouvre **Menu → Guilde** hors expédition. Le choix de la bannière est permanent et les trois bannières donnent les mêmes bonus. Recrute des compagnons IA pour leur donner la priorité dans leur rôle. Les favoris de l’auberge sont déjà inscrits. Gagne de la renommée en terminant une expédition avec une recrue, en contribuant aux réserves ou en ramassant les étoiles dorées.
+
+- **Récolte** — Marche sur les points verts, bleus et orangés de la mini-carte en zone libre. Ils réapparaissent après 32 secondes de jeu. Pour automatiser la tournée, active « Récolter en mode Auto » puis le bouton Auto de l’écran de jeu.
+- **Forge** — Choisis un objet non verrouillé et une rune. Une nouvelle gravure remplace la précédente après confirmation. Chaque pièce accepte une rune.
+- **Montures** — Au rang 1, réunis 2 sauges et 2 bois de frêne pour le coursier. Le cerf et le drake se débloquent aux rangs 2 et 4. La vitesse augmente en ville et en zone libre uniquement.
+
+Une étoile dorée apparaît pendant les 30 dernières secondes de chaque cycle de 90 secondes de jeu. Approche-la pour gagner cinq ressources, une prime et, si tu as une guilde, 15 points de renommée. Le jeu reste local et les compagnons sont simulés.
 
 ## Donjons mythiques
 
@@ -40,7 +50,7 @@ Les cinq entrées gratuites se renouvellent à minuit UTC. Un ticket supplément
 
 Au niveau 60 ou plus, bats L’Ancien dans le Donjon final en zone libre. Après 12 victoires sur place, son compte à rebours débute s’il est absent. Une victoire déjà enregistrée reste valable.
 
-Dans Inventaire, verrouille les objets à garder. Ouvre Menu → Camp → Préparer la renaissance. Consulte les pertes, exporte le JSON si besoin et confirme seulement si tu veux recommencer avec tous tes héros au niveau 1. Le jeu conserve une copie locale de la dernière partie avant renaissance sous la clé `eternal-realms-before-rebirth`. Les sauvegardes v2 à v6 sont migrées vers la v7. Le bestiaire compte les victoires depuis la version 0.9.9.
+Dans Inventaire, verrouille les objets à garder. Ouvre Menu → Camp → Préparer la renaissance. Consulte les pertes, exporte le JSON si besoin et confirme seulement si tu veux recommencer avec tous tes héros au niveau 1. Le jeu conserve une copie locale de la dernière partie avant renaissance sous la clé `eternal-realms-before-rebirth`. Les sauvegardes v2 à v7 sont migrées vers la v8. Le bestiaire compte les victoires depuis la version 0.9.9.
 
 La boutique du Camp propose six bonus permanents. La difficulté et la qualité du butin progressent pendant dix cycles. Les titres restent visibles dans le Menu.
 
@@ -102,7 +112,7 @@ Action RPG 2D original jouable sans serveur en français.
 5. Ouvrir de nouveau l'inventaire, vendre, améliorer, enchanter ou sélectionner trois objets de même rareté pour fusionner.
 6. Dans **Stats et talents**, dépenser les points obtenus en montant de niveau.
 7. Changer de personnage : la progression et les équipements précédents sont conservés. Déséquiper un objet de son ancien personnage avant de le transférer à un autre.
-8. Recharger la page et cliquer sur Reprendre. Les sauvegardes v2 à v6 sont migrées vers v7 et les anciennes copies restent dans le navigateur. Export JSON télécharge l'état courant.
+8. Recharger la page et cliquer sur Reprendre. Les sauvegardes v2 à v7 sont migrées vers v8 et les anciennes copies restent dans le navigateur. Export JSON télécharge l'état courant.
 
 L'inventaire et l'écran de progression mettent le combat en pause. Si la réserve atteint 160 objets, le butin excédentaire est automatiquement vendu et signalé dans le dernier butin.
 
@@ -145,7 +155,7 @@ En mode Auto, la consommation d’une potion sous 30 % de PV nécessite de coche
 
 Après une minute complète d’absence, les gains du dernier héros sont crédités automatiquement au retour, jusqu’à huit heures. Le bilan indique XP, niveaux, or et matériaux. Aucun combat, chapitre ou donjon n’est validé hors ligne. Les paramètres sont dans src/data/camp.json.
 
-La sauvegarde v7 est écrite toutes les 30 secondes, lors des actions importantes et à la mise en arrière-plan. Les copies v2 à v6 restent disponibles. La première migration initialise l’horodatage sans attribuer de gains antérieurs. Utiliser un seul onglet de jeu pour éviter les conflits de sauvegarde. Les données et l’horloge sont locales.
+La sauvegarde v8 est écrite toutes les 30 secondes, lors des actions importantes et à la mise en arrière-plan. Les copies v2 à v7 restent disponibles. La première migration initialise l’horodatage sans attribuer de gains antérieurs. Utiliser un seul onglet de jeu pour éviter les conflits de sauvegarde. Les données et l’horloge sont locales.
 
 ## Étape 7 — options
 

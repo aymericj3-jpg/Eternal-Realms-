@@ -469,7 +469,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
     if (!raid && t.zone === 5) {
       line('Auberge · recrutement', 'h2');
       line('Les recrues sont prioritaires pour les places de leur rôle.');
-      for (const role of roles)
+      for (const role of new Set(roles))
         for (const id of cfg.profiles[role]) {
           const b = t.bonds[id],
             fav = t.favorites.includes(id);

@@ -1,0 +1,111 @@
+{
+  "jobs": [
+    {
+      "name": "Herboristerie",
+      "en": "Herbalism",
+      "item": "Sauge",
+      "english": "Sage",
+      "color": "#8aff9f",
+      "x": 205,
+      "y": 122
+    },
+    {
+      "name": "Mine",
+      "en": "Mining",
+      "item": "Mithril",
+      "english": "Mithril",
+      "color": "#9fe4ff",
+      "x": 428,
+      "y": 146
+    },
+    {
+      "name": "Bûcheronnage",
+      "en": "Logging",
+      "item": "Frêne",
+      "english": "Ash",
+      "color": "#ffc376",
+      "x": 280,
+      "y": 262
+    }
+  ],
+  "cooldown": 32,
+  "range": 29,
+  "rankStep": 5,
+  "maxRank": 5,
+  "events": [
+    { "name": "Floraison lunaire", "en": "Moon bloom", "job": 0, "potions": 2 },
+    { "name": "Pluie de météores", "en": "Meteor shower", "job": 1, "gems": 2 },
+    {
+      "name": "Éveil des bosquets",
+      "en": "Grove awakening",
+      "job": 2,
+      "gold": 120
+    }
+  ],
+  "period": 90,
+  "duration": 30,
+  "eventYield": 5,
+  "eventXp": 15,
+  "sites": [
+    { "x": 348, "y": 89 },
+    { "x": 475, "y": 241 },
+    { "x": 160, "y": 212 }
+  ],
+  "mounts": [
+    {
+      "name": "Coursier des prés",
+      "en": "Meadow steed",
+      "speed": 20,
+      "cost": [2, 0, 2],
+      "rank": 1
+    },
+    {
+      "name": "Cerf des neiges",
+      "en": "Frost stag",
+      "speed": 32,
+      "cost": [8, 6, 8],
+      "rank": 2
+    },
+    {
+      "name": "Drake solaire",
+      "en": "Sun drake",
+      "speed": 45,
+      "cost": [14, 18, 14],
+      "rank": 4
+    }
+  ],
+  "runes": [
+    {
+      "name": "Souffle",
+      "en": "Breath",
+      "key": "hp",
+      "value": 70,
+      "cost": [4, 1, 1]
+    },
+    {
+      "name": "Braise",
+      "en": "Ember",
+      "key": "attack",
+      "value": 14,
+      "cost": [1, 4, 1]
+    },
+    {
+      "name": "Écorce",
+      "en": "Bark",
+      "key": "defense",
+      "value": 12,
+      "cost": [1, 1, 4]
+    }
+  ],
+  "guilds": [
+    { "name": "Les Veilleurs", "en": "The Watchers", "color": "#7adfc0" },
+    { "name": "Les Ailes d’or", "en": "Golden Wings", "color": "#ffc365" },
+    { "name": "Les Astres", "en": "Starlight", "color": "#c5a1ff" }
+  ],
+  "renownStep": 50,
+  "maxGuild": 6,
+  "victory": 25,
+  "donation": [2, 2, 2],
+  "donationXp": 20,
+  "buff": 2
+}

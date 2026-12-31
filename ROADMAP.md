@@ -64,3 +64,7 @@ Acte III intégré avec les chapitres 17 à 22, trois régions libres, trois gar
 ## Version 0.12.0
 
 Trois expéditions mythiques et leurs escortes, difficulté Cataclysme, capes animées, indicateurs de progression des compétences et filtre d’amélioration de l’équipement. Mesure des images par seconde sur téléphone Android physique à réaliser.
+
+## Version 0.13.0
+
+Guildes locales à compagnons IA, récolte, gravure, montures et événements de zone libre. Le partage de guilde entre appareils reste lié au futur serveur multijoueur.

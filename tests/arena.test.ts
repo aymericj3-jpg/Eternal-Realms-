@@ -24,7 +24,7 @@ it('migre la v6 sans modifier la source et conserve la ligue après renaissance'
   delete raw.progress.arena;
   const s = migrate(raw)!;
   expect(raw.progress.arena).toBeUndefined();
-  expect(s.version).toBe(7);
+  expect(s.version).toBe(8);
   const a = s.progress.arena;
   refresh(a, day);
   a.peak = a.rating = 1250;

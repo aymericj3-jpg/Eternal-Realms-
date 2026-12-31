@@ -21,6 +21,9 @@ export function rebirth(old: GameState): GameState | null {
   for (const id of Object.keys(before.heroes))
     p.heroes[id] = { ...newProfile(), statPoints: bonus(s, 'points') };
   p.materials = before.materials;
+  p.guild = structuredClone(before.guild);
+  p.guild.ready = before.guild.ready.map((v) => Math.max(0, v - old.time));
+  p.guild.claimed = -1;
   p.arena = structuredClone(before.arena);
   p.camp = structuredClone(before.camp);
   p.journal = structuredClone(before.journal);

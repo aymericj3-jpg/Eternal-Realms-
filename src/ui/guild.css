@@ -1,0 +1,82 @@
+#guild-room {
+  background: radial-gradient(ellipse at top left, #213b44, #0a1220 70%);
+  color: #eaf1f5;
+  border: 1px solid #c6a45e;
+  width: min(
+    670px,
+    94vw,
+    calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 18px)
+  );
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  padding: 0 12px 12px;
+  font: 14px/1.35 system-ui;
+}
+#guild-room::backdrop {
+  background: #050916cd;
+}
+#guild-room :is(header, article, .stock, nav) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+#guild-room header {
+  background: #122432;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px;
+  color: #ffdd9e;
+}
+#guild-room nav button,
+#guild-room article div:last-of-type {
+  flex: 1;
+}
+#guild-room :is(button, select) {
+  min-height: 44px;
+  font: 600 13px system-ui;
+  border-radius: 6px;
+  border: 1px solid #566270;
+  background: #192739;
+  color: #ffdc98;
+  touch-action: manipulation;
+}
+#guild-room select {
+  width: 100%;
+  padding: 5px;
+}
+#guild-room button[aria-pressed='true'] {
+  background: #704822;
+  border-color: #ffc578;
+}
+#guild-room article {
+  padding: 7px 10px;
+  margin-top: 6px;
+  background: #1a2938;
+  border-left: 3px solid #a48b56;
+  border-radius: 5px;
+}
+#guild-room small {
+  display: block;
+  color: #cad2df;
+  font-size: 13px;
+  margin-top: 2px;
+}
+#guild-room .stock {
+  padding: 9px 3px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+#guild-room p {
+  margin: 8px 0;
+}
+#guild-room .notice {
+  color: #8bf4cf;
+}
+#guild-room progress {
+  width: 30%;
+  accent-color: #7fe3c4;
+}

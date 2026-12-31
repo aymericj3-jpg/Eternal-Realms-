@@ -130,10 +130,10 @@ export function renderPrestige(
     en
       ? 'Keep ' +
           kept +
-          ' locked items in your bag, heroes, achievements, bestiary, pets, bonds, gems, potions, materials, side missions, entry limits, Souls and upgrades. Lock valuables in Inventory first.'
+          ' locked items in your bag, heroes, achievements, bestiary, pets, bonds, guild, professions, mounts, gems, potions, materials, side missions, entry limits, Souls and upgrades. Lock valuables in Inventory first.'
       : 'Tu gardes ' +
           kept +
-          ' objets verrouillés dans le sac, tes héros, succès, bestiaire, familiers, liens, gemmes, potions, matériaux, missions annexes, limites d’entrée, Âmes et bonus. Verrouille tes objets précieux dans l’inventaire.',
+          ' objets verrouillés dans le sac, tes héros, succès, bestiaire, familiers, liens, guilde, métiers, montures, gemmes, potions, matériaux, missions annexes, limites d’entrée, Âmes et bonus. Verrouille tes objets précieux dans l’inventaire.',
   );
   add(
     'p',

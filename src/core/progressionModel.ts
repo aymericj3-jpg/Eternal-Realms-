@@ -1,3 +1,4 @@
+import { newGuild, type Guild } from './guild';
 import { newArena, type Arena } from './arenaModel';
 import { newPrestige, type Prestige } from './prestigeModel';
 import { newCamp, type Camp } from './campModel';
@@ -26,6 +27,7 @@ export interface Item {
   affixes: Affix[];
   base: Affix[];
   upgrade: number;
+  rune?: number;
   locked: boolean;
   profileId: string;
   classId?: string;
@@ -55,6 +57,7 @@ export const newJournal = () => ({
 });
 export type Journal = ReturnType<typeof newJournal>;
 export interface Progression {
+  guild: Guild;
   arena: Arena;
   camp: Camp;
   prestige: Prestige;
@@ -83,6 +86,7 @@ export const newProfile = (): CharacterProgress => ({
   equipped: {},
 });
 export const newProgression = (id: string): Progression => ({
+  guild: newGuild(),
   arena: newArena(),
   camp: newCamp(),
   prestige: newPrestige(),

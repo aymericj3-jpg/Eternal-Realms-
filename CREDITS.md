@@ -1,5 +1,6 @@
 # Crédits
 
+- Version 0.13.0 — illustrations originales des trois montures et des points de récolte dessinées par le code de src/ui/guildArt.ts.
 - Version 0.12.0 — les capes des héros et les trois créatures régionales sont dessinées par le code original de src/ui/regionalArt.ts. Aucun asset externe ajouté.
 - Acte III — formes des trois gardiens, atlas de 48 poses, paysages et symboles de danger créés pour Eternal Realms par le code dans src/ui. Aucun asset externe ajouté.
 - Boss secrets, créatures régionales et pièces mythiques dessinés pour Eternal Realms dans scripts/depths.mjs et scripts/gear.mjs.

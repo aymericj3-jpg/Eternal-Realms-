@@ -1,3 +1,4 @@
+import { newGuild } from './guild';
 import { newArena } from './arenaModel';
 import { newPrestige } from './prestigeModel';
 import { newCamp } from './campModel';
@@ -12,7 +13,7 @@ type Legacy = Omit<GameState, 'version' | 'progress' | 'monsters'> & {
   version: 2;
   monsters: Omit<GameState['monsters'][number], 'level'>[];
 };
-type V3 = Omit<GameState, 'version'> & { version: 3 | 4 | 5 | 6 };
+type V3 = Omit<GameState, 'version'> & { version: 3 | 4 | 5 | 6 | 7 };
 function validHero(raw: unknown): raw is Legacy | V3 | GameState {
   if (typeof raw !== 'object' || !raw) return false;
   const s = raw as Legacy | V3 | GameState;
@@ -22,7 +23,8 @@ function validHero(raw: unknown): raw is Legacy | V3 | GameState {
       s.version === 4 ||
       s.version === 5 ||
       s.version === 6 ||
-      s.version === 7) &&
+      s.version === 7 ||
+      s.version === 8) &&
     characters.some((c) => c.id === s.hero?.characterId) &&
     Array.isArray(s.monsters) &&
     Array.isArray(s.hero.skillCooldowns) &&
@@ -44,6 +46,7 @@ export function migrate(raw: unknown): GameState | null {
     copy.travel.hunt ??= 0;
     copy.travel.trophies ??= {};
     copy.progress.journal ??= newJournal();
+    copy.progress.guild ??= newGuild();
     copy.progress.arena ??= newArena();
     copy.progress.camp ??= newCamp();
     copy.progress.prestige ??= newPrestige();
@@ -51,7 +54,7 @@ export function migrate(raw: unknown): GameState | null {
       { length: 7 },
       (_, i) => copy.hero.skillCooldowns[i] ?? 0,
     );
-    return { ...copy, version: 7 };
+    return { ...copy, version: 8 };
   }
   const old = structuredClone(raw);
   const progress = newProgression(old.hero.characterId),
@@ -65,7 +68,7 @@ export function migrate(raw: unknown): GameState | null {
   const s: GameState = {
     ...old,
     travel: newTravel(),
-    version: 7,
+    version: 8,
     hero: {
       ...old.hero,
       skillCooldowns: Array.from(

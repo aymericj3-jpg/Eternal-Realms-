@@ -1,10 +1,11 @@
 import { migrate } from '../core/migration';
 import type { GameState } from '../core/GameStateProvider';
-const KEY = 'eternal-realms-v7';
+const KEY = 'eternal-realms-v8';
 const V2 = 'eternal-realms-v2';
 export function load(): GameState | null {
   for (const key of [
     KEY,
+    'eternal-realms-v7',
     'eternal-realms-v6',
     'eternal-realms-v5',
     'eternal-realms-v4',

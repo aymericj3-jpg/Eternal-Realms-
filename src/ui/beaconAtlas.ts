@@ -1,3 +1,4 @@
+import { mounts } from './guildArt';
 import { paintRegional } from './regionalArt';
 // Les poses sont peintes en pixels entiers, une seule fois pour le monde et le menu.
 let sheet: HTMLCanvasElement | undefined;
@@ -99,7 +100,7 @@ export function beaconAtlas() {
   if (sheet) return sheet;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
-  canvas.height = 10 * 64;
+  canvas.height = 11 * 64;
   const ctx = canvas.getContext('2d')!;
   ctx.scale(2, 2);
   palettes.forEach((colors, row) => {
@@ -202,6 +203,7 @@ export function beaconAtlas() {
     }
   });
   paintRegional(ctx);
+  mounts(ctx);
   sheet = canvas;
   return sheet;
 }

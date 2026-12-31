@@ -40,7 +40,7 @@ it('migre le stockage v3 et préserve sa copie sans doubler les crédits', () =>
   });
   try {
     const next = load()!;
-    expect(next.version).toBe(7);
+    expect(next.version).toBe(8);
     expect(next.progress.journal.gems).toBe(7);
     expect(settle(next, day)).toBeNull();
     save(next, day);
@@ -51,7 +51,7 @@ it('migre le stockage v3 et préserve sa copie sans doubler les crédits', () =>
     expect(settle(again, day + hour)).toBeNull();
     expect(again.progress.gold).toBe(32 + report.gold);
     expect(db.get('eternal-realms-v3')).toBe(JSON.stringify(raw));
-    expect(migrate({ ...raw, version: 8 })).toBeNull();
+    expect(migrate({ ...raw, version: 9 })).toBeNull();
   } finally {
     vi.unstubAllGlobals();
   }

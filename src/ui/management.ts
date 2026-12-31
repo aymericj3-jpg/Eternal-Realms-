@@ -1,3 +1,4 @@
+import { rules as guildRules } from '../core/guild';
 import { activePath, paths, rules, favored } from '../core/specializations';
 import { skillIcon, effectNames } from './skillIcon';
 import { tr } from './lang';
@@ -508,6 +509,12 @@ export function management(
       item.level +
       ' · ' +
       esc(item.type) +
+      (item.rune === undefined
+        ? ''
+        : ' · ' +
+          (en
+            ? guildRules.runes[item.rune].en
+            : guildRules.runes[item.rune].name)) +
       '</p></div>' +
       (reason
         ? '<p class="restriction">' + esc(reason) + '</p>'

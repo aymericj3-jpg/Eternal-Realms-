@@ -1,3 +1,4 @@
+import { riding } from '../core/guild';
 import { activePath } from '../core/specializations';
 import { itemForSlot } from '../core/progressionModel';
 import { Outfit } from './outfit';
@@ -203,8 +204,20 @@ export class Atlas {
       (f === 8 || f === 9 ? p.cast : p.attack) - time,
       prefs.visual,
     );
+    const mounted = index === 0 && state && riding(state);
+    if (mounted)
+      this.draw(
+        58 * 16 +
+          state!.progress.guild.mount * 4 +
+          (f >= 2 && f <= 5 ? f - 2 : 0),
+        a.x,
+        a.y + 6,
+        1.96,
+        p.flip,
+        alpha,
+      );
     const x = a.x + dir * o.dx * scale,
-      y = a.y + o.dy * scale;
+      y = a.y + o.dy * scale - (mounted ? 8 : 0);
     // La cape est derrière le torse, les armes restent au premier plan.
     if (index === 0 && prefs.visual && !this.simple) {
       const frame = Math.floor(time * (f >= 2 && f <= 7 ? 10 : 5)) % 4;

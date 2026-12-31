@@ -1,4 +1,5 @@
 import type { GameState } from '../core/GameStateProvider';
+import { outdoors, rules, site, festival } from '../core/guild';
 import { tracked, complete } from '../core/quests';
 import { en } from './settings';
 
@@ -62,6 +63,15 @@ export function radar(s: GameState, canvas: HTMLCanvasElement) {
   if (t.zone === 5 && !t.run)
     for (let i = 0; i < 5; i++)
       point(64 + i * 128, 90, active && q.npc === i ? '#ffcd42' : '#a3dac8', 4);
+  if (outdoors(s)) {
+    rules.jobs.forEach((j, i) => {
+      if (s.progress.guild.ready[i] <= s.time) point(j.x, j.y, j.color, 3);
+    });
+    if (festival(s)) {
+      const p = site(s);
+      point(p.x, p.y, '#ffde60', 6);
+    }
+  }
   if (t.chest) point(t.chest.x, t.chest.y, '#ffcd42', 6);
   if (t.run)
     for (const a of t.run.party)

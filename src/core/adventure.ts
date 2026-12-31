@@ -1,3 +1,4 @@
+import { guildBonus, rank, rules as guildRules } from './guild';
 import { strength, rules as prestige } from './prestigeModel';
 import { pathFor, rules } from './specializations';
 import { advanceRoll, rolling } from './roll';
@@ -86,6 +87,14 @@ export interface GroupProvider {
   find(s: GameState, role: Role, size?: number): Promise<Ally[]>;
 }
 export const raidBosses = (kind: number) => cfg.dungeons[kind]?.raid;
+function member(s: GameState, id: string, job: Role, level: number, i: number) {
+  const a = recruit(id, job, level, i);
+  const factor = 1 + guildBonus(s, id) / 100;
+  a.attack *= factor;
+  a.max = Math.round(a.max * factor);
+  a.hp = a.max;
+  return a;
+}
 export function compose(s: GameState, role: Role, size = 4) {
   if (cfg.raid.sizes.includes(size)) {
     const slots = Array.from(
@@ -103,7 +112,7 @@ export function compose(s: GameState, role: Role, size = 4) {
             Number(s.travel.favorites.includes(a)),
         );
       const id = ids[counts[job]++ % ids.length];
-      const a = recruit(id, job, s.hero.level, i);
+      const a = member(s, id, job, s.hero.level, i);
       a.name += ' · ' + (i + 1);
       return a;
     });
@@ -120,7 +129,8 @@ export function compose(s: GameState, role: Role, size = 4) {
         (s.seed + i) % list.filter((x) => !used.has(x)).length
       ];
     used.add(id);
-    return recruit(
+    return member(
+      s,
       id,
       r,
       Math.min(
@@ -454,6 +464,15 @@ export function finish(s: GameState) {
     d.bonus + r.floor - 1,
     relic,
   );
+  if (
+    rank(s.progress.guild) &&
+    r.party.some((a) => t.favorites.includes(a.id))
+  ) {
+    s.progress.guild = {
+      ...s.progress.guild,
+      renown: s.progress.guild.renown + guildRules.victory,
+    };
+  }
   s.progress.gold += gold;
   s.progress.journal.gems += d.gems ?? 0;
   for (const id of new Set(r.party.map((a) => a.id))) {

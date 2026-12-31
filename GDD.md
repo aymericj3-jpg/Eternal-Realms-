@@ -47,3 +47,11 @@ Les trois régions libres reprennent les créatures des actes précédents. Les 
 Les trois donjons de l’acte III ont chacun trois salles. Deux vagues de trois ennemis précèdent le duel contre le gardien et son escorte. Les notes S exigent respectivement 20, 22 et 24 secondes au maximum. Chaque coffre contient une relique propre au donjon. Les prérequis, salles, pièges, récompenses et paramètres de Cataclysme sont dans src/data/adventure.json.
 
 Cataclysme est disponible dans les donjons et les raids. Les multiplicateurs de puissance et de récompense sont de 2,1 et 3,25. La marque inflige 18 % des PV maximaux si le joueur reste dans le cercle, avant absorption par le bouclier. Le bonus de quatre gemmes est versé une seule fois par coffre.
+
+## Guildes et exploration — 0.13.0
+
+Les guildes utilisent les favoris de l’auberge. La renommée augmente de 25 par victoire avec au moins une recrue et de 20 par contribution de deux unités de chaque ressource. Tous les 50 points, le rang progresse jusqu’à six. Chaque rang donne aux recrues 2 % supplémentaires de PV et d’attaque lors de la formation du groupe.
+
+Chaque métier débute au niveau 1 et gagne un niveau par cinq récoltes jusqu’à 5. Les recharges sont partagées entre les régions. Les étoiles donnent cinq unités de la ressource associée. La Floraison lunaire donne aussi deux potions, la Pluie de météores deux gemmes et l’Éveil des bosquets 120 pièces d’or. Les cycles utilisent l’horloge de jeu. Les trois montures augmentent la vitesse de 20 %, 32 % et 45 %. Les paramètres se trouvent dans src/data/guild.json.
+
+La sauvegarde v8 conserve les anciens profils et favoris. La renaissance garde la guilde, les métiers, les stocks, les montures et les gravures des objets verrouillés. Elle recale les délais de récolte sur le début du nouveau cycle.

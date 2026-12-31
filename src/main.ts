@@ -1,3 +1,6 @@
+import { showGuild } from './ui/guild';
+import { resources } from './ui/guildArt';
+import { festival, rules as guildRules } from './core/guild';
 import { beaconAtlas } from './ui/beaconAtlas';
 import { showArena } from './ui/arena';
 import { activePath, loadout, rules } from './core/specializations';
@@ -98,6 +101,21 @@ function openCamp(summary?: Summary) {
   );
 }
 el('camp-open').onclick = () => openCamp();
+el('guild').textContent = en ? 'Guild' : 'Guilde';
+el('guild').onclick = () => {
+  if (!state || state.travel.run) return;
+  running = false;
+  showGuild(
+    state,
+    () => save(state!),
+    () => {
+      state!.progress = { ...state!.progress };
+      running = true;
+      updateHud(state!);
+      reconnect();
+    },
+  );
+};
 el('duels').textContent = en ? 'Arena' : 'Arène';
 el('duels').onclick = () => {
   if (!state) return;
@@ -516,7 +534,7 @@ window.addEventListener('pagehide', () => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) resetInput();
-  else if (!document.getElementById('duel-room')) reconnect();
+  else if (!document.querySelector('#duel-room,#guild-room')) reconnect();
 });
 const joystick = el('joystick');
 let pointer: number | null = null;
@@ -604,6 +622,7 @@ function updateHud(s: GameState) {
   }
   const t = s.travel,
     r = t.run;
+  el('guild').toggleAttribute('disabled', !!r);
   el('choose').toggleAttribute('disabled', !!r);
   writeText(el('atlas'), r ? 'Groupe' : 'Monde');
   writeText(el('auto'), t.auto ? 'Auto ✓' : 'Auto');
@@ -713,7 +732,15 @@ function updateHud(s: GameState) {
   writeText(el('gems'), String(j.gems));
   writeText(
     el('loot-notice'),
-    s.progress.lastLoot ? 'Dernier butin : ' + s.progress.lastLoot : '',
+    festival(s)
+      ? '✦ ' +
+          festival(s)!.name +
+          ' · ' +
+          Math.ceil(guildRules.period - (s.time % guildRules.period)) +
+          ' s'
+      : s.progress.lastLoot
+        ? 'Dernier butin : ' + s.progress.lastLoot
+        : '',
   );
   meter('hp', h.hp, st.hp, 'PV ' + Math.ceil(h.hp) + ' / ' + st.hp);
   meter('resource', h.resource, 100, c.resource + ' ' + Math.floor(h.resource));
@@ -856,7 +883,13 @@ class Arena extends Phaser.Scene {
                     : e.kind === 'damage'
                       ? '#fff5dc'
                       : '#ecd5ac';
-    t.setText(e.kind === 'critical' ? '✦ ' + e.text : e.text)
+    t.setText(
+      e.kind === 'critical'
+        ? '✦ ' + e.text
+        : e.kind === 'loot'
+          ? tr(e.text)
+          : e.text,
+    )
       .setColor(color)
       .setPosition(e.x, e.y - 25)
       .setAlpha(1)
@@ -1149,6 +1182,7 @@ class Arena extends Phaser.Scene {
         .fillRect(t.chest.x - 12, t.chest.y - 8, 24, 16)
         .lineStyle(3, 0xffcf54)
         .strokeRect(t.chest.x - 12, t.chest.y - 8, 24, 16);
+    resources(g, state);
     const compact = !!r && r.party.length > 3;
     for (let i = 0; r && i < r.party.length; i++) {
       const a = interpolate(r.party[i], prev?.travel.run?.party[i], alpha);

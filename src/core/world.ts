@@ -1,3 +1,4 @@
+import { harvest, route, riding } from './guild';
 import { rules as prestige } from './prestigeModel';
 import { skillAt } from './specializations';
 import { advanceRoll, rolling } from './roll';
@@ -83,7 +84,7 @@ export const initial = (
     [320, 48],
   ];
   const state: GameState = {
-    version: 7,
+    version: 8,
     travel: newTravel(),
     progress: newProgression(c.id),
     hero: {
@@ -617,12 +618,13 @@ export function step(
       if (drink(s)) event(events, 'heal', h, '+' + (h.hp - before));
     }
     const w = t.warnings.find((w) => distance(h, w) < w.radius + 5),
-      target = t.chest ?? nearest(s);
+      node = route(s),
+      target = t.chest ?? node ?? nearest(s);
     const v = w
       ? (w.source ?? 0) >= 9
         ? escapePattern(h, t.warnings)
         : avoid(h, w)
-      : target && distance(h, target) > (t.chest ? 20 : c.range * 0.85)
+      : target && distance(h, target) > (t.chest || node ? 20 : c.range * 0.85)
         ? { x: target.x - h.x, y: target.y - h.y }
         : { x: 0, y: 0 };
     input = {
@@ -690,7 +692,17 @@ export function step(
   h.summonTick -= dt;
   tickEffects(s, h, dt, events);
   if (!evade && !has(h, 'stun'))
-    move(h, input.x, input.y, c.speed * dt * (has(h, 'freeze') ? 0.4 : 1));
+    move(
+      h,
+      input.x,
+      input.y,
+      c.speed *
+        dt *
+        (1 + (riding(s)?.speed ?? 0) / 100) *
+        (has(h, 'freeze') ? 0.4 : 1),
+    );
+  const gathered = harvest(s);
+  if (gathered) event(events, 'loot', h, gathered);
   if (!evade && input.skill !== undefined) {
     const skill = skillAt(s, input.skill);
     if (skill) cast(s, c, skill, input.skill, events);

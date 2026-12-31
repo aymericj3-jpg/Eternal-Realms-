@@ -1,3 +1,4 @@
+import { runeBonus } from './guild';
 import { favored, rules, type Path } from './specializations';
 import progression from '../data/progression.json';
 import data from '../data/equipment.json';
@@ -252,7 +253,10 @@ export function generateLoot(
   };
 }
 export function itemBonuses(item: Item): Affix[] {
-  return [...item.base, ...item.affixes].map((a) => ({
+  const rune = runeBonus(item);
+  const list = [...item.base, ...item.affixes];
+  if (rune) list.push(rune);
+  return list.map((a) => ({
     key: a.key,
     value: round(a.value * (1 + item.upgrade * data.loot.upgradeRate)),
   }));
