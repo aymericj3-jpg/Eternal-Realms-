@@ -13,5 +13,13 @@
   "eliteGoldMultiplier": 1.6,
   "monsterHealthPerLevel": 0.085,
   "monsterAttackPerLevel": 0.075,
-  "monsterDefensePerLevel": 0.095
+  "monsterDefensePerLevel": 0.095,
+  "specialization": {
+    "level": 30,
+    "gold": 2000,
+    "gems": 15,
+    "hours": 1,
+    "slotChance": 0.35,
+    "weight": 3
+  }
 }

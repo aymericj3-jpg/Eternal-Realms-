@@ -1,3 +1,6 @@
+import { activePath, paths, rules, favored } from '../core/specializations';
+import { skillIcon, effectNames } from './skillIcon';
+import { tr } from './lang';
 import { portrait } from './atlas';
 import { en } from './settings';
 import './armory.css';
@@ -359,6 +362,7 @@ export function management(
         '</nav>';
     } else {
       root.innerHTML +=
+        choices(s) +
         '<div class="progress-layout"><section class="stat-panel"><h2>Statistiques</h2><p>Niveau ' +
         p.level +
         ' · ' +
@@ -602,6 +606,33 @@ export function management(
     if (!b || b.disabled) return;
     const s = get();
     if (!s) return;
+    if (b.dataset.path) {
+      const next = paths.find((p) => p.id === b.dataset.path);
+      if (!next) return;
+      const payment = b.dataset.pay === 'gems' ? 'gems' : 'gold';
+      const price = activePath(s)
+        ? payment === 'gold'
+          ? rules.gold + (en ? ' gold' : ' or')
+          : rules.gems + (en ? ' gems' : ' gemmes')
+        : en
+          ? 'Free'
+          : 'Gratuit';
+      if (
+        confirm(
+          (en ? 'Choose ' : 'Choisir ') +
+            tr(next.name) +
+            ' · ' +
+            price +
+            ' · ' +
+            rules.hours +
+            (en
+              ? ' h before changing again?'
+              : ' h avant de pouvoir changer ?'),
+        )
+      )
+        rerender({ type: 'specialize', id: next.id, payment, now: Date.now() });
+      return;
+    }
     if (b.dataset.filter) {
       filter = b.dataset.filter;
       selected = null;
@@ -711,4 +742,127 @@ export function management(
       render();
     },
   };
+}
+
+function choices(s: GameState) {
+  const p = activeProfile(s),
+    current = activePath(s);
+  const wait = Math.max(
+    0,
+    Math.ceil(((p.changeReadyAt ?? 0) - Date.now()) / 60000),
+  );
+  const msg = (fr: string, english: string) => (en ? english : fr);
+  if (p.level < rules.level)
+    return (
+      '<p class="path-note">' +
+      msg('Spécialisation au niveau ', 'Specialization at level ') +
+      rules.level +
+      '</p>'
+    );
+  const header =
+    msg('Spécialisation', 'Specialization') +
+    ' · ' +
+    s.progress.gold +
+    msg(' or', ' gold') +
+    ' · ' +
+    s.progress.journal.gems +
+    msg(' gemmes', ' gems');
+  const help = s.travel.run
+    ? msg('Quitte le donjon pour choisir.', 'Leave the dungeon to choose.')
+    : wait
+      ? msg('Changement dans ', 'Switch in ') + wait + ' min'
+      : msg(
+          'Deux techniques en plus sur 6 et 7. Le nouvel ultime remplace le précédent.',
+          'Two more abilities on 6 and 7. The new ultimate replaces your old one.',
+        );
+  return (
+    '<section class="path-panel"><h2>' +
+    header +
+    '</h2><p>' +
+    help +
+    '</p><div class="paths">' +
+    paths
+      .filter((o) => o.hero === s.hero.characterId)
+      .map((o) => {
+        const choice = (pay: string, price: string, disabled: boolean) =>
+          '<button data-path="' +
+          o.id +
+          '" data-pay="' +
+          pay +
+          '" ' +
+          (disabled || s.travel.run ? 'disabled' : '') +
+          '>' +
+          price +
+          '</button>';
+        const buttons =
+          current === o
+            ? '<strong>' + msg('Voie active', 'Active path') + '</strong>'
+            : !current
+              ? choice(
+                  'gold',
+                  msg('Choisir gratuitement', 'Choose for free'),
+                  false,
+                )
+              : choice(
+                  'gold',
+                  rules.gold + msg(' or', ' gold'),
+                  s.progress.gold < rules.gold,
+                ) +
+                choice(
+                  'gems',
+                  rules.gems + msg(' gemmes', ' gems'),
+                  s.progress.journal.gems < rules.gems,
+                );
+        return (
+          '<article style="--path:' +
+          o.color +
+          '"><h3>◆ ' +
+          o.name +
+          '</h3><p>+' +
+          o.bonus +
+          ' ' +
+          labels[o.stat] +
+          ' · ' +
+          msg('Passive', 'Passive') +
+          ' · ' +
+          o.passive.name +
+          ' +' +
+          o.passive.value +
+          ' ' +
+          title(o.passive.key) +
+          '</p>' +
+          [...o.skills, o.ultimate]
+            .map(
+              (k, i) =>
+                '<div class="path-skill">' +
+                skillIcon(k.effect, [5, 6, 4][i]) +
+                '<div><b>' +
+                (i === 2 ? msg('Ultime', 'Ultimate') : i + 6) +
+                ' · ' +
+                k.name +
+                '</b><br>' +
+                effectNames[k.effect] +
+                ' · ' +
+                k.cooldown +
+                ' s · ' +
+                (i === 2
+                  ? '100 % rage'
+                  : k.cost + ' ' + character(o.hero).resource) +
+                '</div></div>',
+            )
+            .join('') +
+          '<p>' +
+          msg('Butin favorisé', 'Favored loot') +
+          ' · ' +
+          slots.find((k) => k.id === o.slot)!.name +
+          ' · ' +
+          title(favored(o)) +
+          '</p>' +
+          buttons +
+          '</article>'
+        );
+      })
+      .join('') +
+    '</div></section>'
+  );
 }

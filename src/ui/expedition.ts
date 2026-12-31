@@ -1,3 +1,4 @@
+import { pathFor } from '../core/specializations';
 import { signs } from './danger';
 import { en } from './settings';
 import { tr } from './lang';
@@ -78,7 +79,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
       p.textContent = tr(
         a.name +
           ' · ' +
-          character(a.id).name +
+          (pathFor(a.id, a.specialization)?.name ?? character(a.id).name) +
           ' · ' +
           a.role +
           ' · ' +
@@ -388,7 +389,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
           line(
             a.name +
               ' · ' +
-              character(a.id).name +
+              (pathFor(a.id, a.specialization)?.name ?? character(a.id).name) +
               ' niv. ' +
               a.level +
               ' · ' +

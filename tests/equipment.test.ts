@@ -309,7 +309,7 @@ describe('Progression et artisanat', () => {
       monsters: v3.monsters.map((m) => ({ ...m, level: undefined })),
     };
     const next = migrate(old)!;
-    expect(next.version).toBe(4);
+    expect(next.version).toBe(5);
     expect(next.kills).toBe(12);
     expect(next.hero.hp).toBe(78);
     expect(next.hero.characterId).toBe('mage');

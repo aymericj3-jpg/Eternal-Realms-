@@ -25,6 +25,7 @@ export function daily(s: GameState, now: number) {
 export function metrics(s: GameState) {
   const p = s.progress;
   return {
+    paths: Object.values(p.heroes).filter((h) => h.specialization).length,
     kills: s.kills,
     level: Math.max(...Object.values(p.heroes).map((h) => h.level)),
     chapters: Object.keys(p.journal.claimed).filter(

@@ -7,13 +7,34 @@
     "xpPerLevel": 0.45
   },
   "daily": [
-    { "gold": 40, "gems": 1 },
-    { "gold": 55, "gems": 1 },
-    { "gold": 70, "gems": 2 },
-    { "gold": 85, "gems": 2 },
-    { "gold": 100, "gems": 2 },
-    { "gold": 120, "gems": 3 },
-    { "gold": 160, "gems": 5 }
+    {
+      "gold": 40,
+      "gems": 1
+    },
+    {
+      "gold": 55,
+      "gems": 1
+    },
+    {
+      "gold": 70,
+      "gems": 2
+    },
+    {
+      "gold": 85,
+      "gems": 2
+    },
+    {
+      "gold": 100,
+      "gems": 2
+    },
+    {
+      "gold": 120,
+      "gems": 3
+    },
+    {
+      "gold": 160,
+      "gems": 5
+    }
   ],
   "pets": [
     {
@@ -107,6 +128,14 @@
       "metric": "days",
       "goal": 7,
       "gold": 200,
+      "gems": 4
+    },
+    {
+      "id": "path",
+      "name": "Première spécialisation",
+      "metric": "paths",
+      "goal": 1,
+      "gold": 300,
       "gems": 4
     }
   ]

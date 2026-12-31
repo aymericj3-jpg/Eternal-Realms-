@@ -1,3 +1,4 @@
+import { activePath, pathFor, rules } from './specializations';
 import { petFor } from './campModel';
 import { character, derived, type Stats } from './characters';
 import type { GameState } from './GameStateProvider';
@@ -63,6 +64,11 @@ export function heroStats(s: GameState) {
     if (key in bonus) bonus[key as keyof Stats] += value;
     else extra[key] = (extra[key] ?? 0) + value;
   };
+  const path = activePath(s);
+  if (path) {
+    add(path.stat, path.bonus);
+    add(path.passive.key, path.passive.value);
+  }
   const items = itemsEquipped(s);
   for (const item of items)
     for (const a of itemBonuses(item)) add(a.key, a.value);
@@ -157,6 +163,7 @@ export function reward(
     relic ? true : undefined,
     relic ? (relic.slot as Slot) : slot,
     !relic,
+    activePath(s),
   );
   if (relic) {
     item.name = relic.name;
@@ -208,6 +215,7 @@ export function prepareHero(s: GameState, id: string) {
   s.hero.hp = heroStats(s).hp;
 }
 export type Action =
+  | { type: 'specialize'; id: string; payment: 'gold' | 'gems'; now: number }
   | { type: 'equip' | 'sell' | 'upgrade' | 'lock'; id: string }
   | { type: 'unequip'; slot: Slot }
   | { type: 'best' }
@@ -245,6 +253,34 @@ export function perform(
       );
     return { state: s, ok: true, message };
   };
+  if (a.type === 'specialize') {
+    const next = pathFor(id, a.id);
+    if (
+      !next ||
+      p.level < rules.level ||
+      s.travel.run ||
+      !Number.isFinite(a.now) ||
+      a.now < 0
+    )
+      return fail('Voie indisponible.');
+    if (p.specialization === next.id) return fail('Voie déjà active.');
+    if (p.specialization) {
+      if (a.now < (p.changeReadyAt ?? 0))
+        return fail('Changement en recharge.');
+      if (a.payment === 'gold') {
+        if (s.progress.gold < rules.gold)
+          return fail('Ressources insuffisantes.');
+        s.progress.gold -= rules.gold;
+      } else {
+        if (s.progress.journal.gems < rules.gems)
+          return fail('Ressources insuffisantes.');
+        s.progress.journal.gems -= rules.gems;
+      }
+    }
+    p.specialization = next.id;
+    p.changeReadyAt = a.now + rules.hours * 3600000;
+    return ok(next.name);
+  }
   if (a.type === 'stat') {
     if (p.statPoints <= 0 || !(a.key in p.allocated))
       return fail('Aucun point disponible.');

@@ -49,7 +49,7 @@ C. Cadres rareté et halos, coffre animé, victoire donjon, transitions et hapti
 
 ## Étape 9 — spécialisations, prestige, arène (validation A puis B puis C)
 
-A. Niveau 30 : deux voies par personnage, 30 spécialisations JSON, bonus, 2 actives, passive, ultime et apparence, choix comparatif et confirmation, changement payant avec recharge, IA et affixes adaptés.
+A. Spécialisations proposées à la validation dans la version 0.9.8. Les 30 voies, les deux techniques supplémentaires, le changement de voie, les préférences de butin et les compagnons sont intégrés. Voir GDD.md pour les règles.
 B. Niveau 60 et boss final : renaissance, confirmation des pertes/gains, conservation exacte des personnages débloqués, succès, bestiaire, objets verrouillés, familiers et monnaie de prestige. Niveau/or/équipement non verrouillé/zones remis à zéro ; Âmes et boutique de bonus permanents, titres/cadres, difficulté et butin croissants avec plafond ; tests de conservation.
 C. Arène IA : 100 profils fictifs locaux, duel temps réel, Elo, 5 ligues, saisons hebdomadaires, 5 entrées journalières et tickets, évolution quotidienne, boutique, ArenaProvider abstrait, simulation à niveau égal (objectif aucun personnage >60 % de victoires). Succès et tutoriel contextuel ; documentation et migrations.
 

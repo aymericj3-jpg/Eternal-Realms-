@@ -61,3 +61,22 @@ export function skillIcon(effect: string, index = 0) {
     '</svg>'
   );
 }
+
+export const effectNames: Record<string, string> = {
+  hit: 'Dégâts',
+  area: 'Zone',
+  heal: 'Soin',
+  shield: 'Bouclier',
+  dash: 'Charge',
+  stun: 'Étourdissement',
+  taunt: 'Provocation',
+  buff: 'Bonus',
+  drain: 'Drain',
+  freeze: 'Gel',
+  retreat: 'Repli',
+  poison: 'Poison',
+  summon: 'Invocation',
+  stealth: 'Furtivité',
+  burn: 'Brûlure',
+  trap: 'Piège',
+};

@@ -1,3 +1,4 @@
+import { pathFor, rules } from './specializations';
 import { advanceRoll, rolling } from './roll';
 import { record } from './quests';
 import cfg from '../data/adventure.json';
@@ -32,22 +33,36 @@ type Warning = Point & {
 type Bond = { xp: number; affinity: number };
 export function recruit(id: string, role: Role, level: number, i: number) {
   const c = character(id),
-    st = derived(c, level);
+    path =
+      level >= rules.level ? pathFor(id, id + '-' + (1 + (i % 2))) : undefined,
+    st = derived(c, level, path ? { [path.stat]: path.bonus } : {});
   const gear = (['weapon', 'chest'] as const).map((slot) =>
     generateLoot(c, level, id + slot, () => 0.45, 'inhabituel', true, slot),
   );
   const bonus = gear.flatMap(itemBonuses).reduce((sum, a) => sum + a.value, 0);
-  const max = Math.round(st.hp + bonus + (role === 'Tank' ? 60 : 0));
+  const max = Math.round(
+    st.hp +
+      bonus +
+      (path?.passive.key === 'hp' ? path.passive.value : 0) +
+      (role === 'Tank' ? 60 : 0),
+  );
   return {
     id,
+    specialization: path?.id,
     name: cfg.names[characters.indexOf(c)],
     role,
     level,
     gear,
     max,
     hp: max,
-    attack: st.attack + bonus * 0.35,
-    defense: st.defense + bonus * 0.15,
+    attack:
+      st.attack +
+      bonus * 0.35 +
+      (path?.passive.key === 'attack' ? path.passive.value : 0),
+    defense:
+      st.defense +
+      bonus * 0.15 +
+      (path?.passive.key === 'defense' ? path.passive.value : 0),
     x: 115,
     y: 100 + 75 * i,
     cooldown: 0,
@@ -689,6 +704,8 @@ export function tickAdventure(
       continue;
     }
     const c = character(a.id),
+      path = pathFor(a.id, a.specialization),
+      ultimateSkill = path?.ultimate ?? c.ultimate,
       target = chooseTarget(a, s);
     if (!target) continue;
     if (h.hp <= 0) continue;
@@ -702,17 +719,24 @@ export function tickAdventure(
     if (ultimate) {
       a.charge = 0;
       a.order = false;
-      show(a, c.ultimate.name);
+      show(a, ultimateSkill.name);
+      if (path && ultimateSkill.effect === 'area') {
+        for (const m of s.monsters)
+          if (m.hp > 0 && dist(a, m) <= ultimateSkill.range)
+            hurt(m, a.attack * ultimateSkill.power);
+        continue;
+      }
       if (a.role === 'Soutien')
         for (const b of patients) {
           if (b.hp > 0)
             b.hp = Math.min(
               max(b),
-              b.hp + Math.round(max(b) * c.ultimate.power),
+              b.hp + Math.round(max(b) * ultimateSkill.power),
             );
         }
-      else if (a.role === 'Tank') a.shield = Math.round(a.max * 0.6);
-      else hurt(target, a.attack * c.ultimate.power);
+      else if (a.role === 'Tank')
+        a.shield = Math.round(a.max * (path ? 0.8 : 0.6));
+      else hurt(target, a.attack * ultimateSkill.power);
       continue;
     }
     // Seul le soigneur disponible a besoin de comparer les PV.
@@ -726,10 +750,14 @@ export function tickAdventure(
         }
       }
       if (
-        weak.hp < max(weak) * 0.92 ||
+        weak.hp <
+          max(weak) * (path?.skills[1].effect === 'shield' ? 0.98 : 0.92) ||
         (patients.includes(h) && h.effects.length)
       ) {
-        const spell = c.skills[1];
+        const spell =
+          path?.skills.find(
+            (k) => k.effect === 'heal' || k.effect === 'shield',
+          ) ?? c.skills[1];
         a.action = spell.name;
         a.skill = spell.cooldown * 0.32;
         weak.hp = Math.min(
@@ -739,7 +767,9 @@ export function tickAdventure(
         for (const b of patients)
           if (b.hp > 0 && b !== weak)
             b.hp = Math.min(max(b), b.hp + Math.round(max(b) * ai.heal * 0.45));
-        weak.shield = Math.round(max(weak) * 0.1);
+        weak.shield = Math.round(
+          max(weak) * (spell.effect === 'shield' ? 0.22 : 0.1),
+        );
         if (patients.includes(h)) h.effects = [];
         a.charge += 20;
         show(weak, '+' + spell.name);
@@ -764,16 +794,32 @@ export function tickAdventure(
     } else if (dir)
       move(a, (goal.x - a.x) * dir, (goal.y - a.y) * dir, ai.speed * dt);
     if (a.role === 'Tank' && dist(a, target) < 115 && !follow && a.skill <= 0) {
-      a.guard = 4;
+      a.guard = path?.skills[0].effect === 'taunt' ? 5 : 4;
       a.skill = 6;
-      a.shield = Math.round(a.max * 0.14);
-      a.action = 'Provocation';
+      a.shield = Math.round(
+        a.max * (path?.skills[1].effect === 'shield' ? 0.25 : 0.14),
+      );
+      a.action =
+        path?.skills.find((k) => k.effect === 'taunt' || k.effect === 'shield')
+          ?.name ?? 'Provocation';
       show(a, a.action);
     }
     if (dist(a, target) <= c.range + 5 && a.cooldown <= 0) {
       const spell =
         a.role === 'Dégâts' && a.skill <= 0
-          ? c.skills.find((k) =>
+          ? (path?.skills.find((k) =>
+              [
+                'hit',
+                'area',
+                'freeze',
+                'stun',
+                'dash',
+                'burn',
+                'drain',
+                'poison',
+              ].includes(k.effect),
+            ) ??
+            c.skills.find((k) =>
               [
                 'hit',
                 'area',
@@ -784,12 +830,31 @@ export function tickAdventure(
                 'dash',
                 'drain',
               ].includes(k.effect),
-            )
+            ))
           : null;
-      a.cooldown = c.attackInterval;
+      a.cooldown =
+        c.attackInterval / (path?.passive.key === 'speed' ? 1.09 : 1);
       a.charge += 12;
       if (spell) {
-        a.skill = spell.cooldown;
+        a.skill =
+          spell.cooldown * (path?.passive.key === 'cooldown' ? 0.92 : 1);
+        if (path && spell.effect === 'area')
+          for (const m of s.monsters)
+            if (m !== target && m.hp > 0 && dist(m, a) <= spell.range)
+              hurt(m, a.attack * spell.power);
+        if (path && spell.effect === 'drain')
+          a.hp = Math.min(a.max, a.hp + Math.round(a.attack * 0.5));
+        if (
+          path &&
+          (spell.effect === 'freeze' || spell.effect === 'stun') &&
+          !target.effects.some((e) => e.kind === spell.effect)
+        )
+          target.effects.push({
+            kind: spell.effect,
+            power: 0,
+            remaining: spell.duration,
+            tick: 1,
+          });
         show(a, spell.name);
       }
       hurt(

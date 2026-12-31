@@ -1,0 +1,1292 @@
+[
+  {
+    "id": "guerrier-1",
+    "hero": "guerrier",
+    "name": "Maître d’armes",
+    "color": "#ffcf6e",
+    "stat": "force",
+    "bonus": 15,
+    "passive": {
+      "name": "Tempo",
+      "key": "speed",
+      "value": 9
+    },
+    "slot": "feet",
+    "skills": [
+      {
+        "name": "Coupe oblique",
+        "effect": "hit",
+        "power": 2.2,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 0
+      },
+      {
+        "name": "Passe d’acier",
+        "effect": "dash",
+        "power": 1.9,
+        "range": 125,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Danse des lames",
+      "effect": "area",
+      "power": 4.25,
+      "range": 125,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "guerrier-2",
+    "hero": "guerrier",
+    "name": "Porte-étendard",
+    "color": "#75e8ff",
+    "stat": "vitalite",
+    "bonus": 15,
+    "passive": {
+      "name": "Cotte renforcée",
+      "key": "defense",
+      "value": 12
+    },
+    "slot": "chest",
+    "skills": [
+      {
+        "name": "Mur de bronze",
+        "effect": "shield",
+        "power": 0.32,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 6
+      },
+      {
+        "name": "Cri du front",
+        "effect": "stun",
+        "power": 1.42,
+        "range": 80,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 1.3
+      }
+    ],
+    "ultimate": {
+      "name": "Garde royale",
+      "effect": "shield",
+      "power": 0.85,
+      "range": 80,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 8.399999999999999
+    }
+  },
+  {
+    "id": "chevalier-1",
+    "hero": "chevalier",
+    "name": "Bastion",
+    "color": "#ff836e",
+    "stat": "vitalite",
+    "bonus": 15,
+    "passive": {
+      "name": "Ténacité",
+      "key": "hp",
+      "value": 110
+    },
+    "slot": "head",
+    "skills": [
+      {
+        "name": "Heurt du rempart",
+        "effect": "stun",
+        "power": 1.42,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 1.3
+      },
+      {
+        "name": "Muraille vive",
+        "effect": "shield",
+        "power": 0.32,
+        "range": 80,
+        "cost": 24,
+        "cooldown": 10,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Citadelle",
+      "effect": "shield",
+      "power": 0.85,
+      "range": 80,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 8.399999999999999
+    }
+  },
+  {
+    "id": "chevalier-2",
+    "hero": "chevalier",
+    "name": "Justicier",
+    "color": "#ae9aff",
+    "stat": "force",
+    "bonus": 15,
+    "passive": {
+      "name": "Puissance brute",
+      "key": "attack",
+      "value": 14
+    },
+    "slot": "weapon",
+    "skills": [
+      {
+        "name": "Marque du juge",
+        "effect": "taunt",
+        "power": 1,
+        "range": 125,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 6
+      },
+      {
+        "name": "Charge punitive",
+        "effect": "dash",
+        "power": 1.9,
+        "range": 125,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Dernier verdict",
+      "effect": "area",
+      "power": 4.25,
+      "range": 125,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "berserker-1",
+    "hero": "berserker",
+    "name": "Ravageur",
+    "color": "#7af2ad",
+    "stat": "force",
+    "bonus": 15,
+    "passive": {
+      "name": "Puissance brute",
+      "key": "attack",
+      "value": 14
+    },
+    "slot": "weapon",
+    "skills": [
+      {
+        "name": "Fente sauvage",
+        "effect": "dash",
+        "power": 1.9,
+        "range": 125,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 0
+      },
+      {
+        "name": "Broyage",
+        "effect": "area",
+        "power": 1.7,
+        "range": 125,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Séisme rouge",
+      "effect": "area",
+      "power": 4.25,
+      "range": 125,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "berserker-2",
+    "hero": "berserker",
+    "name": "Buveur de sang",
+    "color": "#ffa0e1",
+    "stat": "vitalite",
+    "bonus": 15,
+    "passive": {
+      "name": "Ténacité",
+      "key": "hp",
+      "value": 110
+    },
+    "slot": "head",
+    "skills": [
+      {
+        "name": "Siphon écarlate",
+        "effect": "drain",
+        "power": 1.6,
+        "range": 83,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 0
+      },
+      {
+        "name": "Plaie ouverte",
+        "effect": "poison",
+        "power": 1.4,
+        "range": 83,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Moisson sanglante",
+      "effect": "drain",
+      "power": 3.6,
+      "range": 83,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "paladin-1",
+    "hero": "paladin",
+    "name": "Hospitalier",
+    "color": "#ffcf6e",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Concentration profonde",
+      "key": "cooldown",
+      "value": 8
+    },
+    "slot": "amulet",
+    "skills": [
+      {
+        "name": "Prière du matin",
+        "effect": "heal",
+        "power": 0.26,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 0
+      },
+      {
+        "name": "Égide solaire",
+        "effect": "shield",
+        "power": 0.32,
+        "range": 80,
+        "cost": 24,
+        "cooldown": 10,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Aurore sacrée",
+      "effect": "heal",
+      "power": 0.8,
+      "range": 80,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "paladin-2",
+    "hero": "paladin",
+    "name": "Croisé",
+    "color": "#75e8ff",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Puissance brute",
+      "key": "attack",
+      "value": 14
+    },
+    "slot": "weapon",
+    "skills": [
+      {
+        "name": "Brandons sacrés",
+        "effect": "burn",
+        "power": 1.5,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 5
+      },
+      {
+        "name": "Percée radieuse",
+        "effect": "dash",
+        "power": 1.9,
+        "range": 125,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Jugement solaire",
+      "effect": "area",
+      "power": 4.25,
+      "range": 125,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "archer-1",
+    "hero": "archer",
+    "name": "Franc-tireur",
+    "color": "#ff836e",
+    "stat": "chance",
+    "bonus": 15,
+    "passive": {
+      "name": "Œil perçant",
+      "key": "crit",
+      "value": 6
+    },
+    "slot": "ring",
+    "skills": [
+      {
+        "name": "Flèche perce-cœur",
+        "effect": "hit",
+        "power": 2.2,
+        "range": 185,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 0
+      },
+      {
+        "name": "Flèche de givre",
+        "effect": "freeze",
+        "power": 1.6,
+        "range": 185,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 2
+      }
+    ],
+    "ultimate": {
+      "name": "Trait du zénith",
+      "effect": "hit",
+      "power": 4.7,
+      "range": 185,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "archer-2",
+    "hero": "archer",
+    "name": "Tempestaire",
+    "color": "#ae9aff",
+    "stat": "agilite",
+    "bonus": 15,
+    "passive": {
+      "name": "Tempo",
+      "key": "speed",
+      "value": 9
+    },
+    "slot": "feet",
+    "skills": [
+      {
+        "name": "Pluie de plumes",
+        "effect": "area",
+        "power": 1.7,
+        "range": 185,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 0
+      },
+      {
+        "name": "Flèche tonnante",
+        "effect": "stun",
+        "power": 1.42,
+        "range": 185,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 1.3
+      }
+    ],
+    "ultimate": {
+      "name": "Ouragan de traits",
+      "effect": "area",
+      "power": 4.25,
+      "range": 185,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "chasseur-1",
+    "hero": "chasseur",
+    "name": "Dompteur",
+    "color": "#7af2ad",
+    "stat": "agilite",
+    "bonus": 15,
+    "passive": {
+      "name": "Amplification",
+      "key": "skillPower",
+      "value": 12
+    },
+    "slot": "hands",
+    "skills": [
+      {
+        "name": "Appel de la harde",
+        "effect": "summon",
+        "power": 1.1,
+        "range": 160,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 9
+      },
+      {
+        "name": "Morsure du lynx",
+        "effect": "hit",
+        "power": 2.2,
+        "range": 160,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Meute sauvage",
+      "effect": "summon",
+      "power": 2.1,
+      "range": 160,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 12.6
+    }
+  },
+  {
+    "id": "chasseur-2",
+    "hero": "chasseur",
+    "name": "Trappeur",
+    "color": "#ffa0e1",
+    "stat": "agilite",
+    "bonus": 15,
+    "passive": {
+      "name": "Concentration profonde",
+      "key": "cooldown",
+      "value": 8
+    },
+    "slot": "amulet",
+    "skills": [
+      {
+        "name": "Collet de fer",
+        "effect": "trap",
+        "power": 2.4,
+        "range": 160,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 2
+      },
+      {
+        "name": "Dard d’ortie",
+        "effect": "poison",
+        "power": 1.4,
+        "range": 160,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Venin de reine",
+      "effect": "poison",
+      "power": 3.5,
+      "range": 160,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 8.399999999999999
+    }
+  },
+  {
+    "id": "arbaletrier-1",
+    "hero": "arbaletrier",
+    "name": "Canonnier",
+    "color": "#ffcf6e",
+    "stat": "agilite",
+    "bonus": 15,
+    "passive": {
+      "name": "Puissance brute",
+      "key": "attack",
+      "value": 14
+    },
+    "slot": "weapon",
+    "skills": [
+      {
+        "name": "Carreau explosif",
+        "effect": "area",
+        "power": 1.7,
+        "range": 230,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 0
+      },
+      {
+        "name": "Poudre rouge",
+        "effect": "burn",
+        "power": 1.5,
+        "range": 230,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 5
+      }
+    ],
+    "ultimate": {
+      "name": "Salve royale",
+      "effect": "area",
+      "power": 4.25,
+      "range": 230,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "arbaletrier-2",
+    "hero": "arbaletrier",
+    "name": "Traqueur",
+    "color": "#75e8ff",
+    "stat": "chance",
+    "bonus": 15,
+    "passive": {
+      "name": "Œil perçant",
+      "key": "crit",
+      "value": 6
+    },
+    "slot": "ring",
+    "skills": [
+      {
+        "name": "Carreau muet",
+        "effect": "stealth",
+        "power": 0.45,
+        "range": 230,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 4
+      },
+      {
+        "name": "Tir de rupture",
+        "effect": "stun",
+        "power": 1.42,
+        "range": 230,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 1.3
+      }
+    ],
+    "ultimate": {
+      "name": "Coup du guetteur",
+      "effect": "hit",
+      "power": 4.7,
+      "range": 230,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "mage-1",
+    "hero": "mage",
+    "name": "Archimage",
+    "color": "#ff836e",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Amplification",
+      "key": "skillPower",
+      "value": 12
+    },
+    "slot": "hands",
+    "skills": [
+      {
+        "name": "Orbe stellaire",
+        "effect": "area",
+        "power": 1.7,
+        "range": 165,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 0
+      },
+      {
+        "name": "Onde astrale",
+        "effect": "stun",
+        "power": 1.42,
+        "range": 165,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 1.3
+      }
+    ],
+    "ultimate": {
+      "name": "Chute des astres",
+      "effect": "area",
+      "power": 4.25,
+      "range": 165,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "mage-2",
+    "hero": "mage",
+    "name": "Sorcier noir",
+    "color": "#ae9aff",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Concentration profonde",
+      "key": "cooldown",
+      "value": 8
+    },
+    "slot": "amulet",
+    "skills": [
+      {
+        "name": "Peste d’ombre",
+        "effect": "poison",
+        "power": 1.4,
+        "range": 165,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 6
+      },
+      {
+        "name": "Lien de vie",
+        "effect": "drain",
+        "power": 1.6,
+        "range": 165,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Abîme dévorant",
+      "effect": "drain",
+      "power": 3.6,
+      "range": 165,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "pyromancien-1",
+    "hero": "pyromancien",
+    "name": "Seigneur des braises",
+    "color": "#7af2ad",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Amplification",
+      "key": "skillPower",
+      "value": 12
+    },
+    "slot": "hands",
+    "skills": [
+      {
+        "name": "Scorie ardente",
+        "effect": "burn",
+        "power": 1.5,
+        "range": 165,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 5
+      },
+      {
+        "name": "Fournaise vive",
+        "effect": "area",
+        "power": 1.7,
+        "range": 165,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Soleil de cendre",
+      "effect": "burn",
+      "power": 3.6,
+      "range": 165,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 7.0
+    }
+  },
+  {
+    "id": "pyromancien-2",
+    "hero": "pyromancien",
+    "name": "Phénix",
+    "color": "#ffa0e1",
+    "stat": "vitalite",
+    "bonus": 15,
+    "passive": {
+      "name": "Ténacité",
+      "key": "hp",
+      "value": 110
+    },
+    "slot": "head",
+    "skills": [
+      {
+        "name": "Plume ardente",
+        "effect": "burn",
+        "power": 1.5,
+        "range": 165,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 5
+      },
+      {
+        "name": "Souffle de vie",
+        "effect": "heal",
+        "power": 0.26,
+        "range": 165,
+        "cost": 24,
+        "cooldown": 10,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Envol incandescent",
+      "effect": "area",
+      "power": 4.25,
+      "range": 165,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "cryomancien-1",
+    "hero": "cryomancien",
+    "name": "Gardien du givre",
+    "color": "#ffcf6e",
+    "stat": "vitalite",
+    "bonus": 15,
+    "passive": {
+      "name": "Cotte renforcée",
+      "key": "defense",
+      "value": 12
+    },
+    "slot": "chest",
+    "skills": [
+      {
+        "name": "Carapace de gel",
+        "effect": "shield",
+        "power": 0.32,
+        "range": 160,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 6
+      },
+      {
+        "name": "Anneau polaire",
+        "effect": "freeze",
+        "power": 1.6,
+        "range": 160,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 2
+      }
+    ],
+    "ultimate": {
+      "name": "Hiver éternel",
+      "effect": "freeze",
+      "power": 3.8,
+      "range": 160,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 2.8
+    }
+  },
+  {
+    "id": "cryomancien-2",
+    "hero": "cryomancien",
+    "name": "Brise-glace",
+    "color": "#75e8ff",
+    "stat": "chance",
+    "bonus": 15,
+    "passive": {
+      "name": "Œil perçant",
+      "key": "crit",
+      "value": 6
+    },
+    "slot": "ring",
+    "skills": [
+      {
+        "name": "Javelot de glace",
+        "effect": "freeze",
+        "power": 1.6,
+        "range": 160,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 2
+      },
+      {
+        "name": "Faille boréale",
+        "effect": "area",
+        "power": 1.7,
+        "range": 160,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Fracas du glacier",
+      "effect": "hit",
+      "power": 4.7,
+      "range": 160,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "invocateur-1",
+    "hero": "invocateur",
+    "name": "Maître des pactes",
+    "color": "#ff836e",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Amplification",
+      "key": "skillPower",
+      "value": 12
+    },
+    "slot": "hands",
+    "skills": [
+      {
+        "name": "Pacte de lune",
+        "effect": "summon",
+        "power": 1.1,
+        "range": 145,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 9
+      },
+      {
+        "name": "Morsure éthérée",
+        "effect": "drain",
+        "power": 1.6,
+        "range": 145,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Légion lunaire",
+      "effect": "summon",
+      "power": 2.1,
+      "range": 145,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 12.6
+    }
+  },
+  {
+    "id": "invocateur-2",
+    "hero": "invocateur",
+    "name": "Évocateur",
+    "color": "#ae9aff",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Concentration profonde",
+      "key": "cooldown",
+      "value": 8
+    },
+    "slot": "amulet",
+    "skills": [
+      {
+        "name": "Chaîne spectrale",
+        "effect": "stun",
+        "power": 1.42,
+        "range": 145,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 1.3
+      },
+      {
+        "name": "Rupture du voile",
+        "effect": "area",
+        "power": 1.7,
+        "range": 145,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Portail instable",
+      "effect": "area",
+      "power": 4.25,
+      "range": 145,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "pretre-1",
+    "hero": "pretre",
+    "name": "Oracle",
+    "color": "#7af2ad",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Concentration profonde",
+      "key": "cooldown",
+      "value": 8
+    },
+    "slot": "amulet",
+    "skills": [
+      {
+        "name": "Grâce céleste",
+        "effect": "heal",
+        "power": 0.26,
+        "range": 150,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 0
+      },
+      {
+        "name": "Clarté",
+        "effect": "buff",
+        "power": 0.38,
+        "range": 150,
+        "cost": 24,
+        "cooldown": 10,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Miracle des sept",
+      "effect": "heal",
+      "power": 0.8,
+      "range": 150,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "pretre-2",
+    "hero": "pretre",
+    "name": "Exorciste",
+    "color": "#ffa0e1",
+    "stat": "vitalite",
+    "bonus": 15,
+    "passive": {
+      "name": "Ténacité",
+      "key": "hp",
+      "value": 110
+    },
+    "slot": "head",
+    "skills": [
+      {
+        "name": "Sceau ardent",
+        "effect": "burn",
+        "power": 1.5,
+        "range": 150,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 5
+      },
+      {
+        "name": "Refuge doré",
+        "effect": "shield",
+        "power": 0.32,
+        "range": 150,
+        "cost": 24,
+        "cooldown": 10,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Sanctuaire",
+      "effect": "heal",
+      "power": 0.8,
+      "range": 150,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "assassin-1",
+    "hero": "assassin",
+    "name": "Lame fantôme",
+    "color": "#ffcf6e",
+    "stat": "chance",
+    "bonus": 15,
+    "passive": {
+      "name": "Œil perçant",
+      "key": "crit",
+      "value": 6
+    },
+    "slot": "ring",
+    "skills": [
+      {
+        "name": "Rideau nocturne",
+        "effect": "stealth",
+        "power": 0.45,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 4
+      },
+      {
+        "name": "Estoc spectral",
+        "effect": "dash",
+        "power": 1.9,
+        "range": 125,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Exécution fantôme",
+      "effect": "hit",
+      "power": 4.7,
+      "range": 80,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "assassin-2",
+    "hero": "assassin",
+    "name": "Alchimiste du venin",
+    "color": "#75e8ff",
+    "stat": "agilite",
+    "bonus": 15,
+    "passive": {
+      "name": "Tempo",
+      "key": "speed",
+      "value": 9
+    },
+    "slot": "feet",
+    "skills": [
+      {
+        "name": "Toxine verte",
+        "effect": "poison",
+        "power": 1.4,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 6
+      },
+      {
+        "name": "Entaille vorace",
+        "effect": "drain",
+        "power": 1.6,
+        "range": 80,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Baiser du serpent",
+      "effect": "poison",
+      "power": 3.5,
+      "range": 80,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 8.399999999999999
+    }
+  },
+  {
+    "id": "moine-1",
+    "hero": "moine",
+    "name": "Poing céleste",
+    "color": "#ff836e",
+    "stat": "agilite",
+    "bonus": 15,
+    "passive": {
+      "name": "Tempo",
+      "key": "speed",
+      "value": 9
+    },
+    "slot": "feet",
+    "skills": [
+      {
+        "name": "Paume du tonnerre",
+        "effect": "stun",
+        "power": 1.42,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 1.3
+      },
+      {
+        "name": "Bond du tigre",
+        "effect": "dash",
+        "power": 1.9,
+        "range": 125,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Impact céleste",
+      "effect": "area",
+      "power": 4.25,
+      "range": 125,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "moine-2",
+    "hero": "moine",
+    "name": "Ascète",
+    "color": "#ae9aff",
+    "stat": "chance",
+    "bonus": 15,
+    "passive": {
+      "name": "Pas du vent",
+      "key": "dodge",
+      "value": 6
+    },
+    "slot": "legs",
+    "skills": [
+      {
+        "name": "Souffle intérieur",
+        "effect": "heal",
+        "power": 0.26,
+        "range": 80,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 0
+      },
+      {
+        "name": "Peau de jade",
+        "effect": "shield",
+        "power": 0.32,
+        "range": 80,
+        "cost": 24,
+        "cooldown": 10,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Éveil du lotus",
+      "effect": "area",
+      "power": 4.25,
+      "range": 125,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  },
+  {
+    "id": "necromancien-1",
+    "hero": "necromancien",
+    "name": "Roi des os",
+    "color": "#7af2ad",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Amplification",
+      "key": "skillPower",
+      "value": 12
+    },
+    "slot": "hands",
+    "skills": [
+      {
+        "name": "Garde funèbre",
+        "effect": "summon",
+        "power": 1.1,
+        "range": 150,
+        "cost": 18,
+        "cooldown": 10,
+        "duration": 9
+      },
+      {
+        "name": "Osselets maudits",
+        "effect": "poison",
+        "power": 1.4,
+        "range": 150,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 6
+      }
+    ],
+    "ultimate": {
+      "name": "Armée du tombeau",
+      "effect": "summon",
+      "power": 2.1,
+      "range": 150,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 12.6
+    }
+  },
+  {
+    "id": "necromancien-2",
+    "hero": "necromancien",
+    "name": "Liche",
+    "color": "#ffa0e1",
+    "stat": "intelligence",
+    "bonus": 15,
+    "passive": {
+      "name": "Concentration profonde",
+      "key": "cooldown",
+      "value": 8
+    },
+    "slot": "amulet",
+    "skills": [
+      {
+        "name": "Froid funéraire",
+        "effect": "freeze",
+        "power": 1.6,
+        "range": 150,
+        "cost": 18,
+        "cooldown": 5,
+        "duration": 2
+      },
+      {
+        "name": "Dette de sang",
+        "effect": "drain",
+        "power": 1.6,
+        "range": 150,
+        "cost": 24,
+        "cooldown": 6,
+        "duration": 0
+      }
+    ],
+    "ultimate": {
+      "name": "Festin des âmes",
+      "effect": "drain",
+      "power": 3.6,
+      "range": 150,
+      "cost": 0,
+      "cooldown": 22,
+      "duration": 0.0
+    }
+  }
+]

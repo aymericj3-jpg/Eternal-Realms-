@@ -1,3 +1,4 @@
+import { paths } from '../core/specializations';
 import { SpellPool, onCaster } from './spells';
 import Phaser from 'phaser';
 import { characters } from '../core/characters';
@@ -29,6 +30,15 @@ characters.forEach((hero, i) =>
       seed: i * 5 + j,
     });
   }),
+);
+paths.forEach((p, i) =>
+  [...p.skills, p.ultimate].forEach((skill, j) =>
+    styles.set(skill.name, {
+      color: p.color,
+      shape: skill.effect,
+      seed: 75 + i * 3 + j,
+    }),
+  ),
 );
 function gradient(radius: number, inner: string, outer: string) {
   const canvas = document.createElement('canvas');

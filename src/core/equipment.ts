@@ -1,3 +1,4 @@
+import { favored, rules, type Path } from './specializations';
 import progression from '../data/progression.json';
 import data from '../data/equipment.json';
 import {
@@ -62,12 +63,22 @@ function rollAffix(
   itemRarity: Rarity,
   rng: RNG,
   excluded: AffixKey[] = [],
+  path?: Path,
 ): Affix {
   const weights = gearProfile(id).affixWeights;
   const key = weighted(
-    Object.entries(weights).filter(
-      ([k]) => !excluded.includes(k as AffixKey),
-    ) as [AffixKey, number][],
+    Object.entries(weights)
+      .map(
+        ([k, v]) =>
+          [k, path && k === favored(path) ? v * rules.weight : v] as [
+            string,
+            number,
+          ],
+      )
+      .filter(([k]) => !excluded.includes(k as AffixKey)) as [
+      AffixKey,
+      number,
+    ][],
     rng,
   );
   const percentage = ['crit', 'speed', 'cooldown'].includes(key);
@@ -94,6 +105,7 @@ export function generateLoot(
   forceUsable?: boolean,
   forcedSlot?: Slot,
   allowSet = true,
+  path?: Path,
 ): Item {
   level = Math.max(1, Math.min(progression.maxLevel, Math.floor(level)));
   const usable = forceUsable ?? rng() < data.loot.usableChance;
@@ -112,10 +124,12 @@ export function generateLoot(
   let target: Character = usable ? c : pick(offClasses, rng);
   let slot: Slot =
     forcedSlot ??
-    pick(
-      slots.map((s) => s.id),
-      rng,
-    );
+    (usable && path && path.hero === c.id && rng() < rules.slotChance
+      ? path.slot
+      : pick(
+          slots.map((s) => s.id),
+          rng,
+        ));
   let classId: string | undefined,
     setId: string | undefined,
     legendary = false,
@@ -205,6 +219,7 @@ export function generateLoot(
         r,
         rng,
         affixes.map((a) => a.key),
+        path?.hero === target.id ? path : undefined,
       ),
     );
   return {

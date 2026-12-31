@@ -1,3 +1,4 @@
+import { activePath } from '../core/specializations';
 import { itemForSlot } from '../core/progressionModel';
 import { Outfit } from './outfit';
 import type { GameState } from '../core/GameStateProvider';
@@ -15,6 +16,7 @@ regional.forEach((m, i) => rows.set(m.id, 38 + i));
 export function portrait(id: string, color: string, state?: GameState) {
   let layers = '';
   if (state) {
+    color = activePath(state)?.color ?? color;
     const outfit = new Outfit();
     outfit.compose(
       state,

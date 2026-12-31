@@ -1,3 +1,4 @@
+import { skillAt } from './specializations';
 import { advanceRoll, rolling } from './roll';
 import { petFor } from './campModel';
 import { drink, record } from './quests';
@@ -81,7 +82,7 @@ export const initial = (
     [320, 48],
   ];
   const state: GameState = {
-    version: 4,
+    version: 5,
     travel: newTravel(),
     progress: newProgression(c.id),
     hero: {
@@ -94,7 +95,7 @@ export const initial = (
       effects: [],
       resource: c.resource === 'rage' ? 35 : 100,
       rage: 0,
-      skillCooldowns: [0, 0, 0, 0, 0],
+      skillCooldowns: [0, 0, 0, 0, 0, 0, 0],
       skillLock: 0,
       shield: 0,
       shieldTime: 0,
@@ -344,7 +345,7 @@ const selfEffects = [
 export function canUse(s: GameState, index: number): boolean {
   const h = s.hero,
     c = character(h.characterId),
-    skill = index === 4 ? c.ultimate : c.skills[index];
+    skill = skillAt(s, index);
   if (
     !skill ||
     h.hp <= 0 ||
@@ -510,8 +511,7 @@ function tickEffects(s: GameState, a: Actor, dt: number, events: Event[]) {
 export function autoWants(s: GameState, index: number): boolean {
   if (!canUse(s, index)) return false;
   const h = s.hero,
-    c = character(h.characterId),
-    skill = index === 4 ? c.ultimate : c.skills[index];
+    skill = skillAt(s, index)!;
   if (!selfEffects.includes(skill.effect)) return true;
   const life = h.hp / heroStats(s).hp,
     close = !!nearest(s, 180);
@@ -612,7 +612,7 @@ export function step(
         : { x: 0, y: 0 };
     input = {
       ...v,
-      skill: input.skill ?? [4, 0, 1, 2, 3].find((i) => autoWants(s, i)),
+      skill: input.skill ?? [4, 5, 6, 0, 1, 2, 3].find((i) => autoWants(s, i)),
     };
   }
 
@@ -677,7 +677,7 @@ export function step(
   if (!evade && !has(h, 'stun'))
     move(h, input.x, input.y, c.speed * dt * (has(h, 'freeze') ? 0.4 : 1));
   if (!evade && input.skill !== undefined) {
-    const skill = input.skill === 4 ? c.ultimate : c.skills[input.skill];
+    const skill = skillAt(s, input.skill);
     if (skill) cast(s, c, skill, input.skill, events);
   }
   const target = nearest(s, c.range);

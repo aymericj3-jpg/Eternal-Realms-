@@ -154,6 +154,7 @@ export function showCamp(
     );
     const m = metrics(s),
       names = {
+        paths: 'spécialisations',
         kills: 'victoires',
         level: 'niveau',
         chapters: 'chapitres',

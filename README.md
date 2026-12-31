@@ -1,4 +1,10 @@
-# Eternal Realms — 0.9.7
+# Eternal Realms — 0.9.8
+
+## Spécialisations
+
+Au niveau 30, ouvre Talents hors donjon et compare les deux voies du héros. La première sélection est gratuite. Après une heure, tu peux changer de voie contre 2 000 pièces d’or ou 15 gemmes. Confirme pour appliquer ton choix. Chaque personnage a sa propre voie et son propre délai.
+
+Utilise les deux boutons à gauche des compétences ou les touches 6 et 7. La touche 5 lance le nouvel ultime. Le bonus passif de voie complète la passive de classe. Un losange coloré distingue la voie en combat. Le menu Camp permet de réclamer le succès de première spécialisation.
 
 ## Donjons légendaires
 
@@ -52,7 +58,7 @@ Action RPG 2D original jouable sans serveur en français.
 5. Ouvrir de nouveau l'inventaire, vendre, améliorer, enchanter ou sélectionner trois objets de même rareté pour fusionner.
 6. Dans **Stats et talents**, dépenser les points obtenus en montant de niveau.
 7. Changer de personnage : la progression et les équipements précédents sont conservés. Déséquiper un objet de son ancien personnage avant de le transférer à un autre.
-8. Recharger la page et cliquer sur Reprendre. La sauvegarde v2 ou v3 est migrée vers v4 ; l'ancienne copie demeure dans le navigateur. Export JSON télécharge l'état courant.
+8. Recharger la page et cliquer sur Reprendre. Les sauvegardes v2 à v4 sont migrées vers v5 et les anciennes copies restent dans le navigateur. Export JSON télécharge l'état courant.
 
 L'inventaire et l'écran de progression mettent le combat en pause. Si la réserve atteint 160 objets, le butin excédentaire est automatiquement vendu et signalé dans le dernier butin.
 
@@ -95,7 +101,7 @@ En mode Auto, la consommation d’une potion sous 30 % de PV nécessite de coche
 
 Après une minute complète d’absence, les gains du dernier héros sont crédités automatiquement au retour, jusqu’à huit heures. Le bilan indique XP, niveaux, or et matériaux. Aucun combat, chapitre ou donjon n’est validé hors ligne. Les paramètres sont dans src/data/camp.json.
 
-La sauvegarde v4 est écrite toutes les 30 secondes, lors des actions importantes et à la mise en arrière-plan. Les copies v2 et v3 restent disponibles. La première migration initialise l’horodatage sans attribuer de gains antérieurs. Utiliser un seul onglet de jeu pour éviter les conflits de sauvegarde. Les données et l’horloge sont locales.
+La sauvegarde v5 est écrite toutes les 30 secondes, lors des actions importantes et à la mise en arrière-plan. Les copies v2 à v4 restent disponibles. La première migration initialise l’horodatage sans attribuer de gains antérieurs. Utiliser un seul onglet de jeu pour éviter les conflits de sauvegarde. Les données et l’horloge sont locales.
 
 ## Étape 7 — options
 

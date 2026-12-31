@@ -1,3 +1,6 @@
+import { activePath, loadout, rules } from './core/specializations';
+import { effectNames } from './ui/skillIcon';
+import './ui/paths.css';
 import { landscape } from './ui/landscape';
 import { danger } from './ui/danger';
 import { density } from './ui/framing';
@@ -51,24 +54,6 @@ import { management } from './ui/management';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
-const effectNames: Record<string, string> = {
-  hit: 'Dégâts',
-  area: 'Zone',
-  heal: 'Soin',
-  shield: 'Bouclier',
-  dash: 'Charge',
-  stun: 'Étourdissement',
-  taunt: 'Provocation',
-  buff: 'Bonus',
-  drain: 'Drain',
-  freeze: 'Gel',
-  retreat: 'Repli',
-  poison: 'Poison',
-  summon: 'Invocation',
-  stealth: 'Furtivité',
-  burn: 'Brûlure',
-  trap: 'Piège',
-};
 let state: GameState | null = load(),
   selected = character(state?.hero.characterId ?? 'guerrier'),
   running = false,
@@ -104,7 +89,8 @@ function openCamp(summary?: Summary) {
 }
 el('camp-open').onclick = () => openCamp();
 const keys = new Set<string>();
-let lastFeedback = 0;
+let lastFeedback = 0,
+  noticeHero = '';
 function detailSkill(s: Skill, index: number) {
   return (
     '<div>' +
@@ -336,27 +322,7 @@ function start(c: Character) {
   el('play').hidden = false;
   running = true;
   el('hero-name').textContent = c.name + ' · Niv. ' + state.hero.level;
-  el('skillbar').replaceChildren();
-  [...c.skills, c.ultimate].forEach((s, i) => {
-    const b = document.createElement('button');
-    b.className = 'skill-button' + (i === 4 ? ' ultimate' : '');
-    b.id = 'skill-' + i;
-    b.style.setProperty('--rune', skillColor(s.effect));
-
-    b.setAttribute('aria-label', tr(s.name));
-    b.title = tr(s.name + ' · ' + effectNames[s.effect]);
-    b.innerHTML =
-      '<b>' + skillIcon(s.effect, i) + tr(s.name) + '</b><span></span>';
-    // pointerdown répond même si un autre doigt tient le joystick.
-    b.onpointerdown = (e) => {
-      if (running && !b.disabled && e.button === 0) pending = i;
-    };
-    // Activation au clavier (Entrée / Espace) : aucun pointeur, detail vaut 0.
-    b.onclick = (e) => {
-      if (e.detail === 0) pending = i;
-    };
-    el('skillbar').append(b);
-  });
+  drawSkills(state);
   if (!game)
     game = new Phaser.Game({
       type: Phaser.CANVAS,
@@ -449,6 +415,7 @@ const manager = management(
     if (!state) return { ok: false, message: 'Aucune partie.' };
     const r = perform(state, action);
     state = r.state;
+    if (r.ok && action.type === 'specialize') drawSkills(state);
     if (r.ok) save(state);
     return r;
   },
@@ -490,11 +457,14 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
-  const k = digitSkill(e.code, prefs.keys) ?? key(e.key);
+  const k =
+    /^Digit[67]$/.test(e.code) && !prefs.keys.includes(e.key.toLowerCase())
+      ? e.code.slice(5)
+      : (digitSkill(e.code, prefs.keys) ?? key(e.key));
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k))
     e.preventDefault();
-  if (!/^[1-5]$/.test(k)) keys.add(k);
-  if (/^[1-5]$/.test(k) && !e.repeat) pending = Number(k) - 1;
+  if (!/^[1-7]$/.test(k)) keys.add(k);
+  if (/^[1-7]$/.test(k) && !e.repeat) pending = Number(k) - 1;
 });
 window.addEventListener('keyup', (e) => keys.delete(key(e.key)));
 function resetInput() {
@@ -672,7 +642,17 @@ function updateHud(s: GameState) {
     'long',
     !!r || !!t.event || !!boss || el('location').textContent!.length > 12,
   );
-  writeText(el('hero-name'), c.name + ' · Niv. ' + p.level);
+  const path = activePath(s);
+  const ready = p.level >= rules.level && !path;
+  el('talents').classList.toggle('path-ready', ready);
+  if (ready && noticeHero !== c.id && !s.travel.run) {
+    noticeHero = c.id;
+    el('skill-feedback').textContent = en
+      ? 'Choose a specialization in Talents'
+      : 'Choisis ta spécialisation dans Talents';
+    lastFeedback = Date.now() + 2800;
+  }
+  writeText(el('hero-name'), (path?.name ?? c.name) + ' · Niv. ' + p.level);
   meter(
     'xp',
     p.xp,
@@ -691,7 +671,7 @@ function updateHud(s: GameState) {
   meter('resource', h.resource, 100, c.resource + ' ' + Math.floor(h.resource));
   meter('rage', h.rage, 100, 'Ultime ' + Math.floor(h.rage) + ' %');
   writeText(el('record'), 'Victoires ' + s.kills + ' · Morts ' + s.deaths);
-  [...c.skills, c.ultimate].forEach((skill, i) => {
+  loadout(s).forEach((skill, i) => {
     const b = el<HTMLButtonElement>('skill-' + i);
     if (!b) return;
     const cd = h.skillCooldowns[i];
@@ -1242,6 +1222,17 @@ class Arena extends Phaser.Scene {
     );
     if (h.hp <= 0) this.art.end();
     if (h.hp > 0) {
+      const path = activePath(state);
+      if (path) {
+        // Insigne de voie à côté du héros, toujours lisible en mode économique.
+        const x = h.x - 18,
+          y = h.y - 16;
+        g.fillStyle(0x141328).fillCircle(x, y, 6);
+        g.fillStyle(parseInt(path.color.slice(1), 16))
+          .fillTriangle(x - 4, y, x, y - 5, x + 4, y)
+          .fillTriangle(x - 4, y, x, y + 5, x + 4, y);
+        g.fillStyle(0xffffff).fillRect(x - 1, y - 2, 2, 2);
+      }
       if (h.effects.length)
         g.lineStyle(
           2,
@@ -1281,3 +1272,27 @@ reconnect();
 window.setInterval(() => {
   if (state && !document.hidden) save(state);
 }, 30000);
+
+function drawSkills(s: GameState) {
+  el('skillbar').replaceChildren();
+  loadout(s).forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'skill-button' + (i === 4 ? ' ultimate' : '');
+    b.id = 'skill-' + i;
+    b.style.setProperty('--rune', skillColor(s.effect));
+
+    b.setAttribute('aria-label', tr(s.name));
+    b.title = tr(s.name + ' · ' + effectNames[s.effect]);
+    b.innerHTML =
+      '<b>' + skillIcon(s.effect, i) + tr(s.name) + '</b><span></span>';
+    // pointerdown répond même si un autre doigt tient le joystick.
+    b.onpointerdown = (e) => {
+      if (running && !b.disabled && e.button === 0) pending = i;
+    };
+    // Activation au clavier (Entrée / Espace) : aucun pointeur, detail vaut 0.
+    b.onclick = (e) => {
+      if (e.detail === 0) pending = i;
+    };
+    el('skillbar').append(b);
+  });
+}

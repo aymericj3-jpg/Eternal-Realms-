@@ -31,6 +31,8 @@ export interface Item {
   legendary?: boolean;
 }
 export interface CharacterProgress {
+  specialization?: string;
+  changeReadyAt?: number;
   level: number;
   xp: number;
   statPoints: number;

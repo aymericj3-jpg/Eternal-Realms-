@@ -1,9 +1,9 @@
 import { migrate } from '../core/migration';
 import type { GameState } from '../core/GameStateProvider';
-const KEY = 'eternal-realms-v4';
+const KEY = 'eternal-realms-v5';
 const V2 = 'eternal-realms-v2';
 export function load(): GameState | null {
-  for (const key of [KEY, 'eternal-realms-v3', V2]) {
+  for (const key of [KEY, 'eternal-realms-v4', 'eternal-realms-v3', V2]) {
     try {
       const raw = localStorage.getItem(key);
       if (!raw) continue;
