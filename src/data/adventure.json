@@ -75,7 +75,7 @@
       "level": 50,
       "xp": 1.75,
       "loot": ["chest", "ring", "feet"],
-      "monsters": ["wisp", "wolf", "bandit", "skeleton", "wisp"],
+      "monsters": ["crab", "wolf", "bandit", "crab", "wisp"],
       "guardian": 3,
       "threshold": 6,
       "power": 1.05
@@ -86,7 +86,7 @@
       "level": 55,
       "xp": 2,
       "loot": ["hands", "head", "amulet"],
-      "monsters": ["golem", "bandit", "skeleton", "wisp", "golem"],
+      "monsters": ["salamander", "bandit", "skeleton", "salamander", "golem"],
       "guardian": 4,
       "threshold": 8,
       "power": 1.14
@@ -97,7 +97,7 @@
       "level": 60,
       "xp": 2.4,
       "loot": ["weapon", "legs", "amulet"],
-      "monsters": ["skeleton", "golem", "wisp", "bandit", "golem"],
+      "monsters": ["ray", "golem", "wisp", "ray", "golem"],
       "guardian": 5,
       "threshold": 10,
       "power": 1.25
@@ -142,6 +142,45 @@
       "name": "Raid · Les trois souverains",
       "rooms": [6],
       "raid": [0, 1, 2]
+    },
+    {
+      "name": "Légendaire · La nef des noyés",
+      "rooms": [7, 3, 8],
+      "minimum": 60,
+      "guardian": 3,
+      "relic": {
+        "name": "Anneau du capitaine",
+        "slot": "ring",
+        "key": "attack",
+        "value": 30
+      },
+      "times": [19, 29, 44, 999999]
+    },
+    {
+      "name": "Légendaire · La gueule du four",
+      "rooms": [9, 4, 10],
+      "minimum": 75,
+      "guardian": 4,
+      "relic": {
+        "name": "Cuirasse du magma",
+        "slot": "chest",
+        "key": "defense",
+        "value": 36
+      },
+      "times": [26, 38, 56, 999999]
+    },
+    {
+      "name": "Légendaire · L’étoile absente",
+      "rooms": [11, 5, 12],
+      "minimum": 90,
+      "guardian": 5,
+      "relic": {
+        "name": "Serment boréal",
+        "slot": "weapon",
+        "key": "attack",
+        "value": 58
+      },
+      "times": [32, 47, 65, 999999]
     }
   ],
   "rooms": [
@@ -169,22 +208,67 @@
     {
       "name": "Sentinelle",
       "wave": ["golem"],
-      "traps": [[370, 170]]
+      "traps": [[370, 170]],
+      "boss": 0
     },
     {
       "name": "Le trône",
       "wave": ["golem"],
-      "traps": []
+      "traps": [],
+      "boss": 1
     },
     {
       "name": "L’antre de l’Ancien",
       "wave": ["golem"],
-      "traps": []
+      "traps": [],
+      "boss": 2
     },
     {
       "name": "Les trois souverains",
       "wave": ["golem", "golem", "golem"],
       "traps": []
+    },
+    {
+      "name": "Les cales noyées",
+      "wave": ["crab", "wolf", "crab"],
+      "traps": [
+        [220, 125],
+        [310, 220]
+      ]
+    },
+    {
+      "name": "Le gouvernail",
+      "wave": ["golem"],
+      "traps": [],
+      "boss": 6
+    },
+    {
+      "name": "La coulée vive",
+      "wave": ["salamander", "bandit", "salamander"],
+      "traps": [
+        [220, 125],
+        [310, 220]
+      ]
+    },
+    {
+      "name": "Le haut-fourneau",
+      "wave": ["golem"],
+      "traps": [],
+      "boss": 7
+    },
+    {
+      "name": "La route du nord",
+      "wave": ["ray", "golem", "ray"],
+      "traps": [
+        [220, 125],
+        [310, 220]
+      ]
+    },
+    {
+      "name": "Le ciel inversé",
+      "wave": ["golem"],
+      "traps": [],
+      "boss": 8
     }
   ],
   "bosses": [
@@ -283,6 +367,27 @@
           "value": 20
         }
       ]
+    },
+    {
+      "name": "Vésale",
+      "hp": 12,
+      "attack": 1.3,
+      "pattern": "cross",
+      "hint": "Le capitaine a lié les âmes de son équipage à son ancre. Évite la croix, puis rejoins le centre."
+    },
+    {
+      "name": "Mordrac",
+      "hp": 16,
+      "attack": 1.45,
+      "pattern": "fuse",
+      "hint": "La bête qui a fondu les plaques des marins garde le four. Trois explosions remontent vers toi. Change de direction."
+    },
+    {
+      "name": "Nyxar",
+      "hp": 23,
+      "attack": 1.55,
+      "pattern": "crown",
+      "hint": "Sira avait raison. L’étoile disparue est un œil. Sors du premier cercle, puis traverse la couronne entre deux rayons."
     }
   ],
   "phases": [

@@ -3,6 +3,8 @@ import { petFor } from './campModel';
 import { drink, record } from './quests';
 import {
   cfg,
+  enemies,
+  regionLevel,
   newTravel,
   travel,
   copyRewards,
@@ -39,7 +41,7 @@ export const distance = (
   b: { x: number; y: number },
 ) => Math.hypot(a.x - b.x, a.y - b.y);
 export const monsterData = (id: string) =>
-  data.find((m) => m.id === id) ?? data[0];
+  enemies.find((m) => m.id === id) ?? data[0];
 export const monsterStats = stats;
 export type Event = {
   kind:
@@ -619,7 +621,7 @@ export function step(
       if (r || m.temporary) continue;
       m.timer -= dt;
       if (m.timer <= 0) {
-        m.level = t.zone === 5 ? 1 : cfg.zones[t.zone].level;
+        m.level = t.zone === 5 ? 1 : regionLevel(t.zone, h.level);
         m.hp = monsterStats(m).hp;
         m.x = m.spawnX;
         m.y = m.spawnY;
@@ -778,6 +780,9 @@ export function step(
         hitHero(s, md.attack, events);
         m.cooldown = md.interval;
         if (h.hp > 0 && rng(s) < 0.18) {
+          if (m.type === 'crab') status(h, 'poison', 14, 3);
+          if (m.type === 'salamander') status(h, 'burn', 18, 3);
+          if (m.type === 'ray') status(h, 'freeze', 0, 0.85);
           if (m.type === 'slime') status(h, 'poison', 10, 3);
           if (m.type === 'wisp') status(h, 'burn', 12, 3);
           if (m.type === 'golem') status(h, 'stun', 0, 0.6);

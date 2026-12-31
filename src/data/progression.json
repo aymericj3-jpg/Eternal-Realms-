@@ -1,5 +1,5 @@
 {
-  "maxLevel": 60,
+  "maxLevel": 100,
   "baseXp": 60,
   "xpLinear": 16,
   "xpQuadratic": 1.45,

@@ -1,5 +1,6 @@
 # Crédits
 
+- Boss secrets, créatures régionales et pièces mythiques dessinés pour Eternal Realms dans scripts/depths.mjs et scripts/gear.mjs.
 - Gardiens de l’acte II, décors des trois régions et médaillons de compétences créés pour Eternal Realms. Dessins originaux générés par le code.
 - Personnages et noms génériques de fantasy, décors, effets et symboles de l'interface : créations originales pour Eternal Realms, rendues par le code ; aucun sprite externe.
 - Symboles typographiques : police système de l'appareil.

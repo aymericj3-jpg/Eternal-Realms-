@@ -38,6 +38,7 @@ export function gearFrame(item: Pick<Item, 'type' | 'slot' | 'rarity'>) {
   const kind =
     item.slot === 'chest' ? armor.indexOf(item.type) : kinds[item.slot];
   if (rank === undefined || kind < 0) return -1;
+  if (item.rarity === 'mythique') return 656 + kind;
   if (kind === 10) return (25 + rank) * 16 + 15;
   if (kind === 9) return 24 * 16 + 9 + rank;
   const i = kind * 5 + rank;

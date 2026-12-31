@@ -1,4 +1,16 @@
-# Eternal Realms — 0.9.6
+# Eternal Realms — 0.9.7
+
+## Donjons légendaires
+
+Dans Monde, ouvre la recherche de donjon. Le héros doit avoir atteint le niveau demandé et le compte local doit avoir vaincu le gardien de la région. Les victoires de la version 0.9.6 comptent.
+
+|Niveau|Gardien requis|Donjon|Boss secret|Objet mythique|
+|---|---|---|---|---|
+|60|Néris|La nef des noyés|Vésale|Anneau du capitaine|
+|75|Brokan|La gueule du four|Mordrac|Cuirasse du magma|
+|90|Oryss|L’étoile absente|Nyxar|Serment boréal|
+
+Chaque victoire donne une pièce mythique adaptée au héros, avec six affixes. Prévois six places libres pour les cinq ennemis et le coffre. Le rang détermine la prime en or. À partir du niveau 61, les monstres des régions de l’acte II apparaissent au minimum quatre niveaux sous celui du héros.
 
 ## Acte II · Les noms engloutis
 
@@ -22,9 +34,9 @@ Action RPG 2D original jouable sans serveur en français.
 
 ## Étape 3 — progression, butin et équipement
 
-- 15 personnages avec progression individuelle du niveau 1 au niveau 60, réserve commune, or et matériaux.
+- 15 personnages avec progression individuelle du niveau 1 au niveau 100, réserve commune, or et matériaux.
 - XP, 2 points de statistiques et 1 point de talent à chaque niveau, 3 branches propres à chacun des 15 héros (4 talents par branche, 5 rangs).
-- 5 raretés, 8 emplacements, prérequis de niveau et de Force/Agilité/Intelligence permanentes. Armes et armures autorisées selon le personnage. Les restrictions sont affichées en rouge avec leur motif.
+- 6 raretés, 8 emplacements, prérequis de niveau et de Force/Agilité/Intelligence permanentes. Armes et armures autorisées selon le personnage. Les restrictions sont affichées en rouge avec leur motif.
 - 70 % du butin généré est équipable par le héros actif à niveau égal ; les 30 % restants peuvent être vendus ou utilisés avec un autre personnage depuis la réserve commune.
 - Affixes pondérés par personnage, 15 sets de trois pièces, 15 armes légendaires uniques ; leurs bonus améliorent la première compétence. La performance du personnage intègre les statistiques d'équipement, les talents et les bonus.
 - Inventaire de 160 objets : tri, filtre, comparaison, verrouillage, vente individuelle/vente rapide des communs, meilleur équipement.

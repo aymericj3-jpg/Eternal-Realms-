@@ -5,6 +5,8 @@ import { tracked, complete } from '../core/quests';
 import {
   cfg,
   raidBosses,
+  unlocked,
+  regionLevel,
   commands,
   compose,
   enter,
@@ -210,7 +212,7 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
             (i === 5
               ? ''
               : ' · niv. ' +
-                z.level +
+                regionLevel(i, s.hero.level) +
                 ' · XP ×' +
                 xpRate(i, s.hero.level).toFixed(2)),
           () => {
@@ -259,10 +261,48 @@ export function expedition(root: HTMLElement, s: GameState, close: () => void) {
       .filter((d) => !!d.raid === !!raid);
     select(
       raid ? 'Boss' : 'Donjon',
-      choices.map((d) => d.name),
+      choices.map((d) => (unlocked(s, d.i) ? '' : '◇ ') + d.name),
       choices.findIndex((d) => d.i === kind),
       (i) => (kind = choices[i].i),
     );
+    const secret = cfg.dungeons[kind];
+    if (secret.guardian !== undefined) {
+      const locked = !unlocked(s, kind);
+      const guardian = cfg.bosses[secret.guardian];
+      const id = cfg.rooms[secret.rooms[secret.rooms.length - 1]].boss!;
+      const box = document.createElement('article');
+      box.className = 'legend-preview';
+      const face = document.createElement('i');
+      face.style.backgroundPosition = '0 ' + ((id - 6) * 100) / 6 + '%';
+      const info = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = locked
+        ? (en ? 'Defeat ' : 'Vaincre ') +
+          tr(guardian.name) +
+          (en ? ' · Level ' : ' · Niveau ') +
+          secret.minimum
+        : tr(cfg.bosses[id].name) +
+          ' · ' +
+          tr('Mythique') +
+          ' · ' +
+          tr(secret.relic!.name);
+      const note = document.createElement('p');
+      note.textContent = locked
+        ? (en ? 'Hunt in ' : 'Chasse dans ') +
+          tr(cfg.zones.find((z) => z.guardian === secret.guardian)!.name)
+        : tr(cfg.bosses[id].hint!);
+      if (!locked) {
+        note.textContent +=
+          (en ? ' · S rank within ' : ' · Note S en ') +
+          secret.times![0] +
+          (en ? ' s. Keep 6 free bag slots.' : ' s. Prévois 6 places libres.');
+      }
+      info.append(title, note);
+      if (!locked) box.append(face);
+      box.append(info);
+      root.append(box);
+      if (locked) return;
+    }
     if (raid) {
       select(
         en ? 'Group size' : 'Effectif',

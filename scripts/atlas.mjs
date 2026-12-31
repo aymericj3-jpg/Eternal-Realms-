@@ -1,3 +1,4 @@
+import { depths } from './depths.mjs';
 import { guardian } from './guardians.mjs';
 import { weapon, gear } from './gear.mjs';
 // Dessin pixel par pixel, sans dépendance graphique. Chaque ligne contient 16 poses.
@@ -281,3 +282,12 @@ for (row = 0; row < 3; row++)
     guardian(row, frame, put);
   }
 exportPng('public/guardians.png', 192);
+buf.fill(0);
+for (row = 0; row < 6; row++)
+  for (frame = 0; frame < 16; frame++) {
+    shadow();
+    depths(row, frame, put);
+  }
+row = 6;
+for (frame = 0; frame < 11; frame++) gear(frame, ranks[5].color.slice(1), put);
+exportPng('public/depths.png', 448);

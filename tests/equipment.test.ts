@@ -57,7 +57,7 @@ describe('Équipement spécifique', () => {
     expect(new Set(characters.map((c) => legendaryFor(c.id).name)).size).toBe(
       15,
     );
-    expect(rarities).toHaveLength(5);
+    expect(rarities).toHaveLength(6);
     for (const c of characters) {
       expect(c.allowedWeapons).toContain(legendaryFor(c.id).weapon);
       expect(setFor(c.id).slots).toHaveLength(3);
@@ -207,7 +207,7 @@ describe('Équipement spécifique', () => {
 const equippedByOther = (s: ReturnType<typeof initial>, i: Item) =>
   s.progress.heroes.mage.equipped.weapon === i.id && eligibility(s, i) !== null;
 describe('Progression et artisanat', () => {
-  it('progression de 1 à 60, points et plafond', () => {
+  it('progression de 1 à 100, points et plafond', () => {
     let s = initial('guerrier');
     const before = heroStats(s);
     expect(addXp(s, xpToNext(1))).toBe(1);
@@ -225,9 +225,9 @@ describe('Progression et artisanat', () => {
     }).state;
     expect(activeProfile(s).talentPoints).toBe(0);
     addXp(s, 100000000);
-    expect(s.hero.level).toBe(60);
+    expect(s.hero.level).toBe(100);
     expect(activeProfile(s).xp).toBe(0);
-    expect(xpToNext(60)).toBe(0);
+    expect(xpToNext(100)).toBe(0);
   });
   it('victoire accorde XP, or, matériaux et un objet sans muter le précédent état', () => {
     const s = initial('guerrier', 3, ['slime']);

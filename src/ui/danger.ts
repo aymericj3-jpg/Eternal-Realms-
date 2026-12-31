@@ -8,6 +8,9 @@ export const signs = [
   { mark: '≈', color: 0x73ecff },
   { mark: '■', color: 0xff9f58 },
   { mark: '✦', color: 0xd9a0ff },
+  { mark: '+', color: 0x90fff4 },
+  { mark: '▲', color: 0xff9a52 },
+  { mark: '◎', color: 0xff83c5 },
 ];
 export function danger(
   g: Phaser.GameObjects.Graphics,
@@ -43,11 +46,13 @@ export function danger(
       x + 5,
       v,
     );
-  else if (w.source === 1) g.fillTriangle(x, v - 5, x - 5, v + 4, x + 5, v + 4);
+  else if (w.source === 1 || w.source === 7)
+    g.fillTriangle(x, v - 5, x - 5, v + 4, x + 5, v + 4);
   else if (w.source === 3)
     g.fillRect(x - 4, v - 3, 8, 2).fillRect(x - 4, v + 1, 8, 2);
   else if (w.source === 4) g.fillRect(x - 4, v - 4, 8, 8);
-  else if (w.source === 5)
+  else if (w.source === 5 || w.source === 6)
     g.fillRect(x - 1, v - 5, 2, 10).fillRect(x - 5, v - 1, 10, 2);
+  else if (w.source === 8) g.lineStyle(2, color).strokeCircle(x, v, 4);
   else g.fillCircle(x, v, 4);
 }

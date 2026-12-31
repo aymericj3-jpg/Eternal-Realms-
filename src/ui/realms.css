@@ -110,3 +110,43 @@
 #expedition .realm-list button:active {
   background: #484060;
 }
+#expedition .legend-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(120deg, #37203e, #111325);
+  border: 1px solid #af668c;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.legend-preview strong {
+  color: #ffa8cb;
+}
+.legend-preview p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.legend-preview i,
+.hero-stand .portrait > i.mythic-layer {
+  background-image: url('/depths.png?v=097');
+  background-size: 1600% 700%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.legend-preview i {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+#management .bag-item.mythic {
+  border: 2px solid #ff6399;
+}
+body:not(.no-vfx) #management .bag-item.mythic {
+  box-shadow:
+    inset 0 0 13px #fa4f9966,
+    0 0 6px #ff5c9844;
+}
+body:not(.no-vfx) .mythic-layer {
+  filter: drop-shadow(0 0 4px #ff6399);
+}

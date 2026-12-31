@@ -5,11 +5,13 @@ import { visibleAt } from './view';
 import { rolling, roll } from '../core/roll';
 import type Phaser from 'phaser';
 import { characters } from '../core/characters';
+import regional from '../data/regional.json';
 import monsters from '../data/monsters.json';
 import { Pose } from './pose';
 import type { Actor } from '../core/GameStateProvider';
 import { sound, prefs } from './settings';
 const rows = new Map([...characters, ...monsters].map((c, i) => [c.id, i]));
+regional.forEach((m, i) => rows.set(m.id, 38 + i));
 export function portrait(id: string, color: string, state?: GameState) {
   let layers = '';
   if (state) {
@@ -23,10 +25,12 @@ export function portrait(id: string, color: string, state?: GameState) {
     for (let i = 0; i < outfit.count; i++) {
       const l = outfit.layers[i];
       layers +=
-        '<i style="background-position:' +
+        (l.frame >= 656
+          ? '<i class="mythic-layer" style="background-position:'
+          : '<i style="background-position:') +
         ((l.frame % 16) * 100) / 15 +
         '% ' +
-        (Math.floor(l.frame / 16) * 100) / 31 +
+        (l.frame >= 656 ? 100 : (Math.floor(l.frame / 16) * 100) / 31) +
         '%;transform:translate(' +
         (l.x * 100) / 64 +
         '%,' +
@@ -103,8 +107,10 @@ export class Atlas {
     const img = this.pool[this.used];
     if (!img) return;
     this.used++;
-    const sheet = frame >= 512 ? 'guardians' : 'actors';
-    if (frame >= 512) frame -= 512;
+    const sheet =
+      frame >= 560 ? 'depths' : frame >= 512 ? 'guardians' : 'actors';
+    if (frame >= 560) frame -= 560;
+    else if (frame >= 512) frame -= 512;
     if (img.texture.key !== sheet) img.setTexture(sheet, frame);
     else if (Number(img.frame.name) !== frame) img.setFrame(frame);
     img

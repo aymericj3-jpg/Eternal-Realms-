@@ -1,12 +1,57 @@
 {
   "paths": ["#c39d64", "#8a7851", "#ffe09b", "#c1e6fa"],
   "rooms": [
-    { "color": "#adbadf", "points": 4 },
-    { "color": "#5ee5cb", "points": 6 },
-    { "color": "#ff9348", "points": 8 },
-    { "color": "#82caff", "points": 5 },
-    { "color": "#ffcf60", "points": 7 },
-    { "color": "#da8aff", "points": 9 },
-    { "color": "#ffbd73", "points": 3 }
+    {
+      "color": "#adbadf",
+      "points": 4
+    },
+    {
+      "color": "#5ee5cb",
+      "points": 6
+    },
+    {
+      "color": "#ff9348",
+      "points": 8
+    },
+    {
+      "color": "#82caff",
+      "points": 5
+    },
+    {
+      "color": "#ffcf60",
+      "points": 7
+    },
+    {
+      "color": "#da8aff",
+      "points": 9
+    },
+    {
+      "color": "#ffbd73",
+      "points": 3
+    },
+    {
+      "color": "#65ece3",
+      "points": 10
+    },
+    {
+      "color": "#65ece3",
+      "points": 11
+    },
+    {
+      "color": "#ff9354",
+      "points": 12
+    },
+    {
+      "color": "#ff9354",
+      "points": 13
+    },
+    {
+      "color": "#e2a6ff",
+      "points": 14
+    },
+    {
+      "color": "#e2a6ff",
+      "points": 15
+    }
   ]
 }

@@ -150,10 +150,10 @@ export function reward(
   s.progress.materials += elite ? 2 : 1;
   const item = generateLoot(
     character(s.hero.characterId),
-    Math.min(60, p.level + bonus),
+    Math.min(config.maxLevel, p.level + bonus),
     'i' + s.progress.nextId++,
     () => random(s),
-    relic ? 'epique' : quality,
+    relic ? (quality === 'mythique' ? 'mythique' : 'epique') : quality,
     relic ? true : undefined,
     relic ? (relic.slot as Slot) : slot,
     !relic,
@@ -294,7 +294,8 @@ export function perform(
     if (
       list.some((i) => i.rarity !== r) ||
       idx < 0 ||
-      idx === rarities.length - 1
+      r === 'legendaire' ||
+      r === 'mythique'
     )
       return fail('3 objets de même rareté, non légendaires.');
     if (

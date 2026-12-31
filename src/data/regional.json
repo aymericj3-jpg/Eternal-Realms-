@@ -1,0 +1,41 @@
+[
+  {
+    "id": "crab",
+    "name": "Étrille spectrale",
+    "hp": 185,
+    "attack": 24,
+    "defense": 6,
+    "speed": 76,
+    "range": 31,
+    "interval": 1.1,
+    "kind": "melee",
+    "color": "#65ece3",
+    "undead": true
+  },
+  {
+    "id": "salamander",
+    "name": "Salamandre de lave",
+    "hp": 150,
+    "attack": 27,
+    "defense": 4,
+    "speed": 102,
+    "range": 36,
+    "interval": 1,
+    "kind": "melee",
+    "color": "#ff9354",
+    "undead": false
+  },
+  {
+    "id": "ray",
+    "name": "Raie du vide",
+    "hp": 145,
+    "attack": 26,
+    "defense": 3,
+    "speed": 80,
+    "range": 142,
+    "interval": 1.22,
+    "kind": "ranged",
+    "color": "#e2a6ff",
+    "undead": false
+  }
+]

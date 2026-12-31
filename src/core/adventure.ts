@@ -6,7 +6,9 @@ import type { GameState, Actor, Monster } from './GameStateProvider';
 import { random, generateLoot, itemBonuses } from './equipment';
 import { heroStats, reward } from './progression';
 import type { Rarity } from './progressionModel';
-import enemies from '../data/monsters.json';
+import standard from '../data/monsters.json';
+import regional from '../data/regional.json';
+export const enemies = [...standard, ...regional];
 import progression from '../data/progression.json';
 export { cfg };
 export type Role = keyof typeof cfg.profiles;
@@ -106,7 +108,7 @@ export function compose(s: GameState, role: Role, size = 4) {
       id,
       r,
       Math.min(
-        60,
+        progression.maxLevel,
         Math.max(
           1,
           s.hero.level +
@@ -172,9 +174,22 @@ export function refill(t: Travel, now: number) {
   t.tickets = Math.min(cfg.capacity, t.tickets + n);
   t.stamp += n * period;
 }
+// Les nouvelles régions restent utiles au-delà du niveau 60.
+export function regionLevel(zone: number, level: number) {
+  const base = cfg.zones[zone].level;
+  return zone >= 6 && level > 60 ? Math.max(base, level - 4) : base;
+}
+export function unlocked(s: GameState, kind: number) {
+  const d = cfg.dungeons[kind];
+  return (
+    !!d &&
+    (d.guardian === undefined ||
+      ((s.travel.trophies[d.guardian] ?? 0) > 0 && s.hero.level >= d.minimum!))
+  );
+}
 export function xpRate(zone: number, level: number) {
   const z = cfg.zones[zone],
-    gap = level - z.level;
+    gap = level - regionLevel(zone, level);
   return z.xp * (gap > 13 ? 0.35 : gap >= -3 && gap <= 6 ? 1.25 : 1);
 }
 export function stats(m: Monster) {
@@ -214,7 +229,7 @@ function spawn(
     y,
     spawnX: x,
     spawnY: y,
-    level: r?.level ?? cfg.zones[s.travel.zone].level,
+    level: r?.level ?? regionLevel(s.travel.zone, s.hero.level),
     hp: 0,
     cooldown: 0,
     effects: [],
@@ -293,7 +308,7 @@ export function room(s: GameState) {
       type,
       435 + i * 54,
       180 + (i === 0 ? 0 : i === 1 ? -82 : 80),
-      id >= 3 ? id - 3 : undefined,
+      cfg.rooms[id].boss,
     ),
   );
 }
@@ -312,7 +327,7 @@ export function enter(
     !t.tickets ||
     t.spent >= cfg.dailyLimit ||
     (kind === 2 && t.daily === t.day) ||
-    !cfg.dungeons[kind] ||
+    !unlocked(s, kind) ||
     !cfg.difficulties[difficulty] ||
     (raidBosses(kind)
       ? !cfg.raid.sizes.includes(party.length + 1)
@@ -390,13 +405,18 @@ export function finish(s: GameState) {
     r = t.run!;
   if (r.result) return;
   const grade =
-      cfg.rewards.find((g) => r.elapsed <= g.seconds) ?? cfg.rewards[3],
+      cfg.rewards.find(
+        (g, i) => r.elapsed <= (cfg.dungeons[r.kind].times?.[i] ?? g.seconds),
+      ) ?? cfg.rewards[3],
     d = cfg.difficulties[r.difficulty];
   const raid = raidBosses(r.kind);
-  const multiplier = raid
-    ? cfg.raid.reward[cfg.raid.sizes.indexOf(r.party.length + 1)] *
-      (raid.length > 1 ? 1.5 : 1)
-    : 1;
+  const relic = cfg.dungeons[r.kind].relic;
+  const multiplier = relic
+    ? 3
+    : raid
+      ? cfg.raid.reward[cfg.raid.sizes.indexOf(r.party.length + 1)] *
+        (raid.length > 1 ? 1.5 : 1)
+      : 1;
   const gold = Math.round(grade.gold * d.reward * r.floor * multiplier);
   copyRewards(s);
   record(s, r.kind === 0 ? 'story' : 'win');
@@ -406,8 +426,13 @@ export function finish(s: GameState) {
     r.level,
     d.reward * multiplier,
     undefined,
-    raid && grade.grade !== 'S' ? 'rare' : (grade.rarity as Rarity),
+    relic
+      ? 'mythique'
+      : raid && grade.grade !== 'S'
+        ? 'rare'
+        : (grade.rarity as Rarity),
     d.bonus + r.floor - 1,
+    relic,
   );
   s.progress.gold += gold;
   for (const id of new Set(r.party.map((a) => a.id))) {
@@ -569,7 +594,32 @@ export function tickAdventure(
           });
         const pattern = cfg.bosses[m.boss].pattern;
         const radius = Math.round(phase.radius * 0.68);
-        if (pattern === 'tide') {
+        if (pattern === 'cross') {
+          warn(h.x, h.y, radius, 1.25);
+          for (const d of [-1, 1]) {
+            warn(h.x + d * radius * 1.9, h.y, radius, 1.75);
+            warn(h.x, h.y + d * radius * 1.9, radius, 1.75);
+          }
+        } else if (pattern === 'fuse') {
+          for (let k = 0; k < 3; k++)
+            warn(
+              m.x + ((h.x - m.x) * k) / 2,
+              m.y + ((h.y - m.y) * k) / 2,
+              radius + 6,
+              1.05 + k * 0.45,
+            );
+        } else if (pattern === 'crown') {
+          warn(h.x, h.y, radius, 1.15);
+          for (let k = 0; k < 6; k++) {
+            const angle = (k * Math.PI) / 3 + phase.interval;
+            warn(
+              h.x + Math.cos(angle) * 104,
+              h.y + Math.sin(angle) * 104,
+              radius * 0.7,
+              1.95,
+            );
+          }
+        } else if (pattern === 'tide') {
           for (let k = -2; k <= 2; k++)
             warn(h.x + k * radius * 1.9, h.y, radius, 1.3 + Math.abs(k) * 0.22);
         } else if (pattern === 'forge') {

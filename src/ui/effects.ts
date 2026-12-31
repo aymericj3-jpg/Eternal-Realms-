@@ -106,7 +106,14 @@ export class Effects {
     // Rayon de butin : plus haut quand l’objet est plus rare.
     if (e.rarity) {
       const b = this.beams[this.beam++ % this.beams.length];
-      const ranks = ['commun', 'inhabituel', 'rare', 'epique', 'legendaire'];
+      const ranks = [
+        'commun',
+        'inhabituel',
+        'rare',
+        'epique',
+        'legendaire',
+        'mythique',
+      ];
       b.x = e.x;
       b.y = e.y;
       b.t = time;
@@ -136,7 +143,13 @@ export class Effects {
       const p = this.particles[this.cursor++ % this.particles.length],
         angle = (i * 6.283) / n + seed * 0.71,
         speed = 40 + ((seed * 13 + i * 29) % 80);
-      p.color = style?.color ?? (e.rarity === 'epique' ? '#ca86ff' : '#ffce65');
+      p.color =
+        style?.color ??
+        (e.rarity === 'mythique'
+          ? '#ff6399'
+          : e.rarity === 'epique'
+            ? '#ca86ff'
+            : '#ffce65');
       p.t = time;
       p.shape = shape;
       p.size = 1 + (i % 3);
@@ -205,6 +218,20 @@ export class Effects {
       if (zone === 4 || zone === 2)
         for (let i = 0; i < 4; i++) this.light(27 + 159 * i, 20, flicker);
       if (zone === 4) this.light(x, y, 0.26);
+      // Reflets de l’eau, escarbilles et poussière astrale sans sprites supplémentaires.
+      if (zone >= 6) {
+        g.fillStyle =
+          zone === 6 ? '#91f7fb88' : zone === 7 ? '#ffab69bb' : '#eed6ffcc';
+        for (let i = 0; i < 24; i++) {
+          const u = (i * 127 + time * 8) % 320,
+            v = 180 - ((i * 73 + time * (zone === 7 ? 30 : 6)) % 180);
+          const glow = 0.55 + 0.4 * Math.sin(time * 3 + i);
+          g.globalAlpha = glow;
+          g.fillRect(u, v, zone === 6 ? 8 : 1, zone === 7 ? 3 : 1);
+          if (zone === 8 && glow > 0.8) g.fillRect(u - 1, v, 3, 1);
+        }
+        g.globalAlpha = 1;
+      }
       if (zone > 0 && zone < 5) {
         const n = zone === 4 ? 6 : prefs.quality === 'medium' ? 24 : 56;
         g.fillStyle =

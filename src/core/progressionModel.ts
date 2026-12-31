@@ -4,7 +4,8 @@ import type { GameState } from './GameStateProvider';
 
 export type Slot =
   'weapon' | 'head' | 'chest' | 'hands' | 'legs' | 'feet' | 'ring' | 'amulet';
-export type Rarity = 'commun' | 'inhabituel' | 'rare' | 'epique' | 'legendaire';
+export type Rarity =
+  'commun' | 'inhabituel' | 'rare' | 'epique' | 'legendaire' | 'mythique';
 export type AffixKey =
   keyof Stats | 'attack' | 'defense' | 'hp' | 'crit' | 'speed' | 'cooldown';
 export type BonusKey = AffixKey | 'dodge' | 'skillPower';

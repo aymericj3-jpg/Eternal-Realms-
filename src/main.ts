@@ -732,6 +732,10 @@ class Arena extends Phaser.Scene {
   slowUntil = 0;
   art!: Atlas;
   preload() {
+    this.load.spritesheet('depths', 'depths.png?v=097', {
+      frameWidth: 64,
+      frameHeight: 64,
+    });
     this.load.spritesheet('guardians', 'guardians.png?v=096', {
       frameWidth: 64,
       frameHeight: 64,

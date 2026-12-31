@@ -1,3 +1,4 @@
+import progression from '../data/progression.json';
 import data from '../data/equipment.json';
 import {
   characters,
@@ -94,12 +95,12 @@ export function generateLoot(
   forcedSlot?: Slot,
   allowSet = true,
 ): Item {
-  level = Math.max(1, Math.min(60, Math.floor(level)));
+  level = Math.max(1, Math.min(progression.maxLevel, Math.floor(level)));
   const usable = forceUsable ?? rng() < data.loot.usableChance;
   const r =
     forcedRarity ??
     weighted(
-      rarities.map((r) => [r.id, r.weight]),
+      rarities.filter((r) => r.weight > 0).map((r) => [r.id, r.weight]),
       rng,
     );
   const offClasses = characters.filter(

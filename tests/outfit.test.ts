@@ -17,7 +17,7 @@ const slots: Slot[] = [
   'ring',
   'amulet',
 ];
-it('réserve 55 cases distinctes hors des poses et des armes', () => {
+it('réserve 66 cases distinctes hors des poses et des armes', () => {
   const frames = new Set<number>();
   for (const slot of slots)
     for (const r of rarities)
@@ -26,16 +26,18 @@ it('réserve 55 cases distinctes hors des poses et des armes', () => {
         : ['']) {
         const f = gearFrame({ slot, type, rarity: r.id });
         expect(
-          f >= 0 &&
-            f < 512 &&
-            (f < 240
-              ? f % 16 >= 13
-              : (f >= 393 && f <= 397) ||
-                (f >= 415 && f <= 479 && f % 16 === 15)),
+          r.id === 'mythique'
+            ? f >= 656 && f <= 666
+            : f >= 0 &&
+                f < 512 &&
+                (f < 240
+                  ? f % 16 >= 13
+                  : (f >= 393 && f <= 397) ||
+                    (f >= 415 && f <= 479 && f % 16 === 15)),
         ).toBe(true);
         frames.add(f);
       }
-  expect(frames.size).toBe(55);
+  expect(frames.size).toBe(66);
 });
 it('suit les huit pièces sans changer la sauvegarde et retire les accessoires à la mort', () => {
   const s = initial('mage'),

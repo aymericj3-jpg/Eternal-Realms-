@@ -43,7 +43,10 @@ export function migrate(raw: unknown): GameState | null {
   const old = structuredClone(raw);
   const progress = newProgression(old.hero.characterId),
     p = progress.heroes[old.hero.characterId];
-  p.level = Math.max(1, Math.min(60, Math.floor(old.hero.level || 1)));
+  p.level = Math.max(
+    1,
+    Math.min(progressionConfig.maxLevel, Math.floor(old.hero.level || 1)),
+  );
   p.statPoints = (p.level - 1) * progressionConfig.statPointsPerLevel;
   p.talentPoints = (p.level - 1) * progressionConfig.talentPointsPerLevel;
   const s: GameState = {

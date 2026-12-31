@@ -92,8 +92,10 @@ export function management(
     bâton: 'M6 21L15 9M17 3A3.5 3.5 0 1 0 17 10A3.5 3.5 0 1 0 17 3Z',
     sceptre: 'M6 21L14 11M17 2L21 7L17 12L13 7ZM11 11L16 15',
     dagues: 'M4 3L15 14M20 3L9 14M13 17L18 12M6 12L11 17M16 15L21 20M8 15L3 20',
-    'gants de combat': 'M5 11V6H9V4H13V5H17V7H20V14L16 18V21H7V16L4 13ZM9 6V11M13 5V11M17 7V11',
-    grimoire: 'M5 4H19V21H7C4 21 4 17 7 17H19M5 4V19M12 7L15 10.5L12 14L9 10.5Z',
+    'gants de combat':
+      'M5 11V6H9V4H13V5H17V7H20V14L16 18V21H7V16L4 13ZM9 6V11M13 5V11M17 7V11',
+    grimoire:
+      'M5 4H19V21H7C4 21 4 17 7 17H19M5 4V19M12 7L15 10.5L12 14L9 10.5Z',
   };
   const icon = (i: { slot: Slot; type?: string }) =>
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="' +
@@ -276,6 +278,7 @@ export function management(
               '<button data-item="' +
               esc(i.id) +
               '" class="bag-item ' +
+              (i.rarity === 'mythique' ? 'mythic ' : '') +
               (selected === i.id ? 'active ' : '') +
               (reason ? 'forbidden ' : '') +
               ' ' +
@@ -557,6 +560,7 @@ export function management(
       (holder ||
       item.locked ||
       item.rarity === 'legendaire' ||
+      item.rarity === 'mythique' ||
       fusion.size >= 3 ||
       fusion.has(item.id)
         ? 'disabled'
