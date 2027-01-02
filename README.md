@@ -1,4 +1,10 @@
-# Eternal Realms — 0.13.0
+# Eternal Realms — 0.14.0
+
+## Confort de jeu sur téléphone
+
+Dans **Menu**, active **Mode compact** pour masquer les monnaies et quatre raccourcis. Le bouton **Afficher** rétablit la disposition complète. Le choix reste sur cet appareil, indépendamment de la sauvegarde. La mini-carte ouvre toujours le monde.
+
+Le cadre doré marque les PV du héros, en rouge sous 30 %. Le joystick ignore les mouvements de moins de 5 pixels autour du centre. Les arbres de la prairie et de la forêt et les dalles des quatre premiers chemins sont uniquement décoratifs.
 
 ## La maison des guildes
 

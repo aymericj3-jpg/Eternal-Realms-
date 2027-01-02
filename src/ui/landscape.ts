@@ -1,3 +1,4 @@
+import { grove } from './grove';
 import type Phaser from 'phaser';
 import scenery from '../data/scenery.json';
 
@@ -296,6 +297,29 @@ export function landscape(
         .fillRect(x - 6, y - 3, 11, 4)
         .fillRect(x - 2, y - 5, 6, 2);
   }
+  // Dalles usées et reflets sur le sentier, en dehors des repères de combat.
+  for (let x = 0; x < 640; x += 8) {
+    const y =
+      178 + Math.round(28 * Math.sin(x / 86 + zone) + 7 * Math.cos(x / 27));
+    const v = y + rand(33) - 16,
+      w = 4 + rand(8);
+    f.fillStyle(0x1e1b31, 0.23).fillRect(x, v + 2, w, 3);
+    f.fillStyle(path, 0.68)
+      .fillRect(x, v, w, 3)
+      .fillStyle(0xffefd0, 0.45)
+      .fillRect(x + 1, v, w - 2, 1);
+    if (zone < 2) {
+      const edge = y + (rand(2) ? 1 : -1) * (23 + rand(6));
+      f.fillStyle(0x1b3828, 0.6).fillRect(x - 2, edge, 7, 2);
+      f.fillStyle(zone ? 0x5da891 : 0x98be53, 0.8)
+        .fillRect(x, edge - 4, 2, 5)
+        .fillRect(x + 2, edge - 2, 2, 2);
+    }
+  }
+  if (zone < 2) {
+    grove(f, zone, rand);
+    return;
+  }
   // Petits reliefs sur les bords pour dégager la piste centrale.
   for (let i = 0; i < 14; i++) {
     const x = 28 + (i % 7) * 92 + rand(30),
@@ -332,19 +356,6 @@ export function landscape(
         .fillRect(x - 3, y - 22, 3, 21)
         .fillRect(x + 8, y - 19, 2, 8);
       f.fillStyle(0xff9371).fillRect(x - 2, y - 26, 5, 4);
-    } else {
-      for (const d of [-8, 7, 0]) {
-        const h = d ? 6 : 11;
-        f.fillStyle(zone ? 0x122f30 : 0x224834).fillCircle(x + d, y - h, 8);
-        f.fillStyle(zone ? 0x277567 : 0x53974f).fillCircle(x + d, y - h - 3, 7);
-        f.fillStyle(accent).fillRect(x + d - 4, y - h - 8, 6, 3);
-        f.fillStyle(zone ? 0x9debd9 : 0xffda73).fillRect(
-          x + d + 1,
-          y - h - 4,
-          3,
-          3,
-        );
-      }
     }
   }
 }

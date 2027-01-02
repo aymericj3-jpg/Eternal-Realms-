@@ -1,6 +1,6 @@
 import { showGuild } from './ui/guild';
 import { resources } from './ui/guildArt';
-import { festival, rules as guildRules } from './core/guild';
+import { festival, riding, rules as guildRules } from './core/guild';
 import { beaconAtlas } from './ui/beaconAtlas';
 import { showArena } from './ui/arena';
 import { activePath, loadout, rules } from './core/specializations';
@@ -30,6 +30,8 @@ import './style.css';
 import './hud.css';
 import './ui/clarity.css';
 import './ui/realms.css';
+import './ui/comfort.css';
+import { comfort } from './ui/comfort';
 import {
   characters,
   character,
@@ -249,6 +251,7 @@ el('aim').textContent = en ? 'Attack' : 'Attaque';
 el('aim').title = en ? 'Target nearest enemy' : 'Viser le plus proche';
 el('radar').title = en ? 'World' : 'Monde';
 icons();
+comfort();
 let aimUntil = -1,
   aimId = -1,
   bonusMarkup = '';
@@ -545,7 +548,8 @@ function moveStick(e: PointerEvent) {
     dy = e.clientY - r.top - r.height / 2,
     limit = r.width * 0.32,
     n = Math.max(limit, Math.hypot(dx, dy));
-  joy = { x: dx / n, y: dy / n };
+  // Évite les déplacements involontaires quand le pouce revient au centre.
+  joy = dx * dx + dy * dy < 25 ? { x: 0, y: 0 } : { x: dx / n, y: dy / n };
   el('stick').style.transform =
     'translate(' + joy.x * limit + 'px,' + joy.y * limit + 'px)';
 }
@@ -1342,7 +1346,19 @@ class Arena extends Phaser.Scene {
       if (pet)
         this.art.pet(pet.id, h.x + 23, h.y + 12 + Math.sin(state.time * 4) * 2);
       this.art.end();
-      this.bar(h.x, h.y - 4, h.hp, this.maxHp, true);
+      // Le liseré doré distingue le joueur des alliés et suit la hauteur de la selle.
+      const y = h.y - (riding(state) ? 41 : 33);
+      const ratio = Math.min(1, h.hp / Math.max(1, this.maxHp));
+      g.fillStyle(0x161222)
+        .fillRect(h.x - 20, y, 40, 7)
+        .fillStyle(0xffda8b)
+        .fillRect(h.x - 19, y + 1, 38, 5)
+        .fillStyle(0x39223b)
+        .fillRect(h.x - 18, y + 2, 36, 3)
+        .fillStyle(ratio < 0.3 ? 0xff725e : 0x50e7bb)
+        .fillRect(h.x - 18, y + 2, Math.ceil(36 * ratio), 3)
+        .fillStyle(0x181524)
+        .fillRect(h.x - 1, y + 2, 1, 3);
     }
 
     this.hudElapsed += delta;

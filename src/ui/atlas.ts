@@ -162,7 +162,7 @@ export class Atlas {
       : boss >= 0
         ? 2.2 * (0.55 + 0.45 * Math.min(1, (time - p.born) * 3))
         : index === 0
-          ? 1.65
+          ? 1.8
           : 1.4;
     if (boss >= 0 && prev !== p.roar) sound('roar');
     if (rolling(a, time) && a.hp > 0) {
