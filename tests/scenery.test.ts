@@ -23,6 +23,8 @@ it('borne les tracés de raid et les retire à expiration ou au changement de sa
     restore: vi.fn(),
     beginPath: vi.fn(),
     arc: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
     stroke,
   } as unknown as CanvasRenderingContext2D;
   for (let i = 0; i < 60; i++) pool.cast(1, 'area', '#fff', 20, 30, 20, 30, 50);

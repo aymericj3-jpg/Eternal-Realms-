@@ -1,4 +1,10 @@
-# Eternal Realms — 0.14.0
+# Eternal Realms — 0.15.0
+
+## Combat et inventaire
+
+Les six créatures de base ont de nouveaux ornements. Les mouvements supplémentaires disparaissent en qualité basse ou lorsque les effets sont désactivés. Les sorts de soutien, pièges, étourdissements et attaques de zone ont des signes distincts.
+
+Dans Inventaire, combine le type de pièce et les onglets du bas. Le compteur indique le nombre de résultats sur le total. Un losange turquoise signale une gravure. Sous la grille, les actions de vente et de meilleur équipement portent sur toute la réserve, y compris les objets filtrés.
 
 ## Confort de jeu sur téléphone
 

@@ -1,6 +1,37 @@
 import type { Actor } from '../core/GameStateProvider';
 // État visuel local à chaque emplacement du groupe de sprites.
 export class Pose {
+  dx = 0;
+  dy = 0;
+  scale = 1;
+  angle = 0;
+  // Décalages visuels uniquement. La cible et les collisions restent fixes.
+  animate(id: string, time: number, frame: number) {
+    const dir = this.flip ? -1 : 1;
+    const wave = Math.sin((time - this.born) * 5 + this.x * 0.03);
+    this.dx = this.angle = 0;
+    this.scale = 1;
+    this.dy = id === 'wisp' ? wave * 3 : 0;
+    if (frame === 10) {
+      this.dx = -dir * 3;
+      this.angle = -dir * 6;
+    } else if (frame === 6 || frame === 7) {
+      const t = Math.max(0, Math.min(1, 1 - (this.attack - time) / 0.26));
+      const force =
+        t < 0.34
+          ? -t * 6
+          : Math.sin(((t - 0.34) * Math.PI) / 0.66) *
+            (id === 'wolf' ? 7 : id === 'bandit' ? -3 : 4);
+      this.dx = dir * force;
+      this.angle = dir * force * 1.7;
+      if (id === 'wolf') this.dy = -Math.max(0, force) * 0.55;
+    } else if (frame === 8 || frame === 9) {
+      this.scale =
+        1 + 0.1 * Math.sin((Math.max(0, this.cast - time) * Math.PI) / 0.35);
+    } else if (id === 'slime') this.scale = 1 + wave * 0.06;
+    else if (frame >= 2 && frame <= 5)
+      this.dy = frame % 2 ? (id === 'golem' ? -1 : -2) : 0;
+  }
   strikes = 0;
   id = '';
   x = 0;

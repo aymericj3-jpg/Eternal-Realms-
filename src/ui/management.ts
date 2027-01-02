@@ -73,6 +73,7 @@ export function management(
     selected: string | null = null,
     sort = 'score',
     filter = 'all',
+    part = '',
     fusion = new Set<string>(),
     message = '',
     error = false;
@@ -118,7 +119,7 @@ export function management(
   function render() {
     const s = get();
     if (!s) return;
-    const scroll = root.querySelector('.bag-grid')?.scrollTop ?? 0;
+    const scroll = root.querySelector('.bag-panel')?.scrollTop ?? 0;
     const left = root.querySelector('.equipment-panel')?.scrollTop ?? 0;
     const old = root.querySelector<HTMLDialogElement>('.item-panel');
     const offset = old?.scrollTop ?? 0;
@@ -173,17 +174,19 @@ export function management(
           )
           .map((i) => i.id),
       );
-      const visible = bag.filter(
-        (i) =>
-          filter === 'all' ||
-          (filter === 'upgrade'
-            ? upgrades.has(i.id)
-            : filter === 'usable'
-              ? !eligibility(s, i)
-              : filter === 'other'
-                ? !!eligibility(s, i)
-                : !!equippedBy(s, i.id)),
-      );
+      const visible = bag
+        .filter((i) => !part || i.slot === part)
+        .filter(
+          (i) =>
+            filter === 'all' ||
+            (filter === 'upgrade'
+              ? upgrades.has(i.id)
+              : filter === 'usable'
+                ? !eligibility(s, i)
+                : filter === 'other'
+                  ? !!eligibility(s, i)
+                  : !!equippedBy(s, i.id)),
+        );
       visible.sort((a, b) =>
         sort === 'rarity'
           ? rarities.findIndex((r) => r.id === b.rarity) -
@@ -230,7 +233,7 @@ export function management(
             );
           })
           .join('') +
-        '</div><button class="primary" data-click="best">Meilleur équipement</button><div class="set-card"><b>' +
+        '</div><div class="set-card"><b>' +
         esc(set.name) +
         '</b><p>' +
         count +
@@ -249,7 +252,28 @@ export function management(
         '</b><p>Arme légendaire · ' +
         esc(c.skills[0].name) +
         ' +35 % puissance, −15 % recharge</p></div></section>' +
-        '<section class="bag-panel"><div class="bag-title"><h2>Réserve commune</h2><button data-click="sellCommon">Vendre communs</button></div><div class="bag-filters"><label>Filtre<select id="bag-filter">' +
+        '<section class="bag-panel"><div class="bag-title"><select id="part" aria-label="' +
+        (en ? 'Equipment slot' : 'Emplacement') +
+        '"><option value="">' +
+        (en ? 'All slots' : 'Tous les types') +
+        '</option>' +
+        slots
+          .map(
+            (slot) =>
+              '<option value="' +
+              slot.id +
+              '" ' +
+              (slot.id === part ? 'selected' : '') +
+              '>' +
+              tr(slot.name) +
+              '</option>',
+          )
+          .join('') +
+        '</select><strong class="quantity">' +
+        visible.length +
+        '/' +
+        bag.length +
+        '</strong></div><div class="bag-filters"><label>Filtre<select id="bag-filter">' +
         [
           ['all', 'Tous'],
           ['upgrade', (en ? 'Upgrades' : 'Mieux') + ' ↑ ' + upgrades.size],
@@ -310,6 +334,13 @@ export function management(
               esc(reason ?? i.name) +
               '"><span class="item-symbol">' +
               icon(i) +
+              (i.rune === undefined
+                ? ''
+                : '<i class="engraved" title="' +
+                  (en
+                    ? guildRules.runes[i.rune].en
+                    : guildRules.runes[i.rune].name) +
+                  '">◆</i>') +
               (upgrades.has(i.id) ? '<i class="gain-mark">↑</i>' : '') +
               '</span><small>Niv. ' +
               i.level +
@@ -324,13 +355,19 @@ export function management(
           .join('') +
         (visible.length
           ? '<div class="bag-item placeholder" aria-hidden="true"></div>'.repeat(
-              Math.max(0, 10 - visible.length),
+              Math.max(0, 4 - visible.length),
             )
           : '') +
         (visible.length
           ? ''
-          : '<p class="empty-state">Aucun objet dans cette vue. Combats des monstres pour obtenir du butin.</p>') +
-        '</div><div class="fusion-panel"><b>Fusion ' +
+          : part || filter !== 'all'
+            ? '<button class="clear-view" data-click="clear-view">' +
+              (en
+                ? 'No matches · Reset filters'
+                : 'Aucun résultat · Effacer les filtres') +
+              '</button>'
+            : '<p class="empty-state">Aucun objet dans cette vue. Combats des monstres pour obtenir du butin.</p>') +
+        '</div><div class="bag-tools"><button data-click="best">Meilleur équipement</button><button data-click="sellCommon">Vendre communs</button></div><div class="fusion-panel"><b>Fusion ' +
         fusion.size +
         '/3</b><span>3 objets identiques en rareté · ' +
         equipmentData.loot.fusionGold +
@@ -467,7 +504,7 @@ export function management(
     }
     localize(root);
     if (tab === 'inventory') {
-      const grid = root.querySelector<HTMLElement>('.bag-grid')!;
+      const grid = root.querySelector<HTMLElement>('.bag-panel')!;
       grid.scrollTop = scroll;
       root.querySelector<HTMLElement>('.equipment-panel')!.scrollTop = left;
       if (item) {
@@ -616,9 +653,15 @@ export function management(
   }
   root.addEventListener('change', (e) => {
     const t = e.target as HTMLSelectElement;
+    if (t.id === 'part') {
+      part = t.value;
+      render();
+      root.querySelector<HTMLElement>('.bag-panel')!.scrollTop = 0;
+    }
     if (t.id === 'bag-sort') {
       sort = t.value;
       render();
+      root.querySelector<HTMLElement>('.bag-panel')!.scrollTop = 0;
     }
     if (t.id === 'bag-filter') {
       filter = t.value;
@@ -657,12 +700,13 @@ export function management(
         rerender({ type: 'specialize', id: next.id, payment, now: Date.now() });
       return;
     }
-    if (b.dataset.filter) {
-      filter = b.dataset.filter;
+    if (b.dataset.filter || b.dataset.click === 'clear-view') {
+      if (!b.dataset.filter) part = '';
+      filter = b.dataset.filter ?? 'all';
       selected = null;
       message = '';
       render();
-      root.querySelector<HTMLElement>('.bag-grid')!.scrollTop = 0;
+      root.querySelector<HTMLElement>('.bag-panel')!.scrollTop = 0;
       return;
     }
     if (b.dataset.click === 'close-sheet') {
@@ -715,7 +759,9 @@ export function management(
       if (
         click === 'sellCommon' &&
         !window.confirm(
-          'Vendre tous les objets communs libres non verrouillés ?',
+          en
+            ? 'Sell all unlocked, unequipped common items, including hidden ones?'
+            : 'Vendre tous les objets communs libres non verrouillés, même ceux masqués par les filtres ?',
         )
       )
         return;

@@ -1,3 +1,4 @@
+import { beasts } from './ui/beasts';
 import { showGuild } from './ui/guild';
 import { resources } from './ui/guildArt';
 import { festival, riding, rules as guildRules } from './core/guild';
@@ -810,6 +811,7 @@ class Arena extends Phaser.Scene {
       for (let i = 0; i < (atlas.height / 64) * 16; i++)
         atlas.add(String(i), 0, (i % 16) * 64, Math.floor(i / 16) * 64, 64, 64);
     }
+    beasts(this);
     this.art = new Atlas(this);
     this.ambience = new Effects(this);
 

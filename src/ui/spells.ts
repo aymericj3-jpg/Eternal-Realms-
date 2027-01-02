@@ -61,7 +61,48 @@ export class SpellPool {
       g.strokeStyle = g.fillStyle = s.color;
       g.lineWidth = low ? 1 : 1.6;
       g.beginPath();
+      // Symboles animés limités aux huit emplacements déjà réservés.
       switch (s.shape) {
+        case 'stun':
+          for (let k = 0; k < 3; k++) {
+            const a = t * tau + (k * tau) / 3,
+              u = x + Math.cos(a) * 11,
+              v = y - 11 + Math.sin(a) * 4;
+            g.moveTo(u - 3, v);
+            g.lineTo(u + 3, v);
+            g.moveTo(u, v - 3);
+            g.lineTo(u, v + 3);
+          }
+          break;
+        case 'retreat':
+        case 'stealth':
+          for (let k = 0; k < (low ? 1 : 3); k++) {
+            const u = 4 + t * 9 + k * 4;
+            for (let d = -1; d <= 1; d += 2) {
+              g.moveTo(x + d * u, y - 6);
+              g.lineTo(x + d * (u + (s.shape === 'retreat' ? 4 : -4)), y);
+              g.lineTo(x + d * u, y + 6);
+            }
+          }
+          break;
+        case 'summon':
+          g.ellipse(x, y + 5, r, r / 2, 0, 0, tau);
+          for (let k = 0; k <= 5; k++) {
+            const a = t + (2 * tau * k) / 5,
+              u = x + Math.cos(a) * r,
+              v = y + 5 + (Math.sin(a) * r) / 2;
+            if (k === 0) g.moveTo(u, v);
+            else g.lineTo(u, v);
+          }
+          break;
+        case 'buff':
+          for (let k = 0; k < 2; k++) {
+            const v = y + 6 - t * 15 - k * 6;
+            g.moveTo(x - 7, v);
+            g.lineTo(x, v - 5);
+            g.lineTo(x + 7, v);
+          }
+          break;
         case 'shield':
           g.moveTo(x, y - 15);
           g.lineTo(x + 12, y - 10);
@@ -104,12 +145,21 @@ export class SpellPool {
         }
         case 'area':
         case 'taunt':
-          g.arc(x, y, Math.max(6, s.range) * (1 - (1 - t) ** 3), 0, tau);
+          {
+            const radius = Math.max(6, s.range) * (1 - (1 - t) ** 3);
+            g.arc(x, y, radius, 0, tau);
+            if (!low)
+              for (let k = 0; k < 8; k++) {
+                const a = (k * tau) / 8 + t * 0.4,
+                  dx = Math.cos(a),
+                  dy = Math.sin(a);
+                g.moveTo(x + dx * radius, y + dy * radius);
+                const inner = radius * (s.shape === 'taunt' ? 0.55 : 0.87);
+                g.lineTo(x + dx * inner, y + dy * inner);
+              }
+          }
           break;
         case 'poison':
-        case 'summon':
-        case 'buff':
-        case 'stealth':
           for (let k = 0; k < 3; k++) {
             const a = (tau * k) / 3 + t * 3;
             g.moveTo(x + r * Math.cos(a), y + 7 * Math.sin(a) - t * 9);
@@ -123,7 +173,12 @@ export class SpellPool {
           }
           break;
         case 'trap':
-          g.rect(x - 7, y - 7, 14, 14);
+          g.ellipse(x, y + 3, 10, 5, 0, 0, tau);
+          for (let k = -1; k <= 1; k++) {
+            g.moveTo(x + k * 6 - 3, y + 5);
+            g.lineTo(x + k * 6, y + 1 - 8 * t);
+            g.lineTo(x + k * 6 + 3, y + 5);
+          }
           break;
         default: {
           const a = Math.atan2(y - s.y, x - s.x);

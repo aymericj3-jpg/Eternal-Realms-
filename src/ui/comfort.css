@@ -181,3 +181,86 @@
   outline: 2px solid #fff4bb;
   outline-offset: 2px;
 }
+/* Le défilement garde le tri et le filtre à portée du pouce. */
+#management.armory section.bag-panel {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  gap: 6px 0;
+}
+#management.armory :is(.bag-title, .bag-filters) {
+  position: sticky;
+  top: -9px;
+  z-index: 3;
+  min-width: 0;
+  background: #111725;
+  padding: 5px 0;
+  border-bottom: 1px solid #736140;
+}
+#management.armory .bag-title {
+  justify-content: flex-start;
+}
+#management.armory .bag-filters label:last-child {
+  justify-content: flex-end;
+  min-width: 0;
+}
+#management.armory .bag-panel select {
+  min-width: 0;
+  min-height: 44px;
+  background: #1a2938;
+  color: #ffe5ad;
+  font-size: 12px;
+  border: 1px solid #617588;
+  border-radius: 7px;
+  padding: 3px;
+}
+#management.armory .quantity {
+  font-size: 12px;
+  color: #99dfce;
+  margin: 0 4px;
+  white-space: nowrap;
+}
+#management.armory .bag-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-column: 1/-1;
+  gap: 6px;
+}
+#management.armory .bag-tools button {
+  margin: 0;
+  padding: 4px;
+  min-height: 44px;
+  border-radius: 7px;
+}
+#management.armory .bag-tools [data-click='best'] {
+  background: linear-gradient(#275854, #103039);
+  color: #abffe1;
+  border: 1px solid #55bfa9;
+}
+#management.armory .bag-tools [data-click='sellCommon'] {
+  border-color: #9c7353;
+  color: #ffcca0;
+}
+#management.armory .clear-view {
+  grid-column: 1/-1;
+}
+#management.armory .bag-item .engraved {
+  position: absolute;
+  top: 3px;
+  left: 2px;
+  color: #8efaff;
+  font: 14px/16px sans-serif;
+  background: #102e36;
+  border-radius: 5px;
+  padding: 1px 2px;
+}
+#management.armory .bag-grid {
+  gap: 6px;
+}
+#management.armory .bag-tabs button {
+  border-radius: 8px;
+}
+#management.armory .bag-tabs button[aria-pressed='true'] {
+  background: linear-gradient(#503e2c, #292330);
+}
+#management.armory .bag-item:active {
+  transform: scale(0.96);
+}

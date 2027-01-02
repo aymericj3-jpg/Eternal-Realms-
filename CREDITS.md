@@ -1,5 +1,6 @@
 # Crédits
 
+- Version 0.15.0 — ornements originaux des six créatures et motifs de compétences tracés en code dans beasts.ts et spells.ts.
 - Version 0.14.0 — arbres, chemins et pictogrammes du menu dessinés en code pour le jeu. Aucun fichier graphique externe ajouté.
 - Version 0.13.0 — illustrations originales des trois montures et des points de récolte dessinées par le code de src/ui/guildArt.ts.
 - Version 0.12.0 — les capes des héros et les trois créatures régionales sont dessinées par le code original de src/ui/regionalArt.ts. Aucun asset externe ajouté.

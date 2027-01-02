@@ -111,14 +111,17 @@ export class Atlas {
     if (!img) return;
     this.used++;
     const sheet =
-      frame >= 768
-        ? 'beacon'
-        : frame >= 560
-          ? 'depths'
-          : frame >= 512
-            ? 'guardians'
-            : 'actors';
-    if (frame >= 768) frame -= 768;
+      frame >= 240 && frame < 336
+        ? 'beasts'
+        : frame >= 768
+          ? 'beacon'
+          : frame >= 560
+            ? 'depths'
+            : frame >= 512
+              ? 'guardians'
+              : 'actors';
+    if (sheet === 'beasts') frame -= 240;
+    else if (frame >= 768) frame -= 768;
     else if (frame >= 560) frame -= 560;
     else if (frame >= 512) frame -= 512;
     if (img.texture.key !== sheet) img.setTexture(sheet, frame);
@@ -187,6 +190,19 @@ export class Atlas {
         p.flip,
         alpha,
         angle * progress,
+      );
+      return;
+    }
+    if (row >= 15 && row <= 20 && !this.simple && prefs.visual && a.hp > 0) {
+      p.animate(id, time, f);
+      this.draw(
+        row * 16 + f,
+        a.x + p.dx,
+        a.y + p.dy,
+        size * p.scale,
+        p.flip,
+        alpha,
+        p.angle,
       );
       return;
     }

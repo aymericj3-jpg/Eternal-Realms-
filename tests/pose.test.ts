@@ -33,3 +33,20 @@ it('déclenche une entrée puis un cri à chaque nouvelle phase', () => {
     expect(p.sample('boss', a, i * 4 + 1, 0, i)).toBe(13 + i);
   }
 });
+it('inverse le bond du loup et remet les décalages à zéro au repos', () => {
+  const p = new Pose();
+  const a = actor();
+  p.sample('wolf', a, 0, 0);
+  a.cooldown = 1;
+  const f = p.sample('wolf', a, 1, 0);
+  p.animate('wolf', 1.17, f);
+  expect(p.dx).toBeGreaterThan(5);
+  expect(p.dy).toBeLessThan(0);
+  const dx = p.dx;
+  p.flip = true;
+  p.animate('wolf', 1.17, f);
+  expect(p.dx).toBe(-dx);
+  p.animate('wolf', 2, 0);
+  expect([p.dx, p.dy, p.angle, p.scale]).toEqual([0, 0, 0, 1]);
+  expect(a.x).toBe(100);
+});
